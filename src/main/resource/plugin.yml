@@ -1,0 +1,96 @@
+name: ${project.name}
+version: '${project.version}'
+main: ${project.groupId}.${project.artifactId}.${project.name}
+description: '${project.description}'
+
+commands:
+  banitem:
+    description: 这是一个banitem插件
+permissions:
+  BanItem.*:
+    description: BanItem所有权限
+    default: op
+    children:
+      BanItem.bypass: true
+      BanItem.cmdcomplete: true
+      BanItem.help: true
+      BanItem.item: true
+      BanItem.nbtdump: true
+      BanItem.reload: true
+      BanItem.scan: true
+      BanItem.show: true
+  BanItem.bypass:
+    description: 不检查禁用和黑名单物品的权限
+    default: op
+  BanItem.bypass.ban:
+    description: 不检查黑名单物品的权限
+    default: op
+  BanItem.bypass.use:
+    description: 不检查禁用物品的权限
+    default: op
+  BanItem.cmdcomplete:
+    description: 自动补全命令的权限
+    default: op
+  BanItem.help:
+    description: 获取插件帮助的权限
+    default: op
+  BanItem.item:
+    description: 操作Banitem物品的权限
+    default: op
+    children:
+      BanItem.item.add: true
+      BanItem.item.check: true
+      BanItem.item.remove: true
+      BanItem.item.test: true
+  BanItem.item.add:
+    description: 添加Banitem物品到所有列表的权限
+    default: op
+  BanItem.item.check:
+    description: 检查Banitem物品列表中是否存在指定配置的权限
+    default: op
+  BanItem.item.remove:
+    description: 从列表移除Banitem物品到权限
+    default: op
+  BanItem.item.test:
+    description: 测试Banitem物品列表中是适配指定配置的权限
+    default: op
+  BanItem.nbtdump:
+    description: 获取物品NBT节点列表的权限
+    default: op
+  BanItem.viewparam:
+    description: 查看参数帮助的权限
+    default: op
+  BanItem.reload:
+    description: 不检查物品禁用的权限
+    default: op
+    children:
+      BanItem.reload.all: true
+      BanItem.reload.config: true
+      BanItem.reload.help: true
+      BanItem.reload.lang: true
+      BanItem.reload.list: true
+  BanItem.reload.all:
+    description: 重载插件全部配置的权限
+    default: op
+  BanItem.reload.config:
+    description: 重载插件配置的权限
+    default: op
+  BanItem.reload.help:
+    description: '/Banitem reload help的权限'
+    default: true
+  BanItem.reload.lang:
+    description: 重载插件语言文件文件的权限
+    default: op
+  BanItem.reload.list:
+    description: 重载禁用/黑名单/NBT检查列表
+    default: op
+  BanItem.scan:
+    description: '使用/Banitem scan [玩家]  命令的权限'
+    default: op
+  BanItem.show:
+    description: 重载插件语言文件文件的权限
+    default: op
+  BanItem.use:
+    description: '对应/banitem use 命令权限'
+    default: op
+  
