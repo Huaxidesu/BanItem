@@ -67,7 +67,7 @@ public class ParamItem extends AParam{
             String part=params[1].toUpperCase();
             if(part.matches("\\d+")&&!part.matches("0+\\d+")){
                 if(itemInHand!=null&&(itemInHand.getTypeId()+"").startsWith(part)){
-                    list.add(itemInHand.getTypeId()+"");
+                    list.add(tLabel+itemInHand.getTypeId());
                 }else{
                     for(Material tMaterial : Material.values()){
                         if((tMaterial.getId()+"").startsWith(part)){
@@ -79,7 +79,7 @@ public class ParamItem extends AParam{
             }
             if(part.matches("[A-Z_]+")){
                 if(itemInHand!=null&&itemInHand.getType().name().startsWith(part)){
-                    list.add(itemInHand.getType()+"");
+                    list.add(tLabel+itemInHand.getType());
                 }else{
                     for(Material tMaterial : Material.values()){
                         if(tMaterial.name().startsWith(part)){
