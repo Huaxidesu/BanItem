@@ -45,8 +45,7 @@ public class CommentedValue{
             CommentedValue cvValue=(CommentedValue)pValue;
             this.mValue=CommentedValue.convertValue(pParent,cvValue.mValue);
             this.setComments(cvValue.getComments());
-        }
-        this.mValue=CommentedValue.convertValue(pParent,pValue);
+        }else this.mValue=CommentedValue.convertValue(pParent,pValue);
     }
     
     /**
