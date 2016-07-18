@@ -99,7 +99,7 @@ public class CommentedValue{
     protected void setComments(Collection<? extends String> pComments){
         if(this.mComments==null) this.mComments=new ArrayList<>();
         else this.mComments.clear();
-        
+        if(pComments==null||pComments.isEmpty()) return;
         ArrayList<String> addComments=new ArrayList<>();
         for(String sLine : pComments){  //过滤null行,格式化注释
             if(sLine==null) continue;

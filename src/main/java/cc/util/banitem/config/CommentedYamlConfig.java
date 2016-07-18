@@ -7,12 +7,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
-import java.util.ArrayList;
 import java.util.Map;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.Validate;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConstructor;
@@ -23,7 +20,6 @@ import org.yaml.snakeyaml.error.YAMLException;
 import org.yaml.snakeyaml.representer.Representer;
 
 import cc.util.banitem.FBukkit;
-import cc.util.banitem.config.YamlNode.ChildType;
 
 /**
  * 支持注释的Yaml文件配置管理器
@@ -101,7 +97,8 @@ public class CommentedYamlConfig extends CommentedConfiguration{
     public String saveToString(){
         String dump=this.yaml.dump(this.getValues(false));
         if(dump.equals(BLANK_CONFIG)) return "";
-        else return this.injectComments(dump);
+        //else return dump;
+        else return Composer.putCommentToString(this,dump);
     }
 
     /**
@@ -146,7 +143,7 @@ public class CommentedYamlConfig extends CommentedConfiguration{
         }
         this.clear();
         this.convertMapsToSections(input,this);
-        this.extractComments(pContents);
+        Composer.collectCommentFromString(this,pContents);
     }
 
     /**
@@ -270,141 +267,6 @@ public class CommentedYamlConfig extends CommentedConfiguration{
         this.map.clear();
         if(this.mDefaults!=null)
             this.mDefaults.map.clear();
-    }
-
-    /**从字符串中导出注释*/
-    protected void extractComments(String pContent){
-        if(pContent==null) return;
-        pContent=pContent.replace("\\t","    ");
-        ArrayList<String> comments=new ArrayList<>();
-        YamlNode parent=new YamlNode("",-1,ChildType.NODE);
-        YamlNode now=new YamlNode("root",0,ChildType.STRING);
-        now.setParent(parent);
-        String[] allLines=pContent.split("[\\r]?\n");
-        Matcher matcher=null;
-        char tWrapper='\'';
-        int tIndent=this.getIndent();
-        for(int i=0;i<allLines.length;i++){
-            String sLine=allLines[i];
-            if(StringUtils.isBlank(sLine)) continue;
-            if((matcher=CommentedYamlConfig.CFG_NODE.matcher(sLine)).find()){ //模糊匹配到这是一个节点
-                YamlNode tNode=LineAnalyse.analyse(sLine,tWrapper,tIndent);
-                if(tNode==null) return ; //不是节点,,正则表达式同时约束了不是注释或者值,所以错误
-                if(tNode.getDeep()==parent.getDeep()+1){       //当前父节点的的直接子节点
-                    if(!parent.setChildType(ChildType.NODE)) return;
-                }else if(tNode.getDeep()==parent.getDeep()+2){ //当前父节点的的直接孙子节点
-                    if(!now.setChildType(ChildType.NODE)) return; //错误.挂了值的节点不能接配置节点
-                    parent=now;
-                }else if(tNode.getDeep()<parent.getDeep()+1){  //上级节点的子节点
-                    do{
-                        if((parent=parent.getParent())==null) return;    //错误,
-                    }while(tNode.getDeep()<parent.getDeep()+1);
-                }else return;   //错误
-                tNode.setParent(parent);
-                now=tNode;
-                //设置注释,以及判断节点是否闭合
-                if(!comments.isEmpty()){
-                    this.setComments(tNode.getPath(),comments);
-                    comments=new ArrayList<>();
-                }
-                while(!tNode.mClosed){
-                    if(i>=allLines.length-1) return;  //读取完毕
-                    if(LineAnalyse.hasCloseMark(allLines[++i],tWrapper)) break;
-                }
-                continue;
-            }
-            if((matcher=CommentedYamlConfig.CFG_VALUE.matcher(sLine)).find()){//值节点
-                if(!now.setChildType(ChildType.ARRAY)) return ;
-                int blackCount=matcher.group(1).length();
-                if(blackCount!=now.getDeep()*tIndent) return ;  //错误,不在同一级
-                boolean tClose=LineAnalyse.isCloseLine(matcher.group(2),tWrapper);
-                while(!tClose){
-                    if(i>=allLines.length-1) return;  //读取完毕
-                    if(LineAnalyse.hasCloseMark(allLines[++i],tWrapper)) break;
-                }
-                if(!comments.isEmpty()) comments.clear();   //防止值注释混合到下个节点
-                continue;
-            }
-            if((matcher=CommentedYamlConfig.COMMENT.matcher(sLine)).find()){//注释节点
-                comments.add(matcher.group(2));
-                continue;
-            }
-            return; //不认识的节点,或者处理的时候出错了
-        }
-    }
-    
-    /**将注释导入到字符串中*/
-    protected String injectComments(String pContent){
-        if(pContent==null) return "";
-        ArrayList<String> contents=new ArrayList<>();
-        YamlNode parent=new YamlNode("",-1,ChildType.NODE);
-        YamlNode now=new YamlNode("root",0,ChildType.STRING);
-        now.setParent(parent);
-        String[] allLines=pContent.split("[\\r]?\n");
-        Matcher matcher=null;
-        char tWrapper='\'';
-        int tIndent=this.getIndent();
-        for(int i=0;i<allLines.length;i++){
-            String sLine=allLines[i];
-            if(StringUtils.isBlank(sLine)){
-                contents.add("# ");
-                continue;
-            }
-            if((matcher=CommentedYamlConfig.CFG_NODE.matcher(sLine)).find()){ //模糊匹配到这是一个节点
-                YamlNode tNode=LineAnalyse.analyse(sLine,tWrapper,tIndent);
-                if(tNode==null) return pContent; //不是节点,,正则表达式同时约束了不是注释或者值,所以错误
-                if(tNode.getDeep()==parent.getDeep()+1){       //当前父节点的的直接子节点
-                    if(!parent.setChildType(ChildType.NODE)) return pContent;
-                }else if(tNode.getDeep()==parent.getDeep()+2){ //当前父节点的的直接孙子节点
-                    if(!now.setChildType(ChildType.NODE)) return pContent;
-                    parent=now;
-                }else if(tNode.getDeep()<parent.getDeep()+1){  //上级节点的子节点
-                    do{
-                        if((parent=parent.getParent())==null) return pContent;    //错误,
-                    }while(tNode.getDeep()<parent.getDeep()+1);
-                }else return pContent;   //错误
-                tNode.setParent(parent);
-                now=tNode;
-                //设置注释,以及判断节点是否闭合
-                this.addCommentToContent(contents,tNode.getDeep()*tIndent,this.getComments(tNode.getPath()));;
-                contents.add(sLine);
-                while(!tNode.mClosed){
-                    if(i>=allLines.length-1) return pContent;  //读取完毕
-                    contents.add(allLines[++i]);
-                    if(LineAnalyse.hasCloseMark(allLines[i],tWrapper)) break;
-                }
-                continue;
-            }
-            if((matcher=CommentedYamlConfig.CFG_VALUE.matcher(sLine)).find()){//值节点
-                if(!now.setChildType(ChildType.ARRAY)) return pContent;
-                int blackCount=matcher.group(1).length();
-                if(blackCount!=now.getDeep()*tIndent) return pContent;  //错误,不在同一级
-                boolean tClose=LineAnalyse.isCloseLine(matcher.group(2),tWrapper);
-                contents.add(sLine);
-                while(!tClose){
-                    if(i>=allLines.length-1) return pContent;  //读取完毕,仍然没有关闭
-                    contents.add(allLines[++i]);
-                    if(LineAnalyse.hasCloseMark(allLines[i],tWrapper)) break;
-                }
-                continue;
-            }
-            return pContent; //不认识的节点,或者处理的时候出错了
-        }
-        StringBuilder builder=new StringBuilder();
-        for(String sStr : contents){
-            builder.append(sStr);
-            builder.append(System.getProperty("line.separator", "\n"));
-        }
-        return builder.toString();
-    }
-    
-    private void addCommentToContent(ArrayList<String> contents,int blackCount,ArrayList<String> comments){
-        if(comments==null||comments.size()==0) return;
-        String blackPrefix="";
-        for(int i=0;i<blackCount;i++) blackPrefix+=" ";
-        blackPrefix+="# ";
-        for(String commentLine : comments)
-            contents.add(blackPrefix+commentLine);
     }
     
 }

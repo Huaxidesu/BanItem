@@ -1,73 +1,74 @@
 package cc.util.banitem.config;
 
-import org.apache.commons.lang.Validate;
+import java.util.ArrayList;
+
+import org.apache.commons.lang.StringUtils;
 
 public class YamlNode{
+
+    public static YamlNode empty;
+
+    private ArrayList<String> mComment=new ArrayList<>();
+    public int mWeight;
+    public String mName;
+    private YamlNode mParent;
     
-    
-    enum ChildType{
-        NODE,STRING,ARRAY
+    public void setComment(ArrayList<String> pComment){
+        if(pComment==null||pComment.isEmpty()) return;
+        this.mComment.clear();
+        this.mComment.addAll(pComment);
     }
     
-    /**该行是否已经关闭*/
-    public boolean mClosed=true;
-    /**节点深度(空格数+1/2)*/
-    public final int mDeep;
-    /**节点名字*/
-    public final String mName;
-    /**子节点类型,默认为null,单值为String.class,多值为List.class,节点为Object.class*/
-    private ChildType mChildType=null;
-    /**父节点*/
-    private YamlNode mParent=null;
-    
-    
-    public YamlNode(String pName,int pDeep,ChildType pType){
-        if(pName==null) pName="";
-        this.mName=pName;
-        this.mDeep=pDeep;
-        this.mChildType=pType;
-    }
-    
-    /**
-     * 设置节点类型,如果节点类型已经存在并且与设置的节点类型不同,将返回false
-     * @param pType 节点类型不能为null
-     * @return 是否设置成功
-     */
-    public boolean setChildType(ChildType pType){
-        Validate.notNull(pType,"子节点类型不能为null");
-        if(this.mChildType==null||this.mChildType==pType){
-            this.mChildType=pType;
-            return true;
-        }else return false;
-    }
-    
-    /**
-     * 获取层级
-     */
-    public int getDeep(){
-        return this.mDeep;
-    }
-    
-    public String getPath(){
-        if(this.mParent==null) return this.mName;
-        String parentPath=this.mParent.getPath();
+    public String getFullPath(char pPathSeparator){
+        if(this.mParent==null){
+            if(this.mWeight<0) return "";
+            else return null;
+        }
+        String parentPath=this.mParent.getFullPath(pPathSeparator);
+        if(parentPath==null) return null;
         if(parentPath.isEmpty()) return this.mName;
-        else return parentPath+"."+this.mName;
+        else return parentPath+pPathSeparator+this.mName;
+    }
+
+    public void setParent(YamlNode pNode){
+        this.mParent=pNode;
     }
     
-    public YamlNode setParent(YamlNode pParent){
-        this.mParent=pParent;
-        return this;
-    }
-    
-    public YamlNode getParent(){
-        return this.mParent;
-    }
-    
+//    /**
+//     * 
+//     * @param pValue
+//     * @param pValueType 本实例的值的类型
+//     */
+//    public void putChild(Object pValue,ValueType pValueType){
+//        if(pValue==null) return;
+//        if(pValueType==ValueType.List){
+//            if(this.mValue==null) this.mValue=new ArrayList<>();
+//            ArrayList<Object> tValues=(ArrayList<Object>)this.mValue;
+//            tValues.add(pValue);
+//        }else if(pValueType==ValueType.Map){
+//            if(this.mValue==null) this.mValue=new LinkedHashMap<>();
+//            LinkedHashMap<String,YamlNode> tValues=(LinkedHashMap<String,YamlNode>)this.mValue;
+//            YamlNode tValue=(YamlNode)pValue;
+//            tValue.mParent=this;
+//            tValues.put(tValue.mName,tValue);
+//        }
+//    }
+
     @Override
     public String toString(){
-        return this.mDeep+"|"+this.getPath();
+        StringBuilder sb=new StringBuilder();
+        sb.append(YamlNode.getBlank(this.mWeight));
+        if(StringUtils.isEmpty(this.mName)) this.mName="";
+        return sb.append("\"").append(mName).append("\"").append(":")/*.append(this.mValue)*/.toString();
     }
-    
+
+    private static String getBlank(int pCount){
+        if(pCount<=0) return "";
+        StringBuilder sb=new StringBuilder();
+        while(pCount-->0){
+            sb.append(' ');
+        }
+        return sb.toString();
+    }
 
 }

@@ -804,7 +804,7 @@ public class CommentedSection implements ConfigurationSection,ICommentedSection{
     public void setComments(String pPath,Collection<String> pComments){
         CommentedValue tValue=this.getCommentedValue(pPath);
         if(tValue!=null) tValue.setComments(pComments);
-        else if(pComments!=null){
+        else if(pComments!=null&&!pComments.isEmpty()){
             CommentedSection newSec=this.createSection(pPath);
             tValue=newSec.getParent().map.get(newSec.path);
             tValue.setComments(pComments);
