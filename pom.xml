@@ -46,7 +46,6 @@
                 <artifactId>maven-shade-plugin</artifactId>
                 <version>2.3</version>
                 <configuration>
-                    <createDependencyReducePom>false</createDependencyReducePom>
                     <minimizeJar>false</minimizeJar>
                     <artifactSet>
                         <includes>
