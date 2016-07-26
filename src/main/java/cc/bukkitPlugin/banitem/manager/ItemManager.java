@@ -113,7 +113,7 @@ public class ItemManager implements INeedConfig{
     
     /**
      * 从指定的短文件名载入物品
-     * @param pFileName 文件相对路径
+     * @param pConfig 要保存到的配置管理器
      * @param pListType 物品类型
      * @return 载入的物品列表,如果载入失败,将返回null
      */
@@ -202,12 +202,13 @@ public class ItemManager implements INeedConfig{
 
     /**
      * 将items中的数据保存到文件中
-     * @param pFileName 要保存到的文件的短名字
-     * @param items 要存入的数据
+     * @param pConfig 要保存到的配置管理器
+     * @param pItems 要存入的数据
      * @return 是否保存成功
      */
-    public void saveItemToConfig(CommentedYamlConfig pConfig,HashMap<Material,DamageList> items){
-        for(Iterator<Entry<Material,DamageList>> it=items.entrySet().iterator();it.hasNext();){
+    public void saveItemToConfig(CommentedYamlConfig pConfig,HashMap<Material,DamageList> pItems){
+        pConfig.clear();
+        for(Iterator<Entry<Material,DamageList>> it=pItems.entrySet().iterator();it.hasNext();){
             Entry<Material,DamageList> entry=it.next();
             if(entry.getValue().isEmpty()){     //不存在任何子id
                 it.remove();
