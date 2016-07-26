@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -58,7 +59,10 @@ public class PlayerListener extends APreventListener implements INeedConfig{
         // 检查事件物品,是否在黑名单
         if((tCheckResult=tItemCheck.checkExist(pEvent.getItem(),tWorld,ListType.BAN)).mFind){
             if(tPermissionMan.hasPermission(pPlayer,pEvent.getItem(),ListType.BAN)) return;
+
             pEvent.setCancelled(true);
+            pEvent.setUseItemInHand(Event.Result.DENY);
+
             if(tCheckResult.mCheckedType==CheckedType.NBT&&tItemCheck.isRemoveItemFromNBT(ListType.BAN)){
                 pPlayer.setItemInHand(tCheckResult.mHandledItem);
             }else if(this.mPlugin.getConfigManager().isSetNull()){
@@ -66,13 +70,17 @@ public class PlayerListener extends APreventListener implements INeedConfig{
             }else{
                 this.switchSlot(pPlayer);
             }
+
             this.mPlugin.send(pPlayer,tCheckResult.mReason);
             return;
         }
         // 检查事件物品,是否在禁用
         if((tCheckResult=tItemCheck.checkExist(pEvent.getItem(),tWorld,ListType.USE)).mFind){
             if(tPermissionMan.hasPermission(pPlayer,pEvent.getItem(),ListType.USE)) return;
+
             pEvent.setCancelled(true);
+            pEvent.setUseItemInHand(Event.Result.DENY);
+
             if(tCheckResult.mCheckedType==CheckedType.NBT&&tItemCheck.isRemoveItemFromNBT(ListType.USE))
                 pPlayer.setItemInHand(tCheckResult.mHandledItem);
             else this.switchSlot(pPlayer);
@@ -82,7 +90,10 @@ public class PlayerListener extends APreventListener implements INeedConfig{
         // 检查事件方块
         if((tCheckResult=tItemCheck.checkExist(pEvent.getClickedBlock(),tWorld,ListType.BAN)).mFind){
             if(tPermissionMan.hasPermission(pPlayer,pEvent.getClickedBlock())) return;
+
             pEvent.setCancelled(true);
+            pEvent.setUseInteractedBlock(Event.Result.DENY);
+
             if(tCheckResult.mCheckedType==CheckedType.NBT)
                 this.mPlugin.send(pPlayer,"该容器包含黑名单物品,你不能和该容器交互");
             else this.mPlugin.send(pPlayer,tCheckResult.mReason);

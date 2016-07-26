@@ -42,9 +42,9 @@ public class BlockListener extends APreventListener{
     public void onBlockBreak(BlockBreakEvent pEvent){
         Player tPlayer=pEvent.getPlayer();
         if(tPlayer.hasPermission("BanItem.bypass")) return;
-        Block breakBolck=pEvent.getBlock();
-        if((tCheckResult=this.getItemChecker().checkExist(breakBolck,tPlayer.getWorld().getName(),ListType.BAN)).mFind){
-            if(this.getPermissionMan().hasPermission(tPlayer,breakBolck)) return;
+        Block breakBlock=pEvent.getBlock();
+        if((tCheckResult=this.getItemChecker().checkExist(breakBlock,tPlayer.getWorld().getName(),ListType.BAN)).mFind){
+            if(this.getPermissionMan().hasPermission(tPlayer,breakBlock)) return;
             pEvent.setCancelled(true);
             this.mPlugin.send(tPlayer,tCheckResult.mReason);
             return;
