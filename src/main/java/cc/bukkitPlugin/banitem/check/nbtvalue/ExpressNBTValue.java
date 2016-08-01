@@ -101,7 +101,7 @@ public class ExpressNBTValue extends ANBTValue{
 
     private static String getConstructExpress(String pExpress,String pParam){
         if(pParam==null) pParam="";
-        pParam.replace("\\","\\\\").replace("\"","\\\"").replace("'","\\'");
+        pParam=pParam.replace("\\","\\\\").replace("\"","\\\"").replace("'","\\'");
         return pExpress.replace("%value%",pParam);
     }
     
