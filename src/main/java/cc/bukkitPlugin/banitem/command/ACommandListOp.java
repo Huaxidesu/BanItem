@@ -63,15 +63,19 @@ public abstract class ACommandListOp extends AParamCommand{
             if(itemInHand==null||itemInHand.getType()==Material.AIR)
                 itemInHand=null;
         }
-        if(tCmdParam.mItem==null){                  //没有指定物品
+        if(tCmdParam.mItem==null){      //没有指定物品
             if(itemInHand==null)
                 return send(pSender,"&c未指定物品参数[i,item],且手上没有拿着东西");
             tCmdParam.mItem=itemInHand.getType();
         }
-        if(tCmdParam.mDamage==null){    //没有指定damage并且不是remove操作
-            if(itemInHand==null&&this.mOpType!=OperateType.REMOVE)
-                return send(pSender,"&c未指定子id参数[d,damage],且手上没有拿着东西");
-            tCmdParam.mDamage=itemInHand.getDurability();
+        if(tCmdParam.mDamage==null){    //没有指定damage
+            if(itemInHand==null){
+                if(this.mOpType!=OperateType.REMOVE){
+                    return send(pSender,"&c未指定子id参数[d,damage],且手上没有拿着东西");
+                }
+            }else{
+                tCmdParam.mDamage=itemInHand.getDurability();
+            }
         }
         if(tCmdParam.mNBTLabel==null){             //没有指定NBT标签
             if(tCmdParam.mNBTValue!=null)
@@ -91,11 +95,11 @@ public abstract class ACommandListOp extends AParamCommand{
         if(tCmdParam.mWorld.equals(SimpleWorld.defaultWorld)&&pSender instanceof Player)
             tCmdParam.mWorld=SimpleWorld.create(((Player)pSender).getWorld().getName());
         //尝试参数要求的动作
-        AnalyseResult result=null;
+        AnalyseResult result;
         WorldTypeItem tWorldTypeItem=this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld,tCmdParam.mListType);
         switch(tCmdParam.mOperate){
         case ADD:
-            if(tCmdParam.mNBTValue!=null&&tCmdParam.mNBTValue.indexOf("%value%")!=-1){
+            if(tCmdParam.mNBTValue!=null&&tCmdParam.mNBTValue.contains("%value%")){
                 if(!ExpressNBTValue.isValidExpress(tCmdParam.mNBTValue,pSender,true))
                     return true;
             }

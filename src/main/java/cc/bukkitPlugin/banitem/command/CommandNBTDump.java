@@ -43,7 +43,7 @@ public class CommandNBTDump extends TACommandBase<BanItem>{
                 return help(pSender,pLabel);
             else return unknowChildCommand(pSender,pLabel,pArgs[0]);
         }
-        Map<String,Object> tContent=null;
+        Map<String,Object> tContent;
         ItemStack tItem=tPlayer.getItemInHand();
         if(tItem!=null&&tItem.getType()!=Material.AIR){
             tContent=NBTUtil.getNBTTagMapFromItem(tItem);
@@ -86,7 +86,7 @@ public class CommandNBTDump extends TACommandBase<BanItem>{
                 nbtLabel.setHoverEvent(JsonExtra.HoverAction.show_text,"该节点为容器");
                 container.addExtra(nbtLabel);
             }else{
-                String strValue=NBTUtil.getNBTObjectJson(tValue).toString();
+                String strValue=NBTUtil.getNBTObjectJson(tValue);
                 JsonExtra copy=new JsonExtra(CFG.link_color+"复制",JsonExtra.Color.blue);
                 copy.setStyle(Style.bold,Style.underline);
                 copy.setHoverEvent(JsonExtra.HoverAction.show_text,"点击复制命令到聊天栏");

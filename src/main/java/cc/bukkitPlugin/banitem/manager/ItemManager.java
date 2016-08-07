@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import cc.bukkitPlugin.util.LocalLanguage;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
@@ -29,6 +30,7 @@ public class ItemManager implements INeedConfig{
     public static final char reChar='$';
     public static final String WORLD_ITEM_DIR="WorldItem"+File.separator;;
     private static final String ID_NODE="CurrentId";
+    private static final String NAME_NODE="CurrentName";
     /**Key为null的为默认配置,key全部使用小写*/
     private final HashMap<SimpleWorld,HashSet<ListType>> mWorldsItemSelfCfg=new HashMap<>();
     /**Key为null的为默认配置*/
@@ -117,11 +119,11 @@ public class ItemManager implements INeedConfig{
      * @param pListType 物品类型
      * @return 载入的物品列表,如果载入失败,将返回null
      */
-    public HashMap<Material,DamageList> loadItemFromConfig(CommentedYamlConfig tConfig,ListType pListType){
+    public HashMap<Material,DamageList> loadItemFromConfig(CommentedYamlConfig pConfig,ListType pListType){
         HashMap<Material,DamageList> items=new HashMap<>();
-        for(String itemkey : tConfig.getKeys(false)){
+        for(String itemkey : pConfig.getKeys(false)){
             if(itemkey.equals(AFileManager.SEC_CFG_VERSION)) continue;
-            ConfigurationSection itemSec=tConfig.getConfigurationSection(itemkey);
+            ConfigurationSection itemSec=pConfig.getConfigurationSection(itemkey);
             Material material=ItemManager.getMaterial(itemkey);
             if(material==null){
                 this.mPlugin.warn("配置项: "+itemkey+"物品不存在,将会在下次保存时移除");
@@ -217,9 +219,13 @@ public class ItemManager implements INeedConfig{
             String itemname=entry.getKey().name();
             ConfigurationSection itemsec=pConfig.createSection(itemname);
             itemsec.set(ID_NODE,entry.getKey().getId());
+            LocalLanguage tLang=LocalLanguage.getInstance(this.mPlugin);
             for(Damage sDamage : entry.getValue().values()){
                 ConfigurationSection damageSec=itemsec.createSection("damage@"+sDamage.mValue);
+
+                damageSec.set(ItemManager.NAME_NODE,tLang.getDisplayName(entry.getKey(),sDamage.mValue));
                 if(sDamage.isSimpleNode()) continue;
+
                 damageSec.set("reason",sDamage.getReason());
                 ConfigurationSection NBTSec=damageSec.createSection("nbt");
                 for(String nbt : sDamage.getNBTLabelSet())

@@ -42,7 +42,9 @@ public class CommandParam extends AParamCommand{
     
     @Override
     public ArrayList<String> getSubCommand(CommandSender pSender,String pLabel,String[] pArgs){
-        return (ArrayList<String>)this.mSubCommand.clone();
+        ArrayList<String> subCopy=new ArrayList<>(this.mSubCommand.size());
+        subCopy.addAll(this.mSubCommand);
+        return subCopy;
     }
     
     @Override
