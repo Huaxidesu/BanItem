@@ -219,11 +219,11 @@ public class ItemManager implements INeedConfig{
             String itemname=entry.getKey().name();
             ConfigurationSection itemsec=pConfig.createSection(itemname);
             itemsec.set(ID_NODE,entry.getKey().getId());
-            LocalLanguage tLang=LocalLanguage.getInstance(this.mPlugin);
+            LocalLanguage<?> tLang=LocalLanguage.getInstance(this.mPlugin);
             for(Damage sDamage : entry.getValue().values()){
                 ConfigurationSection damageSec=itemsec.createSection("damage@"+sDamage.mValue);
 
-                damageSec.set(ItemManager.NAME_NODE,tLang.getDisplayName(entry.getKey(),sDamage.mValue));
+                damageSec.set(ItemManager.NAME_NODE,tLang.getName(entry.getKey(),sDamage.mValue));
                 if(sDamage.isSimpleNode()) continue;
 
                 damageSec.set("reason",sDamage.getReason());

@@ -19,8 +19,8 @@ public class BINMSHelper extends NMSUtil{
     
     static{
         //Block writeToNBT>>banitem
-        Class<?> clazz_craftWorld=ClassUtil.getCBTClass("CraftWorld");
-        method_CraftWorld_getTileEntityAt=ClassUtil.getMethod(clazz_craftWorld,"getTileEntityAt",new Class<?>[]{int.class,int.class,int.class});
+        Class<?> clazz_CraftWorld=ClassUtil.getCBTClass("CraftWorld");
+        method_CraftWorld_getTileEntityAt=ClassUtil.getMethod(clazz_CraftWorld,"getTileEntityAt",new Class<?>[]{int.class,int.class,int.class});
         Class<?> clazz_TileEntity=method_CraftWorld_getTileEntityAt.getReturnType();
         String packetPath=NMSUtil.getClassPrefix(clazz_TileEntity.getName());
         Class<?> clazz_TileEntityChest=ClassUtil.getClass(packetPath+"TileEntityChest");
