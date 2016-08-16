@@ -110,7 +110,7 @@ public class ConfigManager extends AConfigManager<BanItem>{
         }
         if(tVersion.equalsIgnoreCase("1.1")){// 1.1-1.2
             tVersion="1.2";
-            CommentedYamlConfig tConfig=new CommentedYamlConfig();
+            CommentedYamlConfig tConfig=new CommentedYamlConfig(this.mPlugin);
             File opFile=null;
             String[] paths=new String[]{"BanList","NoUseList"};
             for(String sFile : paths){
@@ -127,7 +127,7 @@ public class ConfigManager extends AConfigManager<BanItem>{
             tConfig.loadFromFile(opFile);
             ItemManager importMan=new ItemManager((BanItem)this.mPlugin);
             this.mPlugin.unregisterConfigModel(importMan);
-            CommentedYamlConfig saveConfig=new CommentedYamlConfig();
+            CommentedYamlConfig saveConfig=new CommentedYamlConfig(this.mPlugin);
             importMan.saveItemToConfig(saveConfig,importMan.getSimpleItem(this.mConfig.getStringList("BanItem.NBTCheckList")));
             saveConfig.saveToFile(new File(this.mPlugin.getDataFolder(),"NBTCheckList.yml"));
             this.mConfig.set("BanItem.NBTCheckList",null);
