@@ -10,6 +10,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.util.config.CommentedSection;
+import cc.bukkitPlugin.util.config.CommentedValue;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
 import cc.bukkitPlugin.util.plugin.fileManager.AConfigManager;
 
@@ -23,14 +24,18 @@ public class ConfigManager extends AConfigManager<BanItem>{
     private boolean mCheckBlockAroundWhenPlace=false;
 
     public ConfigManager(BanItem pPlugin){
-        super(pPlugin,"1.3");
+        super(pPlugin,"1.4");
     }
 
     @Override
     public void addDefaults(){
         super.addDefaults();
-        String comment="BanItem世界物品不继承列表\n格式和例子: \nWordItemListNotInherit\n  Main:\n  - BanList\n以上的例子就是说,Main世界的Ban列表不继承默认的列表,需要读取自 BanItem/WorldItem/Main/BanList.yml\n默认列表为 插件配置文件夹下的三个文件\n每个世界自己的列表在 BanItem/WorldItem/世界名/下\n所有的列表类型:\nBanList       物品黑名单\nNBTCheckList  NBT检查列表\nNoUseList     物品禁止使用列表";
-        this.mConfig.addDefaultComments("WordItemListNotInherit",comment.split("\n"));
+        
+        this.mConfig.set("MsgPrefix",this.mConfig.removeCommentedValue("ChatPrefix"));
+        this.mConfig.set("Color.Chat",null);
+        
+        String comment="BanItem世界物品不继承列表\n格式和例子: \nWorldItemListNotInherit\n  Main:\n  - BanList\n以上的例子就是说,Main世界的Ban列表不继承默认的列表,需要读取自 BanItem/WorldItem/Main/BanList.yml\n默认列表为 插件配置文件夹下的三个文件\n每个世界自己的列表在 BanItem/WorldItem/世界名/下\n所有的列表类型:\nBanList       物品黑名单\nNBTCheckList  NBT检查列表\nNoUseList     物品禁止使用列表";
+        this.mConfig.addDefaultComments("WorldItemListNotInherit",comment.split("\n"));
 
         this.mConfig.addDefault("BanItem.Confiscate",true,"是否没收黑名单物品");
         this.mConfig.addDefaultComments("BanItem","BanItem插件主配置");
@@ -86,7 +91,7 @@ public class ConfigManager extends AConfigManager<BanItem>{
     @Override
     protected boolean checkUpdate(){
         String tVersion=this.mConfig.getString("version","1.0");
-        if(tVersion.equalsIgnoreCase("1.0")){ // 1.0-1.1
+        if(tVersion.compareToIgnoreCase("1.0")<=0){ // 1.0-1.1
             tVersion="1.1";
             String[] paths=new String[]{"BanItem.BanList","BanItem.NoUseList"};
             for(String sPath : paths){
@@ -108,8 +113,8 @@ public class ConfigManager extends AConfigManager<BanItem>{
             }
             this.mPlugin.info("配置文件已经从1.0升级到1.1");
         }
-        if(tVersion.equalsIgnoreCase("1.1")){// 1.1-1.2
-            tVersion="1.2";
+        if(tVersion.compareToIgnoreCase("1.1")<=0){// 1.1-1.2
+            tVersion="1.3";
             CommentedYamlConfig tConfig=new CommentedYamlConfig(this.mPlugin);
             File opFile=null;
             String[] paths=new String[]{"BanList","NoUseList"};
@@ -132,10 +137,12 @@ public class ConfigManager extends AConfigManager<BanItem>{
             saveConfig.saveToFile(new File(this.mPlugin.getDataFolder(),"NBTCheckList.yml"));
             this.mConfig.set("BanItem.NBTCheckList",null);
         }
-        if(tVersion.equalsIgnoreCase("1.2")){
-            tVersion="1.3";
-            this.mConfig.set("MsgPrefix",this.mConfig.removeCommentedValue("ChatPrefix"));
-            this.mConfig.set("Color.Chat",null);
+        if(tVersion.compareToIgnoreCase("1.3")<=0){
+            tVersion="1.4";
+            CommentedValue tValue=this.mConfig.removeCommentedValue("WordItemListNotInherit");
+            if(tValue!=null){
+                this.mConfig.set("WorldItemListNotInherit",tValue);
+            }
         }
         this.mConfig.set(SEC_CFG_VERSION,mVersion);
         return true;

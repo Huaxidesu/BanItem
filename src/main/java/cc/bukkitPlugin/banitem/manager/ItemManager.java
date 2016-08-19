@@ -51,7 +51,7 @@ public class ItemManager implements INeedConfig{
     public void setConfig(CommandSender pSender){
         this.mWorldsItemSelfCfg.clear();
         CommentedYamlConfig tConfig=this.mPlugin.getConfigManager().getConfig();
-        CommentedSection tSection=tConfig.getConfigurationSection("WordItemListNotInherit");
+        CommentedSection tSection=tConfig.getConfigurationSection("WorldItemListNotInherit");
         if(tSection==null) return;
         for(String sWorldKey : tSection.getKeys(false)){
             List<String> tLists=tSection.getStringList(sWorldKey);
