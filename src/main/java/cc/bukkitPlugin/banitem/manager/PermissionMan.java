@@ -8,16 +8,16 @@ import org.bukkit.inventory.ItemStack;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
+import cc.bukkitPlugin.util.plugin.AManager;
 import cc.bukkitPlugin.util.plugin.INeedConfig;
 
-public class PermissionMan implements INeedConfig{
+public class PermissionMan extends AManager<BanItem> implements INeedConfig{
 
-    private BanItem mPlugin;
     private boolean mCheckItemId=false;
     private boolean mCheckItemDamage=false;
 
     public PermissionMan(BanItem pPlugin){
-        this.mPlugin=pPlugin;
+        super(pPlugin);
         this.mPlugin.registerConfigModel(this);
     }
 

@@ -22,10 +22,11 @@ import cc.bukkitPlugin.banitem.check.SimpleWorld;
 import cc.bukkitPlugin.banitem.check.WorldTypeItem;
 import cc.bukkitPlugin.util.config.CommentedSection;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
+import cc.bukkitPlugin.util.plugin.AManager;
 import cc.bukkitPlugin.util.plugin.INeedConfig;
 import cc.bukkitPlugin.util.plugin.fileManager.AFileManager;
 
-public class ItemManager implements INeedConfig{
+public class ItemManager extends AManager<BanItem> implements INeedConfig{
 
     public static final char reChar='$';
     public static final String WORLD_ITEM_DIR="WorldItem"+File.separator;;
@@ -35,11 +36,9 @@ public class ItemManager implements INeedConfig{
     private final HashMap<SimpleWorld,HashSet<ListType>> mWorldsItemSelfCfg=new HashMap<>();
     /**Key为null的为默认配置*/
     private final HashMap<SimpleWorld,HashMap<ListType,WorldTypeItem>> mWorldsItems=new HashMap<>();
-    
-    private BanItem mPlugin;
 
     public ItemManager(BanItem pPlugin){
-        this.mPlugin=pPlugin;
+        super(pPlugin);
         this.mPlugin.registerConfigModel(this);
     }
 

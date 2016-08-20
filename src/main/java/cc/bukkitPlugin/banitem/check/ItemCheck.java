@@ -25,12 +25,11 @@ import cc.bukkitPlugin.banitem.util.BINMSHelper;
 import cc.bukkitPlugin.util.ClassUtil;
 import cc.bukkitPlugin.util.NBTUtil;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
+import cc.bukkitPlugin.util.plugin.AManager;
 import cc.bukkitPlugin.util.plugin.INeedConfig;
 
-public class ItemCheck implements INeedConfig{
-
-    private BanItem mPlugin;
-
+public class ItemCheck extends AManager<BanItem> implements INeedConfig{
+    
     private boolean mForceConfiscateWhenCheckInv=true;
     private boolean mCheckBanItemInBlockNBT=true;
     @Deprecated
@@ -53,7 +52,7 @@ public class ItemCheck implements INeedConfig{
     }
 
     public ItemCheck(BanItem pPlugin){
-        this.mPlugin=pPlugin;
+        super(pPlugin);
         this.mPlugin.registerConfigModel(this);
     }
 
