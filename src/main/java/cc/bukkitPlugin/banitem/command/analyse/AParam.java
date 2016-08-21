@@ -14,19 +14,19 @@ public abstract class AParam{
     protected AnalyseMan mAnalyor;
     /**模块可以处理的标签,用于注册模块的时候使用,子类需要重写*/
     protected String[] mLabels;
-    
+
     public AParam(BanItem pPlugin,AnalyseMan pAnalyor){
         this.mPlugin=pPlugin;
         this.mAnalyor=pAnalyor;
     }
-    
+
     /**
      * 获取模块标签
      */
     public String[] getLabels(){
         return this.mLabels;
     }
-    
+
     /**
      * 处理子参数模块的值
      * <p>
@@ -38,7 +38,7 @@ public abstract class AParam{
      * @return 模块值处理结果
      */
     public abstract AnalyseResult handle(CommandSender pSender,AnalyseResult pCmdParam,String pArg);
-    
+
     /**
      * 根据已有的参数生成该模块可能的值
      * @param pSender 命令发送者
@@ -46,7 +46,7 @@ public abstract class AParam{
      * @param pArgs 命令参数
      */
     public abstract ArrayList<String> tabComplete(CommandSender pSender,AParamCommand pCommand,String[] pArgs);
-    
+
     public abstract ArrayList<String> getHelp();
-    
+
 }

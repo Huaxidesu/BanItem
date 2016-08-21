@@ -16,7 +16,7 @@ public class ParamListType extends AParam{
     private ArrayList<String> mValidValue=new ArrayList<>();
 
     public ParamListType(BanItem pPlugin,AnalyseMan pAnalyor){
-        super(pPlugin, pAnalyor);
+        super(pPlugin,pAnalyor);
         this.mLabels=new String[]{"t","type"};
         for(ListType sType : ListType.values())
             this.mValidValue.add(sType.name().toLowerCase());
@@ -33,15 +33,18 @@ public class ParamListType extends AParam{
     @Override
     public ArrayList<String> tabComplete(CommandSender pSender,AParamCommand pCommand,String[] pArgs){
         ArrayList<String> list=new ArrayList<>();
-        if(pArgs==null||pArgs.length==0) return list;
+        if(pArgs==null||pArgs.length==0)
+            return list;
         String[] params=pArgs[pArgs.length-1].split(":",2);
         String tLabel=params[0]+":";
         String part="";
-        if(params.length==2) part=params[1].toLowerCase();
+        if(params.length==2)
+            part=params[1].toLowerCase();
         for(String sKey : this.mValidValue){
             if(sKey.startsWith(part)){
                 list.add(tLabel+sKey);
-                if(list.size()>=100) return list;
+                if(list.size()>=100)
+                    return list;
             }
         }
         return list;

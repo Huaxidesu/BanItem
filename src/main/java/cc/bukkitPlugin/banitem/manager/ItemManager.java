@@ -45,16 +45,18 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
     public BanItem getPlugin(){
         return this.mPlugin;
     }
-    
+
     @Override
     public void setConfig(CommandSender pSender){
         this.mWorldsItemSelfCfg.clear();
         CommentedYamlConfig tConfig=this.mPlugin.getConfigManager().getConfig();
         CommentedSection tSection=tConfig.getConfigurationSection("WorldItemListNotInherit");
-        if(tSection==null) return;
+        if(tSection==null)
+            return;
         for(String sWorldKey : tSection.getKeys(false)){
             List<String> tLists=tSection.getStringList(sWorldKey);
-            if(tLists==null||tLists.isEmpty()) continue;
+            if(tLists==null||tLists.isEmpty())
+                continue;
             HashSet<ListType> tListType=new HashSet<>(3);
             for(String sListType : tLists){
                 ListType sType=ListType.getTypeByListName(sListType);
@@ -68,7 +70,7 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
         this.mWorldsItemSelfCfg.put(SimpleWorld.defaultWorld,ListType.getEnumes());
         this.reloadConfig(pSender);
     }
-    
+
     /**
      * 重载世界物品列表
      * @param pSender 命令发起者
@@ -79,7 +81,8 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
             tWorldItemDir.mkdirs();
         }
         for(Map.Entry<SimpleWorld,HashSet<ListType>> sEntry : this.mWorldsItemSelfCfg.entrySet()){
-            if(sEntry.getValue().isEmpty()) continue;
+            if(sEntry.getValue().isEmpty())
+                continue;
             HashMap<ListType,WorldTypeItem> tWorldTypesItems=this.mWorldsItems.get(sEntry.getKey());
             if(tWorldTypesItems==null){
                 tWorldTypesItems=new HashMap<>(3);
@@ -111,7 +114,7 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
             return this.mWorldsItems.get(pWorld).get(pListType);
         return this.mWorldsItems.get(SimpleWorld.defaultWorld).get(pListType);
     }
-    
+
     /**
      * 从指定的短文件名载入物品
      * @param pConfig 要保存到的配置管理器
@@ -121,21 +124,24 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
     public HashMap<Material,DamageList> loadItemFromConfig(CommentedYamlConfig pConfig,ListType pListType){
         HashMap<Material,DamageList> items=new HashMap<>();
         for(String itemkey : pConfig.getKeys(false)){
-            if(itemkey.equals(AFileManager.SEC_CFG_VERSION)) continue;
+            if(itemkey.equals(AFileManager.SEC_CFG_VERSION))
+                continue;
             ConfigurationSection itemSec=pConfig.getConfigurationSection(itemkey);
             Material material=ItemManager.getMaterial(itemkey);
             if(material==null){
                 this.mPlugin.warn("配置项: "+itemkey+"物品不存在,将会在下次保存时移除");
                 continue;
             }
-            if(itemSec==null) continue;
+            if(itemSec==null)
+                continue;
             DamageList damages=items.get(material);
             if(damages==null){
                 damages=new DamageList(material);
                 items.put(material,damages);
             }
             for(String skeyDamage : itemSec.getKeys(false)){
-                if(skeyDamage.equalsIgnoreCase(ID_NODE)) continue;
+                if(skeyDamage.equalsIgnoreCase(ID_NODE))
+                    continue;
                 short damageValue=-1;
                 if(!skeyDamage.matches("((?i)damage)@-?\\d+")){
                     this.mPlugin.warn("配置项: "+itemkey+": "+skeyDamage+"格式错误,应为[damage@数字],其中数字必须为short类型");
@@ -150,11 +156,13 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
                 Damage tDamage=new Damage(damageValue,pListType);
                 damages.add(tDamage);
                 ConfigurationSection damageSec=itemSec.getConfigurationSection(skeyDamage);
-                if(damageSec==null) continue;   //damage节点下无任何值
+                if(damageSec==null)
+                    continue; //damage节点下无任何值
                 if(!pListType.isSimpleNode()){
                     tDamage.setReason(damageSec.getString("reason"));
                     ConfigurationSection nbtSecs=damageSec.getConfigurationSection("nbt");
-                    if(nbtSecs==null) continue;     //不存在NBT限制
+                    if(nbtSecs==null)
+                        continue; //不存在NBT限制
                     for(String nbtkey : nbtSecs.getKeys(false)){
                         ArrayList<String> nbtRawValueList=(ArrayList<String>)nbtSecs.getStringList(nbtkey);
                         if(nbtRawValueList.size()==0){
@@ -169,7 +177,7 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
         }
         return items;
     }
-    
+
     /**
      * 从指定的字符串数组载入物品
      * <p>此函数只用于配置文件升级时使用</p>
@@ -179,7 +187,8 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
     @Deprecated
     public HashMap<Material,DamageList> getSimpleItem(List<String> itemList){
         HashMap<Material,DamageList> items=new HashMap<>();
-        if(itemList==null) return items;
+        if(itemList==null)
+            return items;
         for(String strItem : itemList){
             String args[]=strItem.split(":");
             Material material=ItemManager.getMaterial(args[0]);
@@ -188,9 +197,10 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
                 continue;
             }
             short damageValue=-1;
-            if(args.length>1) try{
-                damageValue=Short.parseShort(args[1]);
-            }catch(NumberFormatException nfexp){}
+            if(args.length>1)
+                try{
+                    damageValue=Short.parseShort(args[1]);
+                }catch(NumberFormatException nfexp){}
             DamageList damages=items.get(material);
             if(damages==null){
                 damages=new DamageList(material);
@@ -211,7 +221,7 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
         pConfig.clear();
         for(Iterator<Entry<Material,DamageList>> it=pItems.entrySet().iterator();it.hasNext();){
             Entry<Material,DamageList> entry=it.next();
-            if(entry.getValue().isEmpty()){     //不存在任何子id
+            if(entry.getValue().isEmpty()){ //不存在任何子id
                 it.remove();
                 continue;
             }
@@ -223,7 +233,8 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
                 ConfigurationSection damageSec=itemsec.createSection("damage@"+sDamage.mValue);
 
                 damageSec.set(ItemManager.NAME_NODE,tLang.getName(entry.getKey(),sDamage.mValue));
-                if(sDamage.isSimpleNode()) continue;
+                if(sDamage.isSimpleNode())
+                    continue;
 
                 damageSec.set("reason",sDamage.getReason());
                 ConfigurationSection NBTSec=damageSec.createSection("nbt");
@@ -232,7 +243,7 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
             }
         }
     }
-    
+
     /**
      * 依照输入的字符串获得Material
      * <p>
@@ -245,7 +256,8 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
      */
     private static Material getMaterial(String value){
         Material material=Material.getMaterial(value);
-        if(material!=null&&material!=Material.AIR) return material;
+        if(material!=null&&material!=Material.AIR)
+            return material;
         try{
             int key=Integer.parseInt(value);
             material=Material.getMaterial(key);

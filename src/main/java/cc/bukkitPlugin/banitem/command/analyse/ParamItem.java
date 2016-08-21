@@ -14,9 +14,9 @@ import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
 
 public class ParamItem extends AParam{
-    
+
     public ParamItem(BanItem pPlugin,AnalyseMan pAnalyor){
-        super(pPlugin, pAnalyor);
+        super(pPlugin,pAnalyor);
         this.mLabels=new String[]{"i","item"};
     }
 
@@ -54,7 +54,8 @@ public class ParamItem extends AParam{
     @Override
     public ArrayList<String> tabComplete(CommandSender pSender,AParamCommand pCommand,String[] pArgs){
         ArrayList<String> list=new ArrayList<>();
-        if(pArgs==null||pArgs.length==0) return list;
+        if(pArgs==null||pArgs.length==0)
+            return list;
         String[] params=pArgs[pArgs.length-1].split(":",2);
         String tLabel=params[0]+":";
         ItemStack itemInHand=null;
@@ -72,7 +73,8 @@ public class ParamItem extends AParam{
                     for(Material tMaterial : Material.values()){
                         if((tMaterial.getId()+"").startsWith(part)){
                             list.add(tLabel+tMaterial.getId());
-                            if(list.size()>=100) return list;
+                            if(list.size()>=100)
+                                return list;
                         }
                     }
                 }
@@ -84,7 +86,8 @@ public class ParamItem extends AParam{
                     for(Material tMaterial : Material.values()){
                         if(tMaterial.name().startsWith(part)){
                             list.add(tLabel+tMaterial.name());
-                            if(list.size()>=100) return list;
+                            if(list.size()>=100)
+                                return list;
                         }
                     }
                 }

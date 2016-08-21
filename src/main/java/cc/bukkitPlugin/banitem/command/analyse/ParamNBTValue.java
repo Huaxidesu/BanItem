@@ -16,12 +16,12 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
 import cc.bukkitPlugin.banitem.util.BINMSHelper;
-import cc.bukkitPlugin.util.NBTUtil;
+import cc.bukkitPlugin.util.nbt.NBTUtil;
 
 public class ParamNBTValue extends AParam{
-    
+
     public ParamNBTValue(BanItem pPlugin,AnalyseMan pAnalyor){
-        super(pPlugin, pAnalyor);
+        super(pPlugin,pAnalyor);
         this.mLabels=new String[]{"nv","nbtvalue"};
     }
 
@@ -44,7 +44,8 @@ public class ParamNBTValue extends AParam{
     @Override
     public ArrayList<String> tabComplete(CommandSender pSender,AParamCommand pCommand,String[] pArgs){
         ArrayList<String> list=new ArrayList<>();
-        if(pArgs==null||pArgs.length==0) return list;
+        if(pArgs==null||pArgs.length==0)
+            return list;
         String[] params=pArgs[pArgs.length-1].split(":",2);
         String tLabel=params[0]+":";
         AnalyseResult tCmdParam=this.mAnalyor.buildParam(pSender,pCommand,pArgs,true);
@@ -57,28 +58,33 @@ public class ParamNBTValue extends AParam{
                 tNBTContents=NBTUtil.getNBTTagMapFromItem(checkItem);
             }else{
                 Block tblock=null;
-                Iterator<Block> itr = new BlockIterator(tPlayer,8);
+                Iterator<Block> itr=new BlockIterator(tPlayer,8);
                 while(itr.hasNext()){
                     tblock=itr.next();
-                    if(tblock!=null&&tblock.getType()!=Material.AIR) break;
+                    if(tblock!=null&&tblock.getType()!=Material.AIR)
+                        break;
                 }
                 tNBTContents=BINMSHelper.getNBTTagMapFromBlock(tblock);
             }
         }
-        if(tNBTContents==null||tNBTContents.isEmpty()) return list;
+        if(tNBTContents==null||tNBTContents.isEmpty())
+            return list;
         String part="";
-        if(params.length==2) part=params[1].toLowerCase();
+        if(params.length==2)
+            part=params[1].toLowerCase();
         for(String sKey : tNBTContents.keySet()){
             String sNBTStringValue=NBTUtil.getNBTObjectJson(tNBTContents.get(sKey));
             if(tCmdParam.mNBTLabel!=null){//如果已经指定过NBT标签
-                if(!sKey.equals(tCmdParam.mNBTLabel)) continue;
+                if(!sKey.equals(tCmdParam.mNBTLabel))
+                    continue;
                 if(sNBTStringValue.toLowerCase().startsWith(part))
                     list.add(tLabel+sNBTStringValue);
                 break;
             }
             if(sNBTStringValue.toLowerCase().startsWith(part)){
                 list.add(tLabel+sNBTStringValue);
-                if(list.size()>=100) return list;
+                if(list.size()>=100)
+                    return list;
             }
         }
         return list;

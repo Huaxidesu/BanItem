@@ -7,7 +7,6 @@ import org.bukkit.command.CommandSender;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.BanItemEnume.OperateType;
 
-
 public class CommandCheck extends ACommandListOp{
 
     public CommandCheck(CommandExc pExector){

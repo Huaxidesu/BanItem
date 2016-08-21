@@ -37,9 +37,12 @@ public class PermissionMan extends AManager<BanItem> implements INeedConfig{
      * @param pListType 检查类型
      */
     public boolean hasPermission(Player pPlayer,Block pBlock){
-        if(pPlayer==null) return false;
-        if(pBlock==null||pBlock.getType()==Material.AIR) return true;
-        if(this.hasHighPermission(pPlayer,ListType.BAN)) return true;
+        if(pPlayer==null)
+            return false;
+        if(pBlock==null||pBlock.getType()==Material.AIR)
+            return true;
+        if(this.hasHighPermission(pPlayer,ListType.BAN))
+            return true;
         return this.hasLowPermission(pPlayer,ListType.BAN,pBlock.getTypeId(),pBlock.getData());
     }
 
@@ -50,16 +53,20 @@ public class PermissionMan extends AManager<BanItem> implements INeedConfig{
      * @param pListType 检查类型
      */
     public boolean hasPermission(Player pPlayer,ItemStack pItem,ListType pListType){
-        if(pPlayer==null) return false;
-        if(pItem==null||pItem.getType()==Material.AIR) return true;
-        if(this.hasHighPermission(pPlayer,pListType)) return true;
+        if(pPlayer==null)
+            return false;
+        if(pItem==null||pItem.getType()==Material.AIR)
+            return true;
+        if(this.hasHighPermission(pPlayer,pListType))
+            return true;
         return this.hasLowPermission(pPlayer,pListType,pItem.getTypeId(),pItem.getDurability());
     }
 
     public boolean hasHighPermission(Player pPlayer,ListType pListType){
         // 全部免检查权限
         String node=this.mPlugin.getName()+".bypass";
-        if(pPlayer.hasPermission(node)) return true;
+        if(pPlayer.hasPermission(node))
+            return true;
         // 单独忽视ban或use检查的权限
         String strType=pListType.name().toLowerCase();
         node+="."+strType;
@@ -68,12 +75,15 @@ public class PermissionMan extends AManager<BanItem> implements INeedConfig{
 
     public boolean hasLowPermission(Player pPlayer,ListType pListType,int pTypeId,short pDamage){
         // 物品节点
-        if(!this.mCheckItemId) return false;
+        if(!this.mCheckItemId)
+            return false;
         String strType=pListType.name().toLowerCase();
         String node=this.mPlugin.getName()+".bypass."+strType+"."+pTypeId;
-        if(pPlayer.hasPermission(node)) return true;
+        if(pPlayer.hasPermission(node))
+            return true;
         // 耐久节点
-        if(!this.mCheckItemDamage) return false;
+        if(!this.mCheckItemDamage)
+            return false;
         node=node+"@"+pDamage;
         return pPlayer.hasPermission(node);
     }

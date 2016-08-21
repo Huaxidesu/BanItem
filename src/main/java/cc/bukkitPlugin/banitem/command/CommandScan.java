@@ -13,9 +13,8 @@ import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.util.CCBukkit;
 import cc.bukkitPlugin.util.plugin.command.TACommandBase;
 
-
 public class CommandScan extends TACommandBase<BanItem>{
-    
+
     public CommandScan(CommandExc pExector){
         super(pExector,"scan");
     }
@@ -29,14 +28,16 @@ public class CommandScan extends TACommandBase<BanItem>{
             scanPlayers.addAll(Arrays.asList(CCBukkit.getOnlinePlayers()));
         }else if(pArgs.length==1){
             Player tPlayer=Bukkit.getPlayer(pArgs[0]);
-            if(tPlayer==null) return send(pSender,"&c玩家["+pArgs[0]+"]未在线或不存在");
+            if(tPlayer==null)
+                return send(pSender,"&c玩家["+pArgs[0]+"]未在线或不存在");
             scanPlayers.add(tPlayer);
         }else return errorArgsNumber(pSender,pArgs.length);
         if(scanPlayers.size()==0)
             return send(pSender,"&c当前没有任何玩家在线");
         ItemCheck tcheckor=this.mPlugin.getManager(ItemCheck.class);
         for(Player sPlayer : scanPlayers){
-            if(sPlayer==null) continue;
+            if(sPlayer==null)
+                continue;
             tcheckor.checkPlayerInv(sPlayer,pSender);
         }
         return true;
@@ -53,12 +54,13 @@ public class CommandScan extends TACommandBase<BanItem>{
         }
         return list;
     }
-    
+
     @Override
     public ArrayList<String> getSubCommand(CommandSender pSender,String pLabel,String[] pArgs){
         ArrayList<String> players=new ArrayList<>();
         for(Player sPlayer : CCBukkit.getOnlinePlayers()){
-            if(sPlayer==null) continue;
+            if(sPlayer==null)
+                continue;
             players.add(sPlayer.getName());
         }
         return players;

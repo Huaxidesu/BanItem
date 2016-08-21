@@ -12,7 +12,6 @@ import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.check.SimpleWorld;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
 
-
 public class ParamWorld extends AParam{
 
     public ParamWorld(BanItem pPlugin,AnalyseMan pAnalyor){
@@ -34,17 +33,20 @@ public class ParamWorld extends AParam{
         ArrayList<String> tWorldsStr=new ArrayList<>();
         for(World sWorld : Bukkit.getWorlds())
             tWorldsStr.add(sWorld.getName());
-        if(pArgs==null||pArgs.length==0) return tWorldsStr;
+        if(pArgs==null||pArgs.length==0)
+            return tWorldsStr;
         String[] params=pArgs[pArgs.length-1].split(":",2);
         String tLabel=params[0]+":";
         String part="";
-        if(params.length==2) part=params[1].toLowerCase();
+        if(params.length==2)
+            part=params[1].toLowerCase();
         else return tWorldsStr;
         ArrayList<String> fitWorldList=new ArrayList<>();
         for(String sKey : tWorldsStr){
             if(sKey.toLowerCase().startsWith(part)){
                 fitWorldList.add(tLabel+sKey);
-                if(fitWorldList.size()>=100) return fitWorldList;
+                if(fitWorldList.size()>=100)
+                    return fitWorldList;
             }
         }
         return fitWorldList;

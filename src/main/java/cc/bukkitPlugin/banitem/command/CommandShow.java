@@ -26,7 +26,6 @@ import cc.bukkitPlugin.util.JsonExtra.ClickAction;
 import cc.bukkitPlugin.util.JsonExtra.HoverAction;
 import cc.bukkitPlugin.util.JsonExtra.Style;
 
-
 public class CommandShow extends AParamCommand{
 
     public CommandShow(CommandExc pExector){
@@ -35,7 +34,7 @@ public class CommandShow extends AParamCommand{
         this.registerParam(ParamDamage.class);
         this.registerParam(ParamListType.class);
     }
-        
+
     @Override
     public boolean execute(CommandSender pSender,String pLabel,String[] pArgs){
         if(!pSender.hasPermission(this.mPluginName+"."+this.getCommandLabel()))
@@ -58,7 +57,7 @@ public class CommandShow extends AParamCommand{
         if(tCmdParam.mWorld.equals(SimpleWorld.defaultWorld)&&pSender instanceof Player)
             tCmdParam.mWorld=SimpleWorld.create(((Player)pSender).getWorld().getName());
         WorldTypeItem tWorldTypeItem=this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld,tCmdParam.mListType);
-        
+
         DamageList tDamageList=tWorldTypeItem.getDamageList(tCmdParam.mItem);
         if(tDamageList==null)
             return send(pSender,"世界:"+tWorldTypeItem.getNamedWorld()+"的"+tCmdParam.mListType.getDisplayName()+"中未发现物品["+tCmdParam.mItem.name()+"("+tCmdParam.mItem.getId()+")"+"]的配置");
@@ -69,7 +68,7 @@ public class CommandShow extends AParamCommand{
                 return send(pSender,"世界:"+tWorldTypeItem.getNamedWorld()+"的"+tCmdParam.mListType.getDisplayName()+"物品["+tCmdParam.mItem.name()+"]不存在子ID为["+tCmdParam.mDamage+"]的配置");
             printDamage.add(td);
         }else printDamage.addAll(tDamageList.values());
-        
+
         String prefix=CFG.cfg_color+"  |";
         String jsonPrefix=this.mPlugin.getMsgPrefix()+" "+prefix;
         String opListLabel=tCmdParam.mListType.name().toLowerCase();
@@ -82,7 +81,8 @@ public class CommandShow extends AParamCommand{
                 this.sendJsonInfo(pSender,jsonPrefix+"  ","damage@"+sDamage.mValue+": {}",suggest);
                 continue;
             }else this.sendJsonInfo(pSender,jsonPrefix+"  ","damage@"+sDamage.mValue+":",suggest);
-            if(tCmdParam.mListType==ListType.NBT) continue;
+            if(tCmdParam.mListType==ListType.NBT)
+                continue;
             send(pSender,prefix+"    reason: "+sDamage.getReason());
             Set<String> nbtLabels=sDamage.getNBTLabelSet();
             if(nbtLabels.isEmpty())
@@ -108,7 +108,7 @@ public class CommandShow extends AParamCommand{
         text.setClickEvent(ClickAction.suggest_command,pSuggest);
         container.addExtra(text).sendToPlayer(pSender);
     }
-    
+
     @Override
     public ArrayList<String> getHelp(CommandSender pSender,String pLabel){
         ArrayList<String> list=new ArrayList<>();
@@ -119,7 +119,7 @@ public class CommandShow extends AParamCommand{
         }
         return list;
     }
-    
+
     @Override
     public int getMaxArgumentLength(String pLabel){
         return 3;

@@ -12,9 +12,9 @@ import org.bukkit.command.CommandSender;
 import cc.bukkitPlugin.banitem.BanItem;
 
 public class ExpressNBTValue extends ANBTValue{
-    
+
     private static ScriptEngine mJSEngine;
-    
+
     static{
         ScriptEngineManager tEngineMan=new ScriptEngineManager(ClassLoader.getSystemClassLoader());
         ExpressNBTValue.mJSEngine=tEngineMan.getEngineByName("JavaScript");
@@ -27,9 +27,9 @@ public class ExpressNBTValue extends ANBTValue{
             }
         }
     }
-    
+
     private boolean mHasPram;
-    
+
     public ExpressNBTValue(String pValue){
         super(pValue);
         this.mHasPram=ExpressNBTValue.mJSEngine==null||this.mValue.indexOf("%value%")!=-1;
@@ -43,8 +43,10 @@ public class ExpressNBTValue extends ANBTValue{
 
     @Override
     public boolean isInRange(String pStrValue){
-        if(pStrValue==null) return false;
-        if(!this.mHasPram) return this.mValue.equals(pStrValue);
+        if(pStrValue==null)
+            return false;
+        if(!this.mHasPram)
+            return this.mValue.equals(pStrValue);
         Object tResult=ExpressNBTValue.getJsCalcResult(ExpressNBTValue.getConstructExpress(this.mValue,pStrValue));
         if(tResult!=null&&tResult instanceof Boolean){
             return ((Boolean)tResult).booleanValue();
@@ -65,7 +67,8 @@ public class ExpressNBTValue extends ANBTValue{
      * @return 是否正确
      */
     public static boolean isValidExpress(String pExpress,CommandSender pSender,boolean pNotify){
-        if(pSender==null) pSender=Bukkit.getConsoleSender();
+        if(pSender==null)
+            pSender=Bukkit.getConsoleSender();
         ExpressNBTValue.sendMsg(pSender,"测试JS脚本["+pExpress+"]",pNotify);
         boolean numbValid=false,stringValid=false;
         String testNumb="12345",testString="abcde";
@@ -73,7 +76,8 @@ public class ExpressNBTValue extends ANBTValue{
         ExpressNBTValue.sendMsg(pSender,"测试数字变量["+testNumb+"]的解析",pNotify);
         String constructExpress=ExpressNBTValue.getConstructExpress(pExpress,testNumb);
         Object tResult=ExpressNBTValue.getJsCalcResult(constructExpress);
-        if(tResult==null) ExpressNBTValue.sendMsg(pSender,"解析结果: &c解析失败("+constructExpress+")",pNotify);
+        if(tResult==null)
+            ExpressNBTValue.sendMsg(pSender,"解析结果: &c解析失败("+constructExpress+")",pNotify);
         else ExpressNBTValue.sendMsg(pSender,"解析结果: "+tResult+"("+constructExpress+")",pNotify);
         if(tResult!=null&&tResult instanceof Boolean)
             numbValid=true;
@@ -81,30 +85,34 @@ public class ExpressNBTValue extends ANBTValue{
         ExpressNBTValue.sendMsg(pSender,"测试字符串变量["+testString+"]的解析",pNotify);
         constructExpress=ExpressNBTValue.getConstructExpress(pExpress,testString);
         tResult=ExpressNBTValue.getJsCalcResult(constructExpress);
-        if(tResult==null) ExpressNBTValue.sendMsg(pSender,"解析结果: &c解析失败("+constructExpress+")",pNotify);
+        if(tResult==null)
+            ExpressNBTValue.sendMsg(pSender,"解析结果: &c解析失败("+constructExpress+")",pNotify);
         else ExpressNBTValue.sendMsg(pSender,"解析结果: "+tResult+"("+constructExpress+")",pNotify);
         if(tResult!=null&&tResult instanceof Boolean)
             stringValid=true;
-        
+
         if(!(numbValid||stringValid)){
             BanItem.getInstance().send(pSender,"错误的JS表达式["+pExpress+"],该表达式无法进行JS语法解析或解析结果不是Boolean类型");
         }
         return numbValid||stringValid;
     }
-    
+
     private static void sendMsg(CommandSender pSender,String pMsg,boolean pNotify){
-        if(pSender==null) pSender=Bukkit.getConsoleSender();
+        if(pSender==null)
+            pSender=Bukkit.getConsoleSender();
         BanItem tInstance=BanItem.getInstance();
-        if(pNotify) tInstance.send(pSender,pMsg);
+        if(pNotify)
+            tInstance.send(pSender,pMsg);
         else tInstance.debug(pMsg);
     }
 
     private static String getConstructExpress(String pExpress,String pParam){
-        if(pParam==null) pParam="";
+        if(pParam==null)
+            pParam="";
         pParam=pParam.replace("\\","\\\\").replace("\"","\\\"").replace("'","\\'");
         return pExpress.replace("%value%",pParam);
     }
-    
+
     /**
      * 使用指定的值替换表达式的%value%变量并返回计算结果
      * <p>解析错误或参数不正确将返回null</p>
@@ -114,7 +122,8 @@ public class ExpressNBTValue extends ANBTValue{
      * @return 结果
      */
     private static Object getJsCalcResult(String pConstructExpress){
-        if(pConstructExpress==null) return null;
+        if(pConstructExpress==null)
+            return null;
         try{
             return ExpressNBTValue.mJSEngine.eval(pConstructExpress);
         }catch(Throwable exp){

@@ -20,7 +20,7 @@ import cc.bukkitPlugin.banitem.command.analyse.ParamNBTLabel;
 import cc.bukkitPlugin.banitem.command.analyse.ParamNBTValue;
 import cc.bukkitPlugin.banitem.command.analyse.ParamWorld;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
-import cc.bukkitPlugin.util.NBTUtil;
+import cc.bukkitPlugin.util.nbt.NBTUtil;
 
 public abstract class ACommandListOp extends AParamCommand{
 
@@ -53,7 +53,7 @@ public abstract class ACommandListOp extends AParamCommand{
                 return send(pSender,tCmdParam.mBuildErrorMsg);
         }
         //查看生成的参数结果是否有效
-        if(tCmdParam.mListType==null){   //没有指定操作列表
+        if(tCmdParam.mListType==null){ //没有指定操作列表
             tCmdParam.mListType=ListType.BAN;
         }
         ItemStack itemInHand=null;
@@ -63,12 +63,12 @@ public abstract class ACommandListOp extends AParamCommand{
             if(itemInHand==null||itemInHand.getType()==Material.AIR)
                 itemInHand=null;
         }
-        if(tCmdParam.mItem==null){      //没有指定物品
+        if(tCmdParam.mItem==null){ //没有指定物品
             if(itemInHand==null)
                 return send(pSender,"&c未指定物品参数[i,item],且手上没有拿着东西");
             tCmdParam.mItem=itemInHand.getType();
         }
-        if(tCmdParam.mDamage==null){    //没有指定damage
+        if(tCmdParam.mDamage==null){ //没有指定damage
             if(itemInHand==null){
                 if(this.mOpType!=OperateType.REMOVE){
                     return send(pSender,"&c未指定子id参数[d,damage],且手上没有拿着东西");
@@ -77,11 +77,11 @@ public abstract class ACommandListOp extends AParamCommand{
                 tCmdParam.mDamage=itemInHand.getDurability();
             }
         }
-        if(tCmdParam.mNBTLabel==null){             //没有指定NBT标签
+        if(tCmdParam.mNBTLabel==null){ //没有指定NBT标签
             if(tCmdParam.mNBTValue!=null)
                 return send(pSender,"&c由于未设置NBT标签参数[nl,nbtlabel],NBT值参数[nv,nbtvalue]指定无效");
         }else{
-            if(tCmdParam.mListType==ListType.NBT)  //NBT检查列表不能指定NBT检查参数
+            if(tCmdParam.mListType==ListType.NBT) //NBT检查列表不能指定NBT检查参数
                 return send(pSender,"&cNBT检查列表不能指定NBT参数");
             if(tCmdParam.mNBTValue==null&&this.mOpType!=OperateType.REMOVE){
                 Map<String,Object> tNBTContents=NBTUtil.getNBTTagMapFromItem(itemInHand);

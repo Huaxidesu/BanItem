@@ -11,7 +11,7 @@ public class CommandParam extends AParamCommand{
 
     private ArrayList<String> mSubCommand=new ArrayList<>();
     private ArrayList<AParam> mModels=new ArrayList<>();
-    
+
     public CommandParam(CommandExc pExector){
         super(pExector,"param");
         this.mSubCommand.addAll(this.mAnalyseMan.keySet());
@@ -22,10 +22,12 @@ public class CommandParam extends AParamCommand{
     public boolean execute(CommandSender pSender,String pLabel,String[] pArgs){
         if(!pSender.hasPermission(this.mPluginName+".viewparam"))
             return noPermission(pSender);
-        if(pArgs.length==0) return send(pSender,this.mAnalyseMan.getHelp());
+        if(pArgs.length==0)
+            return send(pSender,this.mAnalyseMan.getHelp());
         if(pArgs.length==1){
             AParam tModel=this.mAnalyseMan.getParamModel(pArgs[0]);
-            if(tModel==null) return send(pSender,"&c不存在使用["+pArgs[0]+"]标签的参数模块");
+            if(tModel==null)
+                return send(pSender,"&c不存在使用["+pArgs[0]+"]标签的参数模块");
             else return send(pSender,tModel.getHelp());
         }else return help(pSender,pLabel);
     }
@@ -39,14 +41,14 @@ public class CommandParam extends AParamCommand{
         }
         return list;
     }
-    
+
     @Override
     public ArrayList<String> getSubCommand(CommandSender pSender,String pLabel,String[] pArgs){
         ArrayList<String> subCopy=new ArrayList<>(this.mSubCommand.size());
         subCopy.addAll(this.mSubCommand);
         return subCopy;
     }
-    
+
     @Override
     public int getMaxArgumentLength(String pLabel){
         return 2;

@@ -8,7 +8,7 @@ public class BanItemEnume{
     public enum CheckedType{
         SELF,NBT
     }
-    
+
     public enum OperateType{
         ADD,
         CHECK,
@@ -17,7 +17,8 @@ public class BanItemEnume{
 
         public static OperateType getType(String pName){
             for(OperateType sT : OperateType.values()){
-                if(pName.equalsIgnoreCase(sT.name())) return sT;
+                if(pName.equalsIgnoreCase(sT.name()))
+                    return sT;
             }
             return null;
         }
@@ -42,25 +43,27 @@ public class BanItemEnume{
         public String getListName(){
             return this.mListName;
         }
-        
+
         public String getDisplayName(){
             return this.mDisplayName;
         }
-        
+
         public boolean isSimpleNode(){
             return this.mSimpleNode;
         }
 
         public static ListType getTypeByEnumeName(String pName){
             for(ListType sT : ListType.values()){
-                if(pName.equalsIgnoreCase(sT.name())) return sT;
+                if(pName.equalsIgnoreCase(sT.name()))
+                    return sT;
             }
             return null;
         }
-        
+
         public static ListType getTypeByListName(String pListName){
             for(ListType sT : ListType.values()){
-                if(pListName.equalsIgnoreCase(sT.mListName)) return sT;
+                if(pListName.equalsIgnoreCase(sT.mListName))
+                    return sT;
             }
             return null;
         }
@@ -72,7 +75,7 @@ public class BanItemEnume{
             }
             return nameList;
         }
-        
+
     }
 
 }

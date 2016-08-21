@@ -30,10 +30,11 @@ public class Damage{
     public Damage(short mDamage,ListType pListType,String pReason){
         this.mValue=mDamage;
         this.mListType=pListType;
-        if(this.isSimpleNode()) this.mReason=null;
+        if(this.isSimpleNode())
+            this.mReason=null;
         else this.setReason(pReason);
     }
-    
+
     /**
      * 检查该子id是否只是一个单纯的不包含原因和NBT的damage
      * @return
@@ -41,10 +42,12 @@ public class Damage{
     public boolean isSimpleNode(){
         return this.mListType.isSimpleNode();
     }
-    
+
     public void setReason(String pReason){
-        if(StringUtils.isEmpty(pReason)) return;
-        if(this.isSimpleNode()) return;
+        if(StringUtils.isEmpty(pReason))
+            return;
+        if(this.isSimpleNode())
+            return;
         this.mReason=pReason;
     }
 
@@ -79,12 +82,16 @@ public class Damage{
      * @return 是否存在
      */
     public boolean contains(String pNBTLabel,String pNBTRawValue){
-        if(pNBTLabel==null) return false;
+        if(pNBTLabel==null)
+            return false;
         HashSet<ANBTValue> nbtValues=this.mNBT.get(pNBTLabel);
-        if(nbtValues==null) return false;
-        else if(pNBTRawValue==null) return true;
+        if(nbtValues==null)
+            return false;
+        else if(pNBTRawValue==null)
+            return true;
         for(ANBTValue sValue : nbtValues)
-            if(sValue.isInRange(pNBTRawValue)) return true;
+            if(sValue.isInRange(pNBTRawValue))
+                return true;
         return false;
     }
 
@@ -95,8 +102,10 @@ public class Damage{
      * @return 是否成功添加
      */
     public boolean putNBTValue(String pNBTLabel,String pNBTRawValue){
-        if(StringUtils.isEmpty(pNBTLabel)||StringUtils.isEmpty(pNBTRawValue)) return false;
-        if(this.contains(pNBTLabel,pNBTRawValue)) return false;
+        if(StringUtils.isEmpty(pNBTLabel)||StringUtils.isEmpty(pNBTRawValue))
+            return false;
+        if(this.contains(pNBTLabel,pNBTRawValue))
+            return false;
         HashSet<ANBTValue> nbtValues=this.mNBT.get(pNBTLabel);
         if(nbtValues==null){
             nbtValues=new HashSet<>();
@@ -114,7 +123,8 @@ public class Damage{
      * @return 是否成功添加
      */
     public boolean putNBTValues(String pNBTLabel,List<String> pNBTRawValues){
-        if(StringUtils.isEmpty(pNBTLabel)||pNBTRawValues==null) return false;
+        if(StringUtils.isEmpty(pNBTLabel)||pNBTRawValues==null)
+            return false;
         HashSet<ANBTValue> nbtValues=this.mNBT.get(pNBTLabel);
         if(nbtValues==null){
             nbtValues=new HashSet<>();
@@ -125,7 +135,7 @@ public class Damage{
         }
         return true;
     }
-    
+
     /**
      * 添加指定的NBT标签的指定值列表
      * <p>函数将合并已有的集合而不是覆盖</p>
@@ -134,7 +144,8 @@ public class Damage{
      * @return 是否成功添加
      */
     public boolean putNBTValues(String pNBTLabel,HashSet<ANBTValue> pNBTValues){
-        if(StringUtils.isEmpty(pNBTLabel)||pNBTValues==null) return false;
+        if(StringUtils.isEmpty(pNBTLabel)||pNBTValues==null)
+            return false;
         HashSet<ANBTValue> nbtValues=this.mNBT.get(pNBTLabel);
         if(nbtValues==null){
             nbtValues=new HashSet<>();
@@ -145,10 +156,11 @@ public class Damage{
     }
 
     public HashSet<ANBTValue> removeNBTLabel(String pNBTLabel){
-        if(StringUtils.isEmpty(pNBTLabel)) return null;
+        if(StringUtils.isEmpty(pNBTLabel))
+            return null;
         return this.mNBT.remove(pNBTLabel);
     }
-    
+
     /**
      * 移除指定的NBT标签的指定值,如果移除后的NBT标签为空,将移除NBT标签
      * @param pNBTLabel NBT标签
@@ -156,9 +168,11 @@ public class Damage{
      * @return 是否移除添加
      */
     public boolean removeNBTValue(String pNBTLabel,String pNBTRawValue){
-        if(StringUtils.isEmpty(pNBTLabel)||StringUtils.isEmpty(pNBTRawValue)) return false;
+        if(StringUtils.isEmpty(pNBTLabel)||StringUtils.isEmpty(pNBTRawValue))
+            return false;
         HashSet<ANBTValue> nbtValues=this.mNBT.get(pNBTLabel);
-        if(nbtValues==null) return false;
+        if(nbtValues==null)
+            return false;
         for(ANBTValue sValue : nbtValues)
             if(sValue.getRawValue().equals(pNBTRawValue)){
                 nbtValues.remove(sValue);
@@ -185,14 +199,15 @@ public class Damage{
     public HashSet<ANBTValue> getNBTValues(String pNBTLabel){
         return this.mNBT.get(pNBTLabel);
     }
-    
+
     /**
      * 根据NBT标签获取NBT值列表
      * @param pNBTLabel NBT标签
      */
     public HashSet<String> getRawNBTValues(String pNBTLabel){
         HashSet<ANBTValue> tNBTValues=this.mNBT.get(pNBTLabel);
-        if(tNBTValues==null) return null;
+        if(tNBTValues==null)
+            return null;
         HashSet<String> tNBTRwaValues=new HashSet<>(tNBTValues.size());
         for(ANBTValue sValue : tNBTValues)
             tNBTRwaValues.add(sValue.getRawValue());

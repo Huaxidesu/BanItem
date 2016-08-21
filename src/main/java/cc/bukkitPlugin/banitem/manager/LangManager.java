@@ -5,13 +5,12 @@ import org.bukkit.command.CommandSender;
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.util.plugin.fileManager.TLangManager;
 
-
 public class LangManager extends TLangManager<BanItem>{
 
     public LangManager(BanItem pPlugin){
         super(pPlugin,"lang.yml","1.0");
     }
-    
+
     @Override
     public boolean reloadConfig(CommandSender pSender){
         if(!super.reloadConfig(pSender)){
@@ -24,7 +23,7 @@ public class LangManager extends TLangManager<BanItem>{
         this.mPlugin.info(pSender,C("MsgLangReloaded"));
         return result;
     }
-    
+
     @Override
     protected void addDefaults(){
         super.addDefaults();

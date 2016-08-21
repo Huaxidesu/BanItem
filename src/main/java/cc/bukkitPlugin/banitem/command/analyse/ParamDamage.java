@@ -14,9 +14,9 @@ import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
 
 public class ParamDamage extends AParam{
-    
+
     public ParamDamage(BanItem pPlugin,AnalyseMan pAnalyor){
-        super(pPlugin, pAnalyor);
+        super(pPlugin,pAnalyor);
         this.mLabels=new String[]{"d","damage"};
     }
 
@@ -46,7 +46,8 @@ public class ParamDamage extends AParam{
     @Override
     public ArrayList<String> tabComplete(CommandSender pSender,AParamCommand pCommand,String[] pArgs){
         HashSet<String> list=new HashSet<>();
-        if(pArgs==null||pArgs.length==0) return new ArrayList<>(list);
+        if(pArgs==null||pArgs.length==0)
+            return new ArrayList<>(list);
         String[] params=pArgs[pArgs.length-1].split(":",2);
         String tLabel=params[0]+":";
         ItemStack itemInHand=null;

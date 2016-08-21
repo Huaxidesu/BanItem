@@ -19,9 +19,8 @@ import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.util.BINMSHelper;
 import cc.bukkitPlugin.util.JsonExtra;
 import cc.bukkitPlugin.util.JsonExtra.Style;
-import cc.bukkitPlugin.util.NBTUtil;
+import cc.bukkitPlugin.util.nbt.NBTUtil;
 import cc.bukkitPlugin.util.plugin.command.TACommandBase;
-
 
 public class CommandNBTDump extends TACommandBase<BanItem>{
 
@@ -51,10 +50,11 @@ public class CommandNBTDump extends TACommandBase<BanItem>{
                 return send(pSender,"&c当前手上的物品没有NBT");
         }else{
             Block tblock=null;
-            Iterator<Block> itr = new BlockIterator(tPlayer,8);
+            Iterator<Block> itr=new BlockIterator(tPlayer,8);
             while(itr.hasNext()){
                 tblock=itr.next();
-                if(tblock!=null&&tblock.getType()!=Material.AIR) break;
+                if(tblock!=null&&tblock.getType()!=Material.AIR)
+                    break;
             }
             if(tblock==null||tblock.getType()==Material.AIR)
                 return send(pSender,"&c你必须在距离为8内盯着任意方块");
@@ -69,16 +69,18 @@ public class CommandNBTDump extends TACommandBase<BanItem>{
             @Override
             public int compare(String pStr1,String pStr2){
                 int result=pStr1.compareToIgnoreCase(pStr2);
-                if(result!=0) return result;
+                if(result!=0)
+                    return result;
                 return pStr1.compareTo(pStr2);
             }
-            
+
         });
         String jsonPrefix=this.mPlugin.getMsgPrefix()+"    "+CFG.cfg_color;
         for(String sKey : keyList){
             JsonExtra container=new JsonExtra(jsonPrefix,JsonExtra.Color.white);
             Object tValue=tContent.get(sKey);
-            if(tValue==null) continue;
+            if(tValue==null)
+                continue;
             if(BINMSHelper.clazz_NBTTagCompound.isInstance(tValue)||BINMSHelper.clazz_NBTTagList.isInstance(tValue)){
                 container.addNormalWords("       ");
                 JsonExtra nbtLabel=new JsonExtra(sKey,JsonExtra.Color.dark_gray);

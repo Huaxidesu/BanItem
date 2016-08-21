@@ -23,13 +23,13 @@ import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
 import cc.bukkitPlugin.banitem.util.BINMSHelper;
 import cc.bukkitPlugin.util.ClassUtil;
-import cc.bukkitPlugin.util.NBTUtil;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
+import cc.bukkitPlugin.util.nbt.NBTUtil;
 import cc.bukkitPlugin.util.plugin.AManager;
 import cc.bukkitPlugin.util.plugin.INeedConfig;
 
 public class ItemCheck extends AManager<BanItem> implements INeedConfig{
-    
+
     private boolean mForceConfiscateWhenCheckInv=true;
     private boolean mCheckBanItemInBlockNBT=true;
     @Deprecated
@@ -44,10 +44,12 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
      */
     private static Material getMaterial(String value){
         value=value.toUpperCase();
-        if(value.startsWith("MINECRAFT:")) value=value.substring(10);
+        if(value.startsWith("MINECRAFT:"))
+            value=value.substring(10);
         else value=value.replace(':','_');
         Material material=Material.getMaterial(value);
-        if(material==null) return Material.AIR;
+        if(material==null)
+            return Material.AIR;
         return material;
     }
 
@@ -61,11 +63,11 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
         CommentedYamlConfig tConfig=this.mPlugin.getConfigManager().getConfig();
         this.mForceConfiscateWhenCheckInv=tConfig.getBoolean("BanItem.ForceConfiscateWhenCheckInv",true);
         this.mCheckBanItemInBlockNBT=tConfig.getBoolean("BanItem.CheckBanItemInBlockNBT",true);
-        
+
         this.mPlugin.info(pSender,">检查背包时强制没收黑名单物品: "+this.mForceConfiscateWhenCheckInv);
         this.mPlugin.info(pSender,">在方块NBT中检查黑名单物品: "+this.mCheckBanItemInBlockNBT);
     }
-    
+
     private PermissionMan getPermissionMan(){
         if(this.mPermissionMan==null){
             this.mPermissionMan=this.mPlugin.getManager(PermissionMan.class);
@@ -94,10 +96,10 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
     public CheckResult checkExist(ItemStack pBukkitItem,String pWorld,ListType pCheckType){
         if(pBukkitItem==null||pBukkitItem.getType()==Material.AIR)
             return CheckResult.notFind();
-        
+
         Material id=pBukkitItem.getType();
         short damage=pBukkitItem.getDurability();
-        
+
         ItemManager tItemMan=this.getItemManager();
         SimpleWorld tWorld=SimpleWorld.create(pWorld);
         WorldTypeItem tWorldTypeItem=tItemMan.getWorldTypeItem(tWorld,pCheckType);
@@ -107,12 +109,14 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
             HashSet<Damage> checkDamages=new HashSet<>();
             Damage td=damages.get((short)-1);
             if(td!=null){
-                if(td.isEmpty()) return CheckResult.find(td.getReason());
+                if(td.isEmpty())
+                    return CheckResult.find(td.getReason());
                 else checkDamages.add(td);
             }
             td=damages.get(damage);
             if(td!=null){
-                if(td.isEmpty()) return CheckResult.find(td.getReason());
+                if(td.isEmpty())
+                    return CheckResult.find(td.getReason());
                 else checkDamages.add(td);
             }
             Object tag=NBTUtil.getNBTTagCompound(pBukkitItem);
@@ -127,7 +131,8 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
             if(tNMSItem!=null&&(tNBTTagCompound=ClassUtil.getFieldValue(tNMSItem,BINMSHelper.field_NMSItemStack_tag))!=null){
                 CheckResult tCheckResult=isListItemInNBT(tNBTTagCompound,pCheckType,0,tWorldTypeItem);
                 if(tCheckResult.mFind){// 如果在NBT中查询发现物品,直接返回
-                    if(!this.isRemoveItemFromNBT(pCheckType)) return tCheckResult;
+                    if(!this.isRemoveItemFromNBT(pCheckType))
+                        return tCheckResult;
                     ClassUtil.setFieldValue(tNMSItem,BINMSHelper.field_NMSItemStack_tag,tNBTTagCompound);
                     tCheckResult.mHandledItem=(ItemStack)ClassUtil.invokeStaticMethod(BINMSHelper.method_CraftItemStack_asCraftMirror,tNMSItem);
                     return tCheckResult;
@@ -149,7 +154,8 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
      * @return 检查结果
      */
     public CheckResult checkExist(Block pBukkitBlock,String pWorld,ListType pCheckType){
-        if(pBukkitBlock==null||pBukkitBlock.getType()==Material.AIR) return CheckResult.notFind();
+        if(pBukkitBlock==null||pBukkitBlock.getType()==Material.AIR)
+            return CheckResult.notFind();
         Material id=pBukkitBlock.getType();
         short damage=pBukkitBlock.getData();
 
@@ -157,19 +163,22 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
         SimpleWorld tWorld=SimpleWorld.create(pWorld);
         WorldTypeItem tWorldTypeItem=tItemMan.getWorldTypeItem(tWorld,pCheckType);
         DamageList damages=tWorldTypeItem.getDamageList(id);
-        if(damages!=null){      //检查自身
+        if(damages!=null){ //检查自身
             HashSet<Damage> checkDamages=new HashSet<>();
             Damage td=damages.get((short)-1);
             if(td!=null){
-                if(td.isEmpty()) return CheckResult.find(td.getReason());
+                if(td.isEmpty())
+                    return CheckResult.find(td.getReason());
                 else checkDamages.add(td);
             }
             td=damages.get(damage);
             if(td!=null){
-                if(td.isEmpty()) return CheckResult.find(td.getReason());
+                if(td.isEmpty())
+                    return CheckResult.find(td.getReason());
                 else checkDamages.add(td);
             }
-            if(checkDamages.isEmpty()) return CheckResult.notFind();
+            if(checkDamages.isEmpty())
+                return CheckResult.notFind();
             Object tag=BINMSHelper.getNBTTagCompound(pBukkitBlock);
             if((td=this.simpleCheckNBTExist(tag,checkDamages))!=null)
                 return CheckResult.find(td.getReason());
@@ -183,14 +192,15 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
                 if(tNMSTileEntity!=null&&(tNBTTagCompound=BINMSHelper.getTileEntityNBT(tNMSTileEntity))!=null){
                     CheckResult tCheckResult=isListItemInNBT(tNBTTagCompound,pCheckType,0,tWorldTypeItem);
                     if(tCheckResult.mFind){// 如果在NBT中查询发现物品,直接返回
-                        if(!this.isRemoveItemFromNBT(pCheckType)) return tCheckResult;
+                        if(!this.isRemoveItemFromNBT(pCheckType))
+                            return tCheckResult;
                         ClassUtil.invokeMethod(tNMSTileEntity,BINMSHelper.method_NMSTileEntity_readFromNBT,tNBTTagCompound);
                         return tCheckResult;
                     }
                 }
             }
         }
-        
+
         return CheckResult.notFind();
     }
 
@@ -203,8 +213,10 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
      * @param pSender 发送检查消息给谁,如果为null,默认发送给控制台
      */
     public void checkPlayerInv(Player pPlayer,CommandSender pSender){
-        if(pPlayer==null) return;
-        if(pSender==null) pSender=Bukkit.getConsoleSender();
+        if(pPlayer==null)
+            return;
+        if(pSender==null)
+            pSender=Bukkit.getConsoleSender();
         if(this.getPermissionMan().hasHighPermission(pPlayer,ListType.BAN)){
             this.mPlugin.send(pSender,"玩家["+pPlayer.getName()+"]拥有免检查权限,跳过检查背包");
             return;
@@ -216,11 +228,14 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
         CheckResult tCheckResult=null;
         for(Inventory sInv : checkInvs){
             int tInvSize=sInv.getSize();
-            if(sInv.getClass().getSimpleName().equals("CraftInventoryPlayer")) tInvSize+=4;
+            if(sInv.getClass().getSimpleName().equals("CraftInventoryPlayer"))
+                tInvSize+=4;
             for(int i=0;i<tInvSize;i++){
                 ItemStack sItem=sInv.getItem(i);
-                if(sItem==null||sItem.getType()==Material.AIR) continue;
-                if(!(tCheckResult=this.checkExist(sItem,pPlayer.getWorld().getName(),ListType.BAN)).mFind) continue;
+                if(sItem==null||sItem.getType()==Material.AIR)
+                    continue;
+                if(!(tCheckResult=this.checkExist(sItem,pPlayer.getWorld().getName(),ListType.BAN)).mFind)
+                    continue;
                 checkedCount++;
                 if(this.getPermissionMan().hasPermission(pPlayer,sItem,ListType.BAN)){
                     permitIgnoreCount++;
@@ -238,7 +253,7 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
         this.mPlugin.send(pSender,"检查了玩家"+pPlayer.getName()+"的"+checkInvs.size()+"个背包");
         this.mPlugin.send(pSender,"发现[黑名单]物品"+checkedCount+"件,权限忽略没收"+permitIgnoreCount+"件,没收了"+confiscateCount+"件");
     }
-    
+
     /**
      * 检查指定的nbt项是否包含指定Damage列表中nbts里的值
      * <p>
@@ -249,14 +264,18 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
      * @return 如果存在,返回存在的那个Damage,不存在则为null
      */
     private Damage simpleCheckNBTExist(Object tNBTTagCompound_tag,Set<Damage> pCheckDamages){
-        if(pCheckDamages.isEmpty()) return null; // 不存在对应物品的damage列表
+        if(pCheckDamages.isEmpty())
+            return null; // 不存在对应物品的damage列表
         Map<String,Object> tNBTContents=NBTUtil.getNBTTagMapFromTag(tNBTTagCompound_tag);
         for(Damage sCheckDamage : pCheckDamages){
-            if(sCheckDamage.isEmpty()) return sCheckDamage; // damage存在且无NBT约束
-            if(tNBTContents==null||tNBTContents.isEmpty()) continue; //如果NBT为null或空
+            if(sCheckDamage.isEmpty())
+                return sCheckDamage; // damage存在且无NBT约束
+            if(tNBTContents==null||tNBTContents.isEmpty())
+                continue; //如果NBT为null或空
             for(String sNBTLabel : sCheckDamage.getNBTLabelSet()){
                 Object nbtValue=tNBTContents.get(sNBTLabel);
-                if(nbtValue==null) continue;
+                if(nbtValue==null)
+                    continue;
                 if(sCheckDamage.contains(sNBTLabel,NBTUtil.getNBTObjectJson(nbtValue)))
                     return sCheckDamage;
             }
@@ -266,11 +285,13 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
     }
 
     public boolean isRemoveItemFromNBT(ListType pListType){
-        if(pListType==ListType.BAN&&this.mPlugin.getConfigManager().isRemoveBanedItemFromNBT()) return true;
-        if(pListType==ListType.USE&&this.mPlugin.getConfigManager().isRemoveNoUseItemFromNBT()) return true;
+        if(pListType==ListType.BAN&&this.mPlugin.getConfigManager().isRemoveBanedItemFromNBT())
+            return true;
+        if(pListType==ListType.USE&&this.mPlugin.getConfigManager().isRemoveNoUseItemFromNBT())
+            return true;
         return false;
     }
-    
+
     /**
      * 检查指定的NBT中是否存在物品与指定的列表中的至少一项配置匹配
      * <p>
@@ -284,10 +305,12 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
      * @return 检查结果
      */
     public CheckResult isListItemInNBT(Object pNBTBase_target,ListType pListType,int pDeep,WorldTypeItem pWorldTypeItem){
-        if(pNBTBase_target==null) return CheckResult.notFind();
+        if(pNBTBase_target==null)
+            return CheckResult.notFind();
         if(BINMSHelper.clazz_NBTTagCompound.isInstance(pNBTBase_target)){
             Map<String,Object> tNBTContents=NBTUtil.getNBTTagMapFromTag(pNBTBase_target);
-            if(tNBTContents==null) return CheckResult.notFind(); // 不存在NBT值
+            if(tNBTContents==null)
+                return CheckResult.notFind(); // 不存在NBT值
             /**存储找到的物品的Damage值*/
             HashSet<Short> findDamageValues=new HashSet<>();
             /**存储找到的物品ID对应的Damage列表*/
@@ -300,7 +323,8 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
                 Object tNBTContentNode=tNBTContents.get(sKey);
                 if(BINMSHelper.clazz_NBTTagCompound.isInstance(tNBTContentNode)){
                     tagNBTTagCompounds.put(sKey,tNBTContentNode);
-                    if(sKey.equalsIgnoreCase("tag")) tNBTTagCompound_tagValue=tNBTContentNode;
+                    if(sKey.equalsIgnoreCase("tag"))
+                        tNBTTagCompound_tagValue=tNBTContentNode;
                 }else if(BINMSHelper.clazz_NBTTagList.isInstance(tNBTContentNode)){
                     tagNBTTagCompounds.put(sKey,tNBTContentNode);
                 }else if(BINMSHelper.clazz_NBTTagString.isInstance(tNBTContentNode)&&sKey.equalsIgnoreCase("type")){
@@ -308,30 +332,35 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
                     Material tid=ItemCheck.getMaterial(typeStr);
                     if(tid!=Material.AIR){
                         DamageList tdDamageList=pWorldTypeItem.getDamageList(tid);
-                        if(tdDamageList!=null) damageNodes.add(tdDamageList);
+                        if(tdDamageList!=null)
+                            damageNodes.add(tdDamageList);
                     }
                 }else if(BINMSHelper.clazz_NBTTagShort.isInstance(tNBTContentNode)){
                     if(sKey.equalsIgnoreCase("id")){
                         Material tid=Material.getMaterial((short)ClassUtil.getFieldValue(tNBTContentNode,BINMSHelper.field_NBTTagShort_value));
                         if(tid!=Material.AIR){
                             DamageList tdDamageList=pWorldTypeItem.getDamageList(tid);
-                            if(tdDamageList!=null) damageNodes.add(tdDamageList);
+                            if(tdDamageList!=null)
+                                damageNodes.add(tdDamageList);
                         }
                     }
                     if(sKey.equalsIgnoreCase("damage")||sKey.equalsIgnoreCase("meta")){
                         short tdamage=(short)ClassUtil.getFieldValue(tNBTContentNode,BINMSHelper.field_NBTTagShort_value);
-                        if(tdamage>=0) findDamageValues.add(tdamage);
+                        if(tdamage>=0)
+                            findDamageValues.add(tdamage);
                     }
                 }
             }
-            if(findDamageValues.isEmpty()) findDamageValues.add((short)0);   //如果未发现damage,放入一个默认的0
-            findDamageValues.add((short)-1);     //添加全局-1
+            if(findDamageValues.isEmpty())
+                findDamageValues.add((short)0); //如果未发现damage,放入一个默认的0
+            findDamageValues.add((short)-1); //添加全局-1
             if(!damageNodes.isEmpty()){ // 本层发现物品,检查是否为禁用物品,如果不是,尝试深度搜索
                 for(DamageList damageNode : damageNodes){
                     HashSet<Damage> checkDamages=new HashSet<>();
                     for(short sDamageValue : findDamageValues){
                         Damage td=damageNode.get(sDamageValue);
-                        if(td!=null) checkDamages.add(td);
+                        if(td!=null)
+                            checkDamages.add(td);
                     }
                     Damage td=this.simpleCheckNBTExist(tNBTTagCompound_tagValue,checkDamages);
                     if(td!=null)
@@ -340,7 +369,7 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
             }
             for(Entry<String,Object> entry : tagNBTTagCompounds.entrySet()){ // 深度搜索
                 CheckResult tResult=this.isListItemInNBT(entry.getValue(),pListType,pDeep+1,pWorldTypeItem);
-                if(tResult.mFind){      
+                if(tResult.mFind){
                     if(this.isRemoveItemFromNBT(pListType)&&pDeep+1==tResult.mDeep) //如果是直接下层找到,且移除物品
                         NBTUtil.removeFromNBTTagCompound(pNBTBase_target,entry.getKey());
                     return tResult;
@@ -349,7 +378,8 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
             return CheckResult.notFind();
         }else if(BINMSHelper.clazz_NBTTagList.isInstance(pNBTBase_target)){
             List<Object> tContent=(List<Object>)ClassUtil.getFieldValue(pNBTBase_target,BINMSHelper.field_NBTTagList_value);
-            if(tContent==null) return CheckResult.notFind();
+            if(tContent==null)
+                return CheckResult.notFind();
             for(Object sNBTBase_content : tContent){
                 if(BINMSHelper.clazz_NBTTagCompound.isInstance(sNBTBase_content)||BINMSHelper.clazz_NBTTagList.isInstance(sNBTBase_content)){
                     CheckResult tResult=isListItemInNBT(sNBTBase_content,pListType,pDeep+1,pWorldTypeItem);

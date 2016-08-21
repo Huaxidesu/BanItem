@@ -35,9 +35,11 @@ public abstract class AParamCommand extends TACommandBase<BanItem>{
      * @return 是否成功
      */
     protected boolean registerParam(Class<? extends AParam> pClazzParam){
-        if(!this.mAllowModel.add(pClazzParam)) return false;
+        if(!this.mAllowModel.add(pClazzParam))
+            return false;
         AParam tParam=this.mAnalyseMan.getParamModel(pClazzParam);
-        if(tParam==null) return false;
+        if(tParam==null)
+            return false;
         for(String sLabel : tParam.getLabels())
             this.mParams.add((sLabel+":").toLowerCase());
         return true;

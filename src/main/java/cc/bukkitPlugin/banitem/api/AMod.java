@@ -11,7 +11,7 @@ import org.bukkit.inventory.Inventory;
  *
  */
 public abstract class AMod{
-    
+
     /**
      * 获取一个玩家此mod的所有背包
      * @param pPlayer 玩家
@@ -24,5 +24,5 @@ public abstract class AMod{
      * @return
      */
     public abstract boolean initSuccess();
-    
+
 }

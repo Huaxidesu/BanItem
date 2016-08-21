@@ -1,6 +1,5 @@
 package cc.bukkitPlugin.banitem.check.nbtvalue;
 
-
 public class SimpleNBTValue extends ANBTValue{
 
     public SimpleNBTValue(String pValue){

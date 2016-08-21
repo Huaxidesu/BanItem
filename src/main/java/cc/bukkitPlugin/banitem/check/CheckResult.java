@@ -16,13 +16,13 @@ public class CheckResult{
     public int mDeep=0;
     /**存放从NBT中移除物品的后的新物品*/
     public ItemStack mHandledItem=null;
-    
+
     public static CheckResult notFind(){
         CheckResult tResult=new CheckResult();
         tResult.mFind=false;
         return tResult;
     }
-    
+
     /**
      * 物品本身被禁用
      * @param pReason 原因
@@ -34,7 +34,7 @@ public class CheckResult{
         tResult.mReason=(pReason==null?"":pReason);
         return tResult;
     }
-    
+
     /**
      * 物品NBT中存在被禁用的物品
      * @param pDeep 第几层NBT搜索到的
@@ -48,6 +48,5 @@ public class CheckResult{
         tResult.mReason=(pReason==null?"":pReason);
         return tResult;
     }
-    
-    
+
 }

@@ -21,7 +21,8 @@ public class CommandReload extends TCommandReload<BanItem>{
         if(pArgs.length>1)
             return errorArgsNumber(pSender,pArgs.length);
         String cmdLabel="all";
-        if(pArgs.length>0) cmdLabel=pArgs[0];
+        if(pArgs.length>0)
+            cmdLabel=pArgs[0];
         if(cmdLabel.equalsIgnoreCase("list")){
             if(!pSender.hasPermission(this.mPluginName+".reload.list"))
                 return noPermission(pSender);

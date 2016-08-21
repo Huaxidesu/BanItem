@@ -30,10 +30,10 @@ public class ConfigManager extends AConfigManager<BanItem>{
     @Override
     public void addDefaults(){
         super.addDefaults();
-        
+
         this.mConfig.set("MsgPrefix",this.mConfig.removeCommentedValue("ChatPrefix"));
         this.mConfig.set("Color.Chat",null);
-        
+
         String comment="BanItem世界物品不继承列表\n格式和例子: \nWorldItemListNotInherit\n  Main:\n  - BanList\n以上的例子就是说,Main世界的Ban列表不继承默认的列表,需要读取自 BanItem/WorldItem/Main/BanList.yml\n默认列表为 插件配置文件夹下的三个文件\n每个世界自己的列表在 BanItem/WorldItem/世界名/下\n所有的列表类型:\nBanList       物品黑名单\nNBTCheckList  NBT检查列表\nNoUseList     物品禁止使用列表";
         this.mConfig.addDefaultComments("WorldItemListNotInherit",comment.split("\n"));
 
@@ -72,7 +72,7 @@ public class ConfigManager extends AConfigManager<BanItem>{
         this.mCheckItemId=this.mConfig.getBoolean("Permission.CheckItemId");
         this.mCheckItemDamage=this.mConfig.getBoolean("Permission.CheckItemDamage");
         this.mCheckBlockAroundWhenPlace=this.mConfig.getBoolean("BanItem.CheckBlockAroundWhenPlace");
-        
+
         CFG.link_color=this.mConfig.getString("Color.Link",CFG.link_color);
         CFG.help_color=this.mConfig.getString("Color.Help",CFG.help_color);
         CFG.cmd_color=this.mConfig.getString("Color.Command",CFG.cmd_color);
@@ -96,13 +96,16 @@ public class ConfigManager extends AConfigManager<BanItem>{
             String[] paths=new String[]{"BanItem.BanList","BanItem.NoUseList"};
             for(String sPath : paths){
                 CommentedSection listSec=this.mConfig.getConfigurationSection(sPath);
-                if(listSec==null) listSec=this.mConfig.createSection(sPath);
+                if(listSec==null)
+                    listSec=this.mConfig.createSection(sPath);
                 for(String sKeyItem : listSec.getKeys(false)){
                     CommentedSection itemSec=listSec.getConfigurationSection(sKeyItem);
-                    if(itemSec==null) continue;
+                    if(itemSec==null)
+                        continue;
                     for(String sKeyDamage : itemSec.getKeys(false)){
                         CommentedSection damageSec=itemSec.getConfigurationSection(sKeyDamage);
-                        if(damageSec==null) continue;
+                        if(damageSec==null)
+                            continue;
                         Map<String,Object> nbtValue=new HashMap<String,Object>();
                         for(String sNBTkey : damageSec.getKeys(false))
                             nbtValue.put(sNBTkey,damageSec.removeCommentedValue(sNBTkey));
@@ -123,7 +126,8 @@ public class ConfigManager extends AConfigManager<BanItem>{
                 tConfig.loadFromFile(opFile);
                 ConfigurationSection tSec=this.mConfig.getConfigurationSection("BanItem."+sFile);
                 this.mConfig.set("BanItem."+sFile,null);
-                if(tSec==null) continue;
+                if(tSec==null)
+                    continue;
                 for(String sNodekey : tSec.getKeys(false))
                     tConfig.set(sNodekey,tSec.get(sNodekey));
                 tConfig.saveToFile(opFile);

@@ -8,7 +8,7 @@ import cc.bukkitPlugin.util.plugin.command.TCommandExc;
 import cc.bukkitPlugin.util.plugin.command.TCommandHelp;
 
 public class CommandExc extends TCommandExc<BanItem> implements CommandExecutor,TabCompleter{
-    
+
     /**
      * 必须在配置文件启用后才能调用此方法
      * @param pPlugin
@@ -20,7 +20,7 @@ public class CommandExc extends TCommandExc<BanItem> implements CommandExecutor,
 
     protected void registerSubCommand(){
         this.register(new TCommandHelp<BanItem>(this));
-        
+
         this.register(new CommandAdd(this));
         this.register(new CommandCheck(this));
         this.register(new CommandNBTDump(this));

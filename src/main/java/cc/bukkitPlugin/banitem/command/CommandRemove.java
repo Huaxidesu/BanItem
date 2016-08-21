@@ -7,7 +7,6 @@ import org.bukkit.command.CommandSender;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.BanItemEnume.OperateType;
 
-
 public class CommandRemove extends ACommandListOp{
 
     public CommandRemove(CommandExc pExector){

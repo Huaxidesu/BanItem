@@ -8,6 +8,5 @@ public class CFG{
     public static String help_color=Color.dark_green.toString();
     public static String cmd_color=Color.aqua.toString();
     public static String cfg_color=Color.light_purple.toString();
-    
-    
+
 }

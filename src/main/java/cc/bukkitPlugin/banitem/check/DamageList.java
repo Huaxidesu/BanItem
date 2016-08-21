@@ -24,10 +24,12 @@ public class DamageList implements Cloneable{
      * @param pDamage 要添加的Damage
      */
     public void add(Damage pDamage){
-        if(pDamage==null) return;
+        if(pDamage==null)
+            return;
         Damage tDamage=this.mDamages.put(pDamage.mValue,pDamage);
         if(tDamage!=null){ // damage已经存在,合并
-            if(tDamage==pDamage) return;
+            if(tDamage==pDamage)
+                return;
             for(String sNBTLabelKey : tDamage.getNBTLabelSet())
                 pDamage.putNBTValues(sNBTLabelKey,tDamage.getNBTValues(sNBTLabelKey));
         }

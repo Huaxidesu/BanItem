@@ -16,12 +16,12 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
 import cc.bukkitPlugin.banitem.util.BINMSHelper;
-import cc.bukkitPlugin.util.NBTUtil;
+import cc.bukkitPlugin.util.nbt.NBTUtil;
 
 public class ParamNBTLabel extends AParam{
-    
+
     public ParamNBTLabel(BanItem pPlugin,AnalyseMan pAnalyor){
-        super(pPlugin, pAnalyor);
+        super(pPlugin,pAnalyor);
         this.mLabels=new String[]{"nl","nbtlabel"};
     }
 
@@ -43,7 +43,8 @@ public class ParamNBTLabel extends AParam{
     @Override
     public ArrayList<String> tabComplete(CommandSender pSender,AParamCommand pCommand,String[] pArgs){
         ArrayList<String> list=new ArrayList<>();
-        if(pArgs==null||pArgs.length==0) return list;
+        if(pArgs==null||pArgs.length==0)
+            return list;
         String[] params=pArgs[pArgs.length-1].split(":",2);
         String tLabel=params[0]+":";
         // Tab补全时不需要做严格的检查
@@ -56,21 +57,25 @@ public class ParamNBTLabel extends AParam{
                 tNBTContents=NBTUtil.getNBTTagMapFromItem(checkItem);
             }else{
                 Block tblock=null;
-                Iterator<Block> itr = new BlockIterator(tPlayer,8);
+                Iterator<Block> itr=new BlockIterator(tPlayer,8);
                 while(itr.hasNext()){
                     tblock=itr.next();
-                    if(tblock!=null&&tblock.getType()!=Material.AIR) break;
+                    if(tblock!=null&&tblock.getType()!=Material.AIR)
+                        break;
                 }
                 tNBTContents=BINMSHelper.getNBTTagMapFromBlock(tblock);
             }
         }
-        if(tNBTContents==null||tNBTContents.isEmpty()) return list;
+        if(tNBTContents==null||tNBTContents.isEmpty())
+            return list;
         String part="";
-        if(params.length==2) part=params[1].toLowerCase();
+        if(params.length==2)
+            part=params[1].toLowerCase();
         for(String sKey : tNBTContents.keySet()){
             if(sKey.toLowerCase().startsWith(part)){
                 list.add(tLabel+sKey);
-                if(list.size()>=100) return list;
+                if(list.size()>=100)
+                    return list;
             }
         }
         return list;

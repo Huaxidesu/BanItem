@@ -17,34 +17,37 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
 import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
+
 public class BlockListener extends APreventListener{
-    
+
     //private boolean mCheckBlockAroundWhenPlace=false;
     private static ArrayList<Vector> mAroundLoc=new ArrayList<>();
-    
+
     static{
-        mAroundLoc.add(new Vector( 0, 0, 1));
-        mAroundLoc.add(new Vector( 0, 0,-1));
-        mAroundLoc.add(new Vector( 0, 1, 0));
-        mAroundLoc.add(new Vector( 0,-1, 0));
-        mAroundLoc.add(new Vector( 1, 0, 0));
-        mAroundLoc.add(new Vector(-1, 0, 0));
+        mAroundLoc.add(new Vector(0,0,1));
+        mAroundLoc.add(new Vector(0,0,-1));
+        mAroundLoc.add(new Vector(0,1,0));
+        mAroundLoc.add(new Vector(0,-1,0));
+        mAroundLoc.add(new Vector(1,0,0));
+        mAroundLoc.add(new Vector(-1,0,0));
     }
-    
+
     /**
      * 实例化一个监听器,会自己注册到监听列表
      */
     public BlockListener(BanItem pPlugin){
         super(pPlugin);
     }
-    
+
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onBlockBreak(BlockBreakEvent pEvent){
         Player tPlayer=pEvent.getPlayer();
-        if(tPlayer.hasPermission("BanItem.bypass")) return;
+        if(tPlayer.hasPermission("BanItem.bypass"))
+            return;
         Block breakBlock=pEvent.getBlock();
         if((tCheckResult=this.getItemChecker().checkExist(breakBlock,tPlayer.getWorld().getName(),ListType.BAN)).mFind){
-            if(this.getPermissionMan().hasPermission(tPlayer,breakBlock)) return;
+            if(this.getPermissionMan().hasPermission(tPlayer,breakBlock))
+                return;
             pEvent.setCancelled(true);
             this.mPlugin.send(tPlayer,tCheckResult.mReason);
             return;
@@ -54,19 +57,22 @@ public class BlockListener extends APreventListener{
     @EventHandler(priority=EventPriority.HIGHEST)
     private void onPlayerPlaceBlock(BlockPlaceEvent pEvent){
         Player tPlayer=pEvent.getPlayer();
-        if(tPlayer.hasPermission("BanItem.bypass")) return;
+        if(tPlayer.hasPermission("BanItem.bypass"))
+            return;
         Block placedBolck=pEvent.getBlockPlaced();
-        if(placedBolck==null) return;
+        if(placedBolck==null)
+            return;
         ItemCheck tItemCheck=this.getItemChecker();
         PermissionMan tPermissionMan=this.getPermissionMan();
         // 检查放置的方块是否在黑名单
         if((tCheckResult=tItemCheck.checkExist(placedBolck,tPlayer.getWorld().getName(),ListType.BAN)).mFind){
-            if(tPermissionMan.hasPermission(tPlayer,placedBolck)) return;
+            if(tPermissionMan.hasPermission(tPlayer,placedBolck))
+                return;
             pEvent.setCancelled(true);
             this.mPlugin.send(tPlayer,tCheckResult.mReason);
             return;
         }
-        if(this.mPlugin.getConfigManager().isCheckBlockAroundWhenPlace()){   //检查方块周围
+        if(this.mPlugin.getConfigManager().isCheckBlockAroundWhenPlace()){ //检查方块周围
             World tWorld=placedBolck.getWorld();
             for(Vector checkAdd : BlockListener.mAroundLoc){
                 Location checkLoc=placedBolck.getLocation().add(checkAdd);
@@ -74,7 +80,8 @@ public class BlockListener extends APreventListener{
                 if(aroundBlock==null||aroundBlock.getType()==Material.AIR)
                     continue;
                 if((tCheckResult=tItemCheck.checkExist(aroundBlock,tPlayer.getWorld().getName(),ListType.BAN)).mFind){
-                    if(tPermissionMan.hasPermission(tPlayer,placedBolck)) continue;
+                    if(tPermissionMan.hasPermission(tPlayer,placedBolck))
+                        continue;
                     pEvent.setCancelled(true);
                     this.mPlugin.send(tPlayer,"你不能放置这个方块,因为周围的方块包含黑名单物品");
                     return;
