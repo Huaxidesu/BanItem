@@ -28,9 +28,7 @@ public class ModAPIMan{
     public static void register(AMod pModel){
         if(pModel.initSuccess()){
             ModAPIMan.mMods.put(pModel.getClass(),pModel);
-            if(BanItem.getInstance()!=null)
-                BanItem.getInstance().debug("注册了背包模块: "+pModel.getClass().getSimpleName());
-            else System.out.println("[BanItem][DEBUG] 注册了背包模块: "+pModel.getClass().getSimpleName());
+            BanItem.debug("注册了背包模块: "+pModel.getClass().getSimpleName());
         }
     }
 
@@ -44,12 +42,12 @@ public class ModAPIMan{
         for(AMod sAModel : ModAPIMan.mMods.values()){
             try{
                 HashSet<Inventory> tModInvs=sAModel.getInventorys(pPlayer);
-                BanItem.getInstance().debug("背包模块["+sAModel.getClass().getSimpleName()+"]返回了"+(tModInvs==null?0:tModInvs.size())+"个背包");
+                BanItem.debug("背包模块["+sAModel.getClass().getSimpleName()+"]返回了"+(tModInvs==null?0:tModInvs.size())+"个背包");
                 if(tModInvs==null||tModInvs.isEmpty())
                     continue;
                 tAllModInvs.addAll(tModInvs);
             }catch(Throwable exp){
-                BanItem.getInstance().severe("获取"+sAModel.getClass().getSimpleName()+"背包模块的背包时发生了错误",exp);
+                BanItem.severe("获取"+sAModel.getClass().getSimpleName()+"背包模块的背包时发生了错误",exp);
             }
         }
         tAllModInvs.remove(null);

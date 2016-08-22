@@ -17,6 +17,7 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
 import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
+import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
 
 public class BlockListener extends APreventListener{
 
@@ -49,7 +50,7 @@ public class BlockListener extends APreventListener{
             if(this.getPermissionMan().hasPermission(tPlayer,breakBlock))
                 return;
             pEvent.setCancelled(true);
-            this.mPlugin.send(tPlayer,tCheckResult.mReason);
+            ABukkitPlugin.send(tPlayer,tCheckResult.mReason);
             return;
         }
     }
@@ -69,7 +70,7 @@ public class BlockListener extends APreventListener{
             if(tPermissionMan.hasPermission(tPlayer,placedBolck))
                 return;
             pEvent.setCancelled(true);
-            this.mPlugin.send(tPlayer,tCheckResult.mReason);
+            ABukkitPlugin.send(tPlayer,tCheckResult.mReason);
             return;
         }
         if(this.mPlugin.getConfigManager().isCheckBlockAroundWhenPlace()){ //检查方块周围
@@ -83,7 +84,7 @@ public class BlockListener extends APreventListener{
                     if(tPermissionMan.hasPermission(tPlayer,placedBolck))
                         continue;
                     pEvent.setCancelled(true);
-                    this.mPlugin.send(tPlayer,"你不能放置这个方块,因为周围的方块包含黑名单物品");
+                    ABukkitPlugin.send(tPlayer,"你不能放置这个方块,因为周围的方块包含黑名单物品");
                     return;
                 }
             }

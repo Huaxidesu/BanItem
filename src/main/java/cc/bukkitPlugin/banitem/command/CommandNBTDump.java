@@ -75,7 +75,7 @@ public class CommandNBTDump extends TACommandBase<BanItem>{
             }
 
         });
-        String jsonPrefix=this.mPlugin.getMsgPrefix()+"    "+CFG.cfg_color;
+        String jsonPrefix=BanItem.getMsgPrefix()+"    "+CFG.cfg_color;
         for(String sKey : keyList){
             JsonExtra container=new JsonExtra(jsonPrefix,JsonExtra.Color.white);
             Object tValue=tContent.get(sKey);

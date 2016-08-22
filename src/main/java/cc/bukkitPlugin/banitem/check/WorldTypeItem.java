@@ -12,6 +12,7 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
+import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
 import cc.bukkitPlugin.util.plugin.fileManager.AFileManager;
 
 public class WorldTypeItem extends AFileManager<BanItem>{
@@ -34,12 +35,12 @@ public class WorldTypeItem extends AFileManager<BanItem>{
     @Override
     public boolean reloadConfig(CommandSender pSender){
         if(!super.reloadConfig(pSender)){
-            this.mPlugin.severe(pSender,this.mWorld+"世界的"+this.mListType.getDisplayName()+"加载失败");
+            ABukkitPlugin.severe(pSender,this.mWorld+"世界的"+this.mListType.getDisplayName()+"加载失败");
             return false;
         }
         this.mItems.clear();
         this.mItems.putAll(this.mItemMan.loadItemFromConfig(this.mConfig,this.mListType));
-        this.mPlugin.info(pSender,this.mWorld+"世界"+": "+this.mListType.getDisplayName()+"载入"+this.mItems.size()+"个物品");
+        ABukkitPlugin.info(pSender,this.mWorld+"世界"+": "+this.mListType.getDisplayName()+"载入"+this.mItems.size()+"个物品");
         return true;
     }
 
@@ -166,7 +167,7 @@ public class WorldTypeItem extends AFileManager<BanItem>{
     public AnalyseResult add(CommandSender pSender,AnalyseResult pCmdParam){
         AnalyseResult tCmdParam=this.check(pSender,pCmdParam);
         if(tCmdParam.mFind){
-            this.mPlugin.warn(pSender,"&c以下配置项已经存在于"+this.mWorld+"世界的"+this.mListType.getDisplayName()+"中");
+            ABukkitPlugin.warn(pSender,"&c以下配置项已经存在于"+this.mWorld+"世界的"+this.mListType.getDisplayName()+"中");
             tCmdParam.sendInfo(pSender,"&c  |");
             return null;
         }
@@ -197,7 +198,7 @@ public class WorldTypeItem extends AFileManager<BanItem>{
         }
 
         this.saveConfig(pSender);
-        this.mPlugin.send(pSender,"已经添加该物品配置到"+this.mWorld+"世界的"+this.mListType.getDisplayName()+"中");
+        ABukkitPlugin.send(pSender,"已经添加该物品配置到"+this.mWorld+"世界的"+this.mListType.getDisplayName()+"中");
         tCmdParam.sendInfo(pSender);
         return tCmdParam;
     }
@@ -211,7 +212,7 @@ public class WorldTypeItem extends AFileManager<BanItem>{
     public AnalyseResult remove(CommandSender pSender,AnalyseResult pCmdParam){
         AnalyseResult tCmdParam=this.check(pSender,pCmdParam);
         if(!tCmdParam.mFind){
-            this.mPlugin.warn(pSender,"&c未在"+this.mWorld+"世界的"+this.mListType.getDisplayName()+"中找到以下配置项");
+            ABukkitPlugin.warn(pSender,"&c未在"+this.mWorld+"世界的"+this.mListType.getDisplayName()+"中找到以下配置项");
             tCmdParam.sendInfo(pSender,"&c  |");
             return null;
         }
@@ -246,7 +247,7 @@ public class WorldTypeItem extends AFileManager<BanItem>{
         }
 
         this.saveConfig(pSender);
-        this.mPlugin.send(pSender,"已经从"+this.mWorld+"世界的"+this.mListType.getDisplayName()+"中移除以下物品配置");
+        ABukkitPlugin.send(pSender,"已经从"+this.mWorld+"世界的"+this.mListType.getDisplayName()+"中移除以下物品配置");
         tCmdParam.sendInfo(pSender);
         return tCmdParam;
     }

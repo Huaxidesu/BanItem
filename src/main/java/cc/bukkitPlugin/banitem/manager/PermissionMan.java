@@ -8,6 +8,7 @@ import org.bukkit.inventory.ItemStack;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
+import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
 import cc.bukkitPlugin.util.plugin.AManager;
 import cc.bukkitPlugin.util.plugin.INeedConfig;
 
@@ -26,8 +27,8 @@ public class PermissionMan extends AManager<BanItem> implements INeedConfig{
         ConfigManager tConfig=this.mPlugin.getConfigManager();
         this.mCheckItemId=tConfig.isCheckItemId();
         this.mCheckItemDamage=tConfig.isCheckItemDamage();
-        this.mPlugin.info(pSender,">启用物品ID权限: "+this.mCheckItemId);
-        this.mPlugin.info(pSender,">启用物品子ID权限: "+this.mCheckItemDamage);
+        ABukkitPlugin.info(pSender,">启用物品ID权限: "+this.mCheckItemId);
+        ABukkitPlugin.info(pSender,">启用物品子ID权限: "+this.mCheckItemDamage);
     }
 
     /**

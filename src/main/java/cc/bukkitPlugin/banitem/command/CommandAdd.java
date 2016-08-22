@@ -4,8 +4,8 @@ import java.util.ArrayList;
 
 import org.bukkit.command.CommandSender;
 
-import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.BanItemEnume.OperateType;
+import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.analyse.ParamReason;
 
 public class CommandAdd extends ACommandListOp{

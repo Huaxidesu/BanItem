@@ -20,6 +20,7 @@ import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
 import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
+import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
 import cc.bukkitPlugin.util.plugin.INeedConfig;
 
 public class PlayerListener extends APreventListener implements INeedConfig{
@@ -45,8 +46,8 @@ public class PlayerListener extends APreventListener implements INeedConfig{
         if(this.mCheckInvDelay<0){
             this.mCheckInvDelay=0;
         }
-        this.mPlugin.info(pSender,">玩家登陆时检查背包: "+this.mCheckInvWhenJoin);
-        this.mPlugin.info(pSender,">玩家切换物品时检查黑名单: "+this.mCheckWhenSwitchSlot);
+        ABukkitPlugin.info(pSender,">玩家登陆时检查背包: "+this.mCheckInvWhenJoin);
+        ABukkitPlugin.info(pSender,">玩家切换物品时检查黑名单: "+this.mCheckWhenSwitchSlot);
     }
 
     @EventHandler(priority=EventPriority.HIGHEST)
@@ -73,7 +74,7 @@ public class PlayerListener extends APreventListener implements INeedConfig{
                 this.switchSlot(pPlayer);
             }
 
-            this.mPlugin.send(pPlayer,tCheckResult.mReason);
+            ABukkitPlugin.send(pPlayer,tCheckResult.mReason);
             return;
         }
         // 检查事件物品,是否在禁用
@@ -87,7 +88,7 @@ public class PlayerListener extends APreventListener implements INeedConfig{
             if(tCheckResult.mCheckedType==CheckedType.NBT&&tItemCheck.isRemoveItemFromNBT(ListType.USE))
                 pPlayer.setItemInHand(tCheckResult.mHandledItem);
             else this.switchSlot(pPlayer);
-            this.mPlugin.send(pPlayer,tCheckResult.mReason);
+            ABukkitPlugin.send(pPlayer,tCheckResult.mReason);
             return;
         }
         // 检查事件方块
@@ -99,8 +100,8 @@ public class PlayerListener extends APreventListener implements INeedConfig{
             pEvent.setUseInteractedBlock(Event.Result.DENY);
 
             if(tCheckResult.mCheckedType==CheckedType.NBT)
-                this.mPlugin.send(pPlayer,"该容器包含黑名单物品,你不能和该容器交互");
-            else this.mPlugin.send(pPlayer,tCheckResult.mReason);
+                ABukkitPlugin.send(pPlayer,"该容器包含黑名单物品,你不能和该容器交互");
+            else ABukkitPlugin.send(pPlayer,tCheckResult.mReason);
             return;
         }
 
@@ -123,7 +124,7 @@ public class PlayerListener extends APreventListener implements INeedConfig{
             }else if(this.mPlugin.getConfigManager().isSetNull()){
                 pEvent.setCurrentItem(new ItemStack(Material.AIR,1));
             }
-            this.mPlugin.send(tPlayer,tCheckResult.mReason);
+            ABukkitPlugin.send(tPlayer,tCheckResult.mReason);
             return;
         }
         if((tCheckResult=tItemCheck.checkExist(pEvent.getCursor(),tWorld,ListType.BAN)).mFind){
@@ -135,7 +136,7 @@ public class PlayerListener extends APreventListener implements INeedConfig{
             }else if(this.mPlugin.getConfigManager().isSetNull()){
                 pEvent.setCursor(new ItemStack(Material.AIR,1));
             }
-            this.mPlugin.send(tPlayer,tCheckResult.mReason);
+            ABukkitPlugin.send(tPlayer,tCheckResult.mReason);
             return;
         }
     }
@@ -152,7 +153,7 @@ public class PlayerListener extends APreventListener implements INeedConfig{
             pEvent.setCancelled(true);
             if(this.mPlugin.getConfigManager().isSetNull())
                 pEvent.getItem().remove();
-            this.mPlugin.send(tPlayer,tCheckResult.mReason);
+            ABukkitPlugin.send(tPlayer,tCheckResult.mReason);
         }
     }
 
@@ -176,7 +177,7 @@ public class PlayerListener extends APreventListener implements INeedConfig{
             }else if(this.mPlugin.getConfigManager().isSetNull()){
                 tPlayer.getInventory().setItem(pEvent.getNewSlot(),null);
             }
-            this.mPlugin.send(tPlayer,tCheckResult.mReason);
+            ABukkitPlugin.send(tPlayer,tCheckResult.mReason);
         }
     }
 

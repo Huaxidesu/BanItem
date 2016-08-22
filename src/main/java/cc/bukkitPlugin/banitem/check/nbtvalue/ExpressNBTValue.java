@@ -9,7 +9,7 @@ import javax.script.ScriptEngineManager;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 
-import cc.bukkitPlugin.banitem.BanItem;
+import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
 
 public class ExpressNBTValue extends ANBTValue{
 
@@ -19,11 +19,11 @@ public class ExpressNBTValue extends ANBTValue{
         ScriptEngineManager tEngineMan=new ScriptEngineManager(ClassLoader.getSystemClassLoader());
         ExpressNBTValue.mJSEngine=tEngineMan.getEngineByName("JavaScript");
         if(ExpressNBTValue.mJSEngine==null){
-            BanItem.getInstance().severe("无法获取JavaScript解析引擎");
-            BanItem.getInstance().severe("所有可用的解析引擎: ");
+            ABukkitPlugin.severe("无法获取JavaScript解析引擎");
+            ABukkitPlugin.severe("所有可用的解析引擎: ");
             List<ScriptEngineFactory> tEngines=new ScriptEngineManager(ClassLoader.getSystemClassLoader()).getEngineFactories();
             for(ScriptEngineFactory sEngines : tEngines){
-                BanItem.getInstance().severe("名字列表: "+sEngines.getNames()+"  解析器: "+sEngines.getScriptEngine().getClass().getSimpleName());
+                ABukkitPlugin.severe("名字列表: "+sEngines.getNames()+"  解析器: "+sEngines.getScriptEngine().getClass().getSimpleName());
             }
         }
     }
@@ -36,7 +36,7 @@ public class ExpressNBTValue extends ANBTValue{
         if(this.mHasPram){
             this.mHasPram=ExpressNBTValue.isValidExpress(this.mValue,null,false);
             if(!this.mHasPram){
-                BanItem.getInstance().severe("将["+this.mValue+"]作为普通字符串进行比较");
+                ABukkitPlugin.severe("将["+this.mValue+"]作为普通字符串进行比较");
             }
         }
     }
@@ -51,10 +51,9 @@ public class ExpressNBTValue extends ANBTValue{
         if(tResult!=null&&tResult instanceof Boolean){
             return ((Boolean)tResult).booleanValue();
         }else{
-            BanItem tInstance=BanItem.getInstance();
             if(tResult==null){
-                tInstance.severe("无法解析JS表达式["+this.mValue+"], 变量: "+pStrValue);
-            }else tInstance.severe("JS表达式["+this.mValue+"],变量: "+pStrValue+",的解析结果不是Boolean类型");
+                ABukkitPlugin.severe("无法解析JS表达式["+this.mValue+"], 变量: "+pStrValue);
+            }else ABukkitPlugin.severe("JS表达式["+this.mValue+"],变量: "+pStrValue+",的解析结果不是Boolean类型");
         }
         return false;
     }
@@ -92,7 +91,7 @@ public class ExpressNBTValue extends ANBTValue{
             stringValid=true;
 
         if(!(numbValid||stringValid)){
-            BanItem.getInstance().send(pSender,"错误的JS表达式["+pExpress+"],该表达式无法进行JS语法解析或解析结果不是Boolean类型");
+            ABukkitPlugin.send(pSender,"错误的JS表达式["+pExpress+"],该表达式无法进行JS语法解析或解析结果不是Boolean类型");
         }
         return numbValid||stringValid;
     }
@@ -100,10 +99,11 @@ public class ExpressNBTValue extends ANBTValue{
     private static void sendMsg(CommandSender pSender,String pMsg,boolean pNotify){
         if(pSender==null)
             pSender=Bukkit.getConsoleSender();
-        BanItem tInstance=BanItem.getInstance();
-        if(pNotify)
-            tInstance.send(pSender,pMsg);
-        else tInstance.debug(pMsg);
+        if(pNotify){
+            ABukkitPlugin.send(pSender,pMsg);
+        }else{
+            ABukkitPlugin.debug(pMsg);
+        }
     }
 
     private static String getConstructExpress(String pExpress,String pParam){

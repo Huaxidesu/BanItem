@@ -23,7 +23,7 @@ public class ModBaubles extends AMod{
             enable=true;
         }catch(Exception ex){
             if(!(ex instanceof ClassNotFoundException))
-                BanItem.getInstance().severe("初始化Baubles模块时发生了异常",ex);
+                BanItem.severe("初始化Baubles模块时发生了异常",ex);
         }
     }
 

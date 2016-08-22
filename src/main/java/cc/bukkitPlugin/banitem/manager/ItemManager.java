@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import cc.bukkitPlugin.util.LocalLanguage;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
@@ -20,8 +19,10 @@ import cc.bukkitPlugin.banitem.check.Damage;
 import cc.bukkitPlugin.banitem.check.DamageList;
 import cc.bukkitPlugin.banitem.check.SimpleWorld;
 import cc.bukkitPlugin.banitem.check.WorldTypeItem;
+import cc.bukkitPlugin.util.LocalLanguage;
 import cc.bukkitPlugin.util.config.CommentedSection;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
+import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
 import cc.bukkitPlugin.util.plugin.AManager;
 import cc.bukkitPlugin.util.plugin.INeedConfig;
 import cc.bukkitPlugin.util.plugin.fileManager.AFileManager;
@@ -61,7 +62,7 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
             for(String sListType : tLists){
                 ListType sType=ListType.getTypeByListName(sListType);
                 if(sType==null){
-                    this.mPlugin.severe(pSender,"在世界["+sWorldKey+"]配置中,物品列表类型["+sListType+"]不是预定义的列表类型");
+                    ABukkitPlugin.severe(pSender,"在世界["+sWorldKey+"]配置中,物品列表类型["+sListType+"]不是预定义的列表类型");
                 }else tListType.add(sType);
             }
             if(!tListType.isEmpty())
@@ -129,7 +130,7 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
             ConfigurationSection itemSec=pConfig.getConfigurationSection(itemkey);
             Material material=ItemManager.getMaterial(itemkey);
             if(material==null){
-                this.mPlugin.warn("配置项: "+itemkey+"物品不存在,将会在下次保存时移除");
+                ABukkitPlugin.warn("配置项: "+itemkey+"物品不存在,将会在下次保存时移除");
                 continue;
             }
             if(itemSec==null)
@@ -144,13 +145,13 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
                     continue;
                 short damageValue=-1;
                 if(!skeyDamage.matches("((?i)damage)@-?\\d+")){
-                    this.mPlugin.warn("配置项: "+itemkey+": "+skeyDamage+"格式错误,应为[damage@数字],其中数字必须为short类型");
+                    ABukkitPlugin.warn("配置项: "+itemkey+": "+skeyDamage+"格式错误,应为[damage@数字],其中数字必须为short类型");
                     continue;
                 }
                 try{
                     damageValue=Short.parseShort(skeyDamage.substring(7));
                 }catch(NumberFormatException nfexp){
-                    this.mPlugin.warn("配置项: "+itemkey+": "+skeyDamage+"格式错误,应为[damage@数字],其中数字必须为short类型");
+                    ABukkitPlugin.warn("配置项: "+itemkey+": "+skeyDamage+"格式错误,应为[damage@数字],其中数字必须为short类型");
                     continue;
                 }
                 Damage tDamage=new Damage(damageValue,pListType);
@@ -167,7 +168,7 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
                         ArrayList<String> nbtRawValueList=(ArrayList<String>)nbtSecs.getStringList(nbtkey);
                         if(nbtRawValueList.size()==0){
                             nbtSecs.set(nbtkey,null);
-                            this.mPlugin.warn("配置项: "+itemkey+": "+skeyDamage+": "+nbtkey+"下没有任何值,已移除");
+                            ABukkitPlugin.warn("配置项: "+itemkey+": "+skeyDamage+": "+nbtkey+"下没有任何值,已移除");
                             continue;
                         }
                         tDamage.putNBTValues(nbtkey.replace(reChar,'.'),nbtRawValueList);
@@ -193,7 +194,7 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig{
             String args[]=strItem.split(":");
             Material material=ItemManager.getMaterial(args[0]);
             if(material==null){
-                this.mPlugin.warn("配置项: "+strItem+"物品不存在,将会在下次保存时移除");
+                ABukkitPlugin.warn("配置项: "+strItem+"物品不存在,将会在下次保存时移除");
                 continue;
             }
             short damageValue=-1;

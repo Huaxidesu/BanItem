@@ -6,8 +6,8 @@ import java.util.Arrays;
 import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.BanItem;
-import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
+import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
 
 public class ParamListType extends AParam{

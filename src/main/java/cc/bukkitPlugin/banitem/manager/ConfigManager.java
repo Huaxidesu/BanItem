@@ -12,6 +12,7 @@ import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.util.config.CommentedSection;
 import cc.bukkitPlugin.util.config.CommentedValue;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
+import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
 import cc.bukkitPlugin.util.plugin.fileManager.AConfigManager;
 
 public class ConfigManager extends AConfigManager<BanItem>{
@@ -60,7 +61,7 @@ public class ConfigManager extends AConfigManager<BanItem>{
     @Override
     public boolean reloadConfig(CommandSender pSender){
         if(!super.reloadConfig(pSender)){
-            this.mPlugin.severe(pSender,C("MsgErrorHappendWhenReloadConfig"));
+            ABukkitPlugin.severe(pSender,C("MsgErrorHappendWhenReloadConfig"));
             return false;
         }
         this.checkUpdate();
@@ -78,12 +79,12 @@ public class ConfigManager extends AConfigManager<BanItem>{
         CFG.cmd_color=this.mConfig.getString("Color.Command",CFG.cmd_color);
         CFG.cfg_color=this.mConfig.getString("Color.CfgWord",CFG.cfg_color);
 
-        this.mPlugin.info(pSender,C("MsgConfigReloaded"));
+        ABukkitPlugin.info(pSender,C("MsgConfigReloaded"));
 
-        this.mPlugin.info(pSender,">从NBT中移除黑名单物品: "+this.mRemoveBanedItemFromNBT);
-        this.mPlugin.info(pSender,">从NBT中移除禁用物品: "+this.mRemoveNoUseItemFromNBT);
-        this.mPlugin.info(pSender,">没收黑名单物品: "+this.mSetNull);
-        this.mPlugin.info(pSender,">放置方块时检查周围方块: "+this.mCheckBlockAroundWhenPlace);
+        ABukkitPlugin.info(pSender,">从NBT中移除黑名单物品: "+this.mRemoveBanedItemFromNBT);
+        ABukkitPlugin.info(pSender,">从NBT中移除禁用物品: "+this.mRemoveNoUseItemFromNBT);
+        ABukkitPlugin.info(pSender,">没收黑名单物品: "+this.mSetNull);
+        ABukkitPlugin.info(pSender,">放置方块时检查周围方块: "+this.mCheckBlockAroundWhenPlace);
 
         return this.saveConfig(null);
     }
@@ -114,11 +115,11 @@ public class ConfigManager extends AConfigManager<BanItem>{
                     }
                 }
             }
-            this.mPlugin.info("配置文件已经从1.0升级到1.1");
+            ABukkitPlugin.info("配置文件已经从1.0升级到1.1");
         }
         if(tVersion.compareToIgnoreCase("1.1")<=0){// 1.1-1.2
             tVersion="1.3";
-            CommentedYamlConfig tConfig=new CommentedYamlConfig(this.mPlugin);
+            CommentedYamlConfig tConfig=new CommentedYamlConfig();
             File opFile=null;
             String[] paths=new String[]{"BanList","NoUseList"};
             for(String sFile : paths){
@@ -136,7 +137,7 @@ public class ConfigManager extends AConfigManager<BanItem>{
             tConfig.loadFromFile(opFile);
             ItemManager importMan=new ItemManager((BanItem)this.mPlugin);
             this.mPlugin.unregisterConfigModel(importMan);
-            CommentedYamlConfig saveConfig=new CommentedYamlConfig(this.mPlugin);
+            CommentedYamlConfig saveConfig=new CommentedYamlConfig();
             importMan.saveItemToConfig(saveConfig,importMan.getSimpleItem(this.mConfig.getStringList("BanItem.NBTCheckList")));
             saveConfig.saveToFile(new File(this.mPlugin.getDataFolder(),"NBTCheckList.yml"));
             this.mConfig.set("BanItem.NBTCheckList",null);

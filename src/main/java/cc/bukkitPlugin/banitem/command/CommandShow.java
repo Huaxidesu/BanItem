@@ -9,6 +9,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.check.Damage;
@@ -70,7 +71,7 @@ public class CommandShow extends AParamCommand{
         }else printDamage.addAll(tDamageList.values());
 
         String prefix=CFG.cfg_color+"  |";
-        String jsonPrefix=this.mPlugin.getMsgPrefix()+" "+prefix;
+        String jsonPrefix=BanItem.getMsgPrefix()+" "+prefix;
         String opListLabel=tCmdParam.mListType.name().toLowerCase();
         send(pSender,"世界:"+tWorldTypeItem.getNamedWorld()+",当前查询列表: "+tCmdParam.mListType.getDisplayName());
         send(pSender,"damage: "+(tCmdParam.mDamage==null?"未指定":tCmdParam.mDamage));

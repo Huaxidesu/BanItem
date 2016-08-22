@@ -10,6 +10,7 @@ import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
+import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
 
 public class AnalyseMan{
 
@@ -36,12 +37,12 @@ public class AnalyseMan{
         AParam tModel=null;
         String[] tLabels=pModel.getLabels();
         if(tLabels==null||tLabels.length==0){
-            this.mPlugin.severe("命令参数解析模块["+pModel.getClass().getSimpleName()+"]未设置解析的标签");
+            ABukkitPlugin.severe("命令参数解析模块["+pModel.getClass().getSimpleName()+"]未设置解析的标签");
             return;
         }
         for(String sLabel : tLabels){
             if((tModel=this.mModels.put(sLabel,pModel))!=null)
-                this.mPlugin.warn("注册参数解析模块时发生了标签重复,重复了["+tModel.getClass().getSimpleName()+"]与["+pModel.getClass().getSimpleName()+"]的["+sLabel+"]");
+                ABukkitPlugin.warn("注册参数解析模块时发生了标签重复,重复了["+tModel.getClass().getSimpleName()+"]与["+pModel.getClass().getSimpleName()+"]的["+sLabel+"]");
             this.mModels.put(sLabel.toLowerCase(),pModel);
         }
     }
@@ -63,7 +64,7 @@ public class AnalyseMan{
         for(AParam sModel : this.mModels.values())
             if(sModel.getClass()==pClazzParam)
                 return sModel;
-        this.mPlugin.severe("未注册命令参数解析模块"+pClazzParam.getSimpleName());
+        ABukkitPlugin.severe("未注册命令参数解析模块"+pClazzParam.getSimpleName());
         return null;
     }
 

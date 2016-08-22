@@ -3,11 +3,11 @@ package cc.bukkitPlugin.banitem.command.analyse;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 
-import cc.bukkitPlugin.banitem.BanItem;
-import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
 import cc.bukkitPlugin.banitem.BanItemEnume.OperateType;
+import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.check.SimpleWorld;
+import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
 
 public class AnalyseResult{
 
@@ -53,20 +53,20 @@ public class AnalyseResult{
             return;
         if(pPrefix==null)
             pPrefix="";
-        BanItem.getInstance().send(pSender,pPrefix+this.mItem.name()+"("+this.mItem.getId()+")");
+        ABukkitPlugin.send(pSender,pPrefix+this.mItem.name()+"("+this.mItem.getId()+")");
         if(this.mDamage==null)
             return;
         if(this.mListType==ListType.NBT){
-            BanItem.getInstance().send(pSender,pPrefix+"  damage@"+mDamage+": {}");
+            ABukkitPlugin.send(pSender,pPrefix+"  damage@"+mDamage+": {}");
         }else{
-            BanItem.getInstance().send(pSender,pPrefix+"  damage@"+mDamage+":");
+            ABukkitPlugin.send(pSender,pPrefix+"  damage@"+mDamage+":");
             if(this.mReason!=null)
-                BanItem.getInstance().send(pSender,pPrefix+"    reason: "+this.mReason);
+                ABukkitPlugin.send(pSender,pPrefix+"    reason: "+this.mReason);
             if(this.mNBTLabel!=null){
-                BanItem.getInstance().send(pSender,pPrefix+"    nbt:");
-                BanItem.getInstance().send(pSender,pPrefix+"      "+this.mNBTLabel+":");
+                ABukkitPlugin.send(pSender,pPrefix+"    nbt:");
+                ABukkitPlugin.send(pSender,pPrefix+"      "+this.mNBTLabel+":");
                 if(this.mNBTValue!=null)
-                    BanItem.getInstance().send(pSender,pPrefix+"      - "+this.mNBTValue);
+                    ABukkitPlugin.send(pSender,pPrefix+"      - "+this.mNBTValue);
             }
         }
     }

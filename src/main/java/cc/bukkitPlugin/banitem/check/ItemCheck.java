@@ -25,6 +25,7 @@ import cc.bukkitPlugin.banitem.util.BINMSHelper;
 import cc.bukkitPlugin.util.ClassUtil;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
 import cc.bukkitPlugin.util.nbt.NBTUtil;
+import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
 import cc.bukkitPlugin.util.plugin.AManager;
 import cc.bukkitPlugin.util.plugin.INeedConfig;
 
@@ -64,8 +65,8 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
         this.mForceConfiscateWhenCheckInv=tConfig.getBoolean("BanItem.ForceConfiscateWhenCheckInv",true);
         this.mCheckBanItemInBlockNBT=tConfig.getBoolean("BanItem.CheckBanItemInBlockNBT",true);
 
-        this.mPlugin.info(pSender,">检查背包时强制没收黑名单物品: "+this.mForceConfiscateWhenCheckInv);
-        this.mPlugin.info(pSender,">在方块NBT中检查黑名单物品: "+this.mCheckBanItemInBlockNBT);
+        ABukkitPlugin.info(pSender,">检查背包时强制没收黑名单物品: "+this.mForceConfiscateWhenCheckInv);
+        ABukkitPlugin.info(pSender,">在方块NBT中检查黑名单物品: "+this.mCheckBanItemInBlockNBT);
     }
 
     private PermissionMan getPermissionMan(){
@@ -218,7 +219,7 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
         if(pSender==null)
             pSender=Bukkit.getConsoleSender();
         if(this.getPermissionMan().hasHighPermission(pPlayer,ListType.BAN)){
-            this.mPlugin.send(pSender,"玩家["+pPlayer.getName()+"]拥有免检查权限,跳过检查背包");
+            ABukkitPlugin.send(pSender,"玩家["+pPlayer.getName()+"]拥有免检查权限,跳过检查背包");
             return;
         }
         HashSet<Inventory> checkInvs=new HashSet<>();
@@ -247,11 +248,11 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
                     sInv.setItem(i,null);
                     confiscateCount++;
                 }else continue;
-                this.mPlugin.send(pPlayer,tCheckResult.mReason);
+                ABukkitPlugin.send(pPlayer,tCheckResult.mReason);
             }
         }
-        this.mPlugin.send(pSender,"检查了玩家"+pPlayer.getName()+"的"+checkInvs.size()+"个背包");
-        this.mPlugin.send(pSender,"发现[黑名单]物品"+checkedCount+"件,权限忽略没收"+permitIgnoreCount+"件,没收了"+confiscateCount+"件");
+        ABukkitPlugin.send(pSender,"检查了玩家"+pPlayer.getName()+"的"+checkInvs.size()+"个背包");
+        ABukkitPlugin.send(pSender,"发现[黑名单]物品"+checkedCount+"件,权限忽略没收"+permitIgnoreCount+"件,没收了"+confiscateCount+"件");
     }
 
     /**

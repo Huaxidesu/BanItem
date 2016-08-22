@@ -28,7 +28,7 @@ public class ModTConstruct extends AMod{
             ModTConstruct.enable=true;
         }catch(Exception ex){
             if(!(ex instanceof ClassNotFoundException))
-                BanItem.getInstance().severe("初始化匠魂模块时发生了异常",ex);
+                BanItem.severe("初始化匠魂模块时发生了异常",ex);
         }
     }
 
