@@ -32,7 +32,9 @@ public class ConfigManager extends AConfigManager<BanItem>{
     public void addDefaults(){
         super.addDefaults();
 
-        this.mConfig.set("MsgPrefix",this.mConfig.removeCommentedValue("ChatPrefix"));
+        if(this.mConfig.contains("ChatPrefix")){
+            this.mConfig.set("MsgPrefix",this.mConfig.removeCommentedValue("ChatPrefix"));
+        }
         this.mConfig.set("Color.Chat",null);
 
         String comment="BanItem世界物品不继承列表\n格式和例子: \nWorldItemListNotInherit\n  Main:\n  - BanList\n以上的例子就是说,Main世界的Ban列表不继承默认的列表,需要读取自 BanItem/WorldItem/Main/BanList.yml\n默认列表为 插件配置文件夹下的三个文件\n每个世界自己的列表在 BanItem/WorldItem/世界名/下\n所有的列表类型:\nBanList       物品黑名单\nNBTCheckList  NBT检查列表\nNoUseList     物品禁止使用列表";
