@@ -10,14 +10,14 @@ import cc.bukkitPlugin.util.ClassUtil;
 import cc.bukkitPlugin.util.NMSUtil;
 import cc.bukkitPlugin.util.nbt.NBTUtil;
 
-public class BINMSHelper extends NMSUtil{
+public class BINMSUtil extends NMSUtil{
 
     public static final Method method_CraftWorld_getTileEntityAt;
     public static final Method method_NMSTileEntity_writeToNBT;
     public static final Method method_NMSTileEntity_readFromNBT;
 
     static{
-        //Block writeToNBT>>banitem
+      //Block writeToNBT>>banitem
         Class<?> clazz_CraftWorld=ClassUtil.getCBTClass("CraftWorld");
         method_CraftWorld_getTileEntityAt=ClassUtil.getMethod(clazz_CraftWorld,"getTileEntityAt",new Class<?>[]{int.class,int.class,int.class});
         Class<?> clazz_TileEntity=method_CraftWorld_getTileEntityAt.getReturnType();
@@ -27,12 +27,25 @@ public class BINMSHelper extends NMSUtil{
         Object tObj_NBTTagCompound=ClassUtil.getInstance(clazz_NBTTagCompound);
         ArrayList<Method> tms=ClassUtil.getUnknowMethod(clazz_TileEntity,void.class,clazz_NBTTagCompound);
         ClassUtil.invokeMethod(tObj_TileEntityChest,tms.get(0),tObj_NBTTagCompound);
-        int readMethodPos=0;
-        if(NBTUtil.getNBTTagMapFromTag(tObj_NBTTagCompound).isEmpty())
-            readMethodPos=0;
-        else readMethodPos=1;
-        method_NMSTileEntity_readFromNBT=tms.get(readMethodPos);
-        method_NMSTileEntity_writeToNBT=tms.get(1-readMethodPos);
+        int tPos=0;
+        if(tms.size()==1){  //1.9及以上
+            method_NMSTileEntity_readFromNBT=tms.get(0);
+            tms=ClassUtil.getUnknowMethod(clazz_TileEntity,clazz_NBTTagCompound,clazz_NBTTagCompound);
+            tPos=0;
+            for(Method sMethod : tms){
+                if(ClassUtil.isMethodExist(clazz_TileEntityChest,sMethod)){
+                    break;
+                }
+                tPos++;
+            }
+            method_NMSTileEntity_writeToNBT=tms.get(tPos);
+        }else{  //1.8及以下
+            if(NBTUtil.getNBTTagMapFromTag(tObj_NBTTagCompound).isEmpty())
+                tPos=0;
+            else tPos=1;
+            method_NMSTileEntity_readFromNBT=tms.get(tPos);
+            method_NMSTileEntity_writeToNBT=tms.get(1-tPos);
+        }
         //Block writeToNBT -END
     }
 
@@ -51,7 +64,7 @@ public class BINMSHelper extends NMSUtil{
      * @return NBTTagCompound实例或者null
      */
     public static Object getNBTTagCompound(Block pBlock){
-        return BINMSHelper.getTileEntityNBT(BINMSHelper.getTileEntity(pBlock));
+        return BINMSUtil.getTileEntityNBT(BINMSUtil.getTileEntity(pBlock),true);
     }
 
     /**
@@ -63,7 +76,7 @@ public class BINMSHelper extends NMSUtil{
         if(pBlock==null)
             return null;
         Object craftWorld=pBlock.getWorld();
-        return ClassUtil.invokeMethod(craftWorld,BINMSHelper.method_CraftWorld_getTileEntityAt,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()
+        return ClassUtil.invokeMethod(craftWorld,BINMSUtil.method_CraftWorld_getTileEntityAt,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()
         });
     }
 
@@ -72,11 +85,18 @@ public class BINMSHelper extends NMSUtil{
      * @param pObj TileEntity实例
      * @return NBTTagCompound实例或null
      */
-    public static Object getTileEntityNBT(Object pBlockTileEntity){
+    public static Object getTileEntityNBT(Object pBlockTileEntity,boolean pRemoveIdPos){
         if(!method_CraftWorld_getTileEntityAt.getReturnType().isInstance(pBlockTileEntity))
             return null;
         Object tObj_NBTTagCompound=ClassUtil.getInstance(clazz_NBTTagCompound);
         ClassUtil.invokeMethod(pBlockTileEntity,method_NMSTileEntity_writeToNBT,tObj_NBTTagCompound);
+        if(pRemoveIdPos){
+            Map<String,Object> tContent=NBTUtil.getNBTTagMapFromTag(tObj_NBTTagCompound);
+            tContent.remove("x");
+            tContent.remove("y");
+            tContent.remove("z");
+            tContent.remove("id");
+        }
         return tObj_NBTTagCompound;
     }
 
