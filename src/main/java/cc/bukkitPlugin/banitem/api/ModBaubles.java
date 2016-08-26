@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 
 import cc.bukkitPlugin.banitem.BanItem;
-import cc.bukkitPlugin.banitem.util.BINMSHelper;
+import cc.bukkitPlugin.banitem.util.BINMSUtil;
 import cc.bukkitPlugin.util.ClassUtil;
 
 public class ModBaubles extends AMod{
@@ -19,7 +19,7 @@ public class ModBaubles extends AMod{
         Class<?> tInvAPI=null;
         try{
             tInvAPI=Class.forName("baubles.api.BaublesApi");
-            method_BaublesApi_getBaubles=tInvAPI.getMethod("getBaubles",BINMSHelper.clazz_EntityPlayer);
+            method_BaublesApi_getBaubles=tInvAPI.getMethod("getBaubles",BINMSUtil.clazz_EntityPlayer);
             enable=true;
         }catch(Exception ex){
             if(!(ex instanceof ClassNotFoundException))
@@ -31,13 +31,13 @@ public class ModBaubles extends AMod{
     public HashSet<Inventory> getInventorys(Player pPlayer){
         if(pPlayer==null)
             return null;
-        Object enityPlayer=ClassUtil.invokeMethod(pPlayer,BINMSHelper.method_CraftPlayer_getHandle);
+        Object enityPlayer=ClassUtil.invokeMethod(pPlayer,BINMSUtil.method_CraftPlayer_getHandle);
         if(enityPlayer==null)
             return null;
         Object tNMSInventory=ClassUtil.invokeStaticMethod(method_BaublesApi_getBaubles,enityPlayer);
         if(tNMSInventory==null)
             return null;
-        Inventory tInv=(Inventory)ClassUtil.getInstance(BINMSHelper.clazz_CraftInventory,BINMSHelper.clazz_IInventory,tNMSInventory);
+        Inventory tInv=(Inventory)ClassUtil.getInstance(BINMSUtil.clazz_CraftInventory,BINMSUtil.clazz_IInventory,tNMSInventory);
         if(tInv==null)
             return null;
         HashSet<Inventory> tInvs=new HashSet<>();

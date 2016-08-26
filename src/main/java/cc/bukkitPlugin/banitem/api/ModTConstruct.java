@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 
 import cc.bukkitPlugin.banitem.BanItem;
-import cc.bukkitPlugin.banitem.util.BINMSHelper;
+import cc.bukkitPlugin.banitem.util.BINMSUtil;
 import cc.bukkitPlugin.util.ClassUtil;
 
 public class ModTConstruct extends AMod{
@@ -21,10 +21,10 @@ public class ModTConstruct extends AMod{
         Class<?> tInvAPI=null;
         try{
             tInvAPI=Class.forName("tconstruct.api.TConstructAPI");
-            method_TConstructAPI_getInventoryWrapper=tInvAPI.getMethod("getInventoryWrapper",BINMSHelper.clazz_EntityPlayer);
+            method_TConstructAPI_getInventoryWrapper=tInvAPI.getMethod("getInventoryWrapper",BINMSUtil.clazz_EntityPlayer);
             Class<?> wrapper=method_TConstructAPI_getInventoryWrapper.getReturnType();
-            method_IPlayerExtendedInventoryWrapper_getKnapsackInventory=wrapper.getMethod("getKnapsackInventory",BINMSHelper.clazz_EntityPlayer);
-            method_IPlayerExtendedInventoryWrapper_getAccessoryInventory=wrapper.getMethod("getAccessoryInventory",BINMSHelper.clazz_EntityPlayer);
+            method_IPlayerExtendedInventoryWrapper_getKnapsackInventory=wrapper.getMethod("getKnapsackInventory",BINMSUtil.clazz_EntityPlayer);
+            method_IPlayerExtendedInventoryWrapper_getAccessoryInventory=wrapper.getMethod("getAccessoryInventory",BINMSUtil.clazz_EntityPlayer);
             ModTConstruct.enable=true;
         }catch(Exception ex){
             if(!(ex instanceof ClassNotFoundException))
@@ -36,7 +36,7 @@ public class ModTConstruct extends AMod{
     public HashSet<Inventory> getInventorys(Player pPlayer){
         if(pPlayer==null)
             return null;
-        Object enityPlayer=ClassUtil.invokeMethod(pPlayer,BINMSHelper.method_CraftPlayer_getHandle);
+        Object enityPlayer=ClassUtil.invokeMethod(pPlayer,BINMSUtil.method_CraftPlayer_getHandle);
         if(enityPlayer==null)
             return null;
         Object invWrapper=ClassUtil.invokeStaticMethod(method_TConstructAPI_getInventoryWrapper,enityPlayer);
@@ -47,7 +47,7 @@ public class ModTConstruct extends AMod{
         for(Object sNMSInv : NMSInvs){
             if(sNMSInv==null)
                 continue;
-            Inventory tInv=(Inventory)ClassUtil.getInstance(BINMSHelper.clazz_CraftInventory,BINMSHelper.clazz_IInventory,sNMSInv);
+            Inventory tInv=(Inventory)ClassUtil.getInstance(BINMSUtil.clazz_CraftInventory,BINMSUtil.clazz_IInventory,sNMSInv);
             if(tInv!=null)
                 tInvs.add(tInv);
         }
