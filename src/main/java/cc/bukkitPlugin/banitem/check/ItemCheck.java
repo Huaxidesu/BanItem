@@ -282,7 +282,7 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
                 Object nbtValue=tNBTContents.get(sNBTLabel);
                 if(nbtValue==null)
                     continue;
-                if(sCheckDamage.contains(sNBTLabel,NBTUtil.getNBTObjectJson(nbtValue)))
+                if(sCheckDamage.contains(sNBTLabel,NBTUtil.getNBTSimpleJson(nbtValue)))
                     return sCheckDamage;
             }
         }

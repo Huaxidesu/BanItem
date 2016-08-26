@@ -88,7 +88,7 @@ public class CommandNBTDump extends TACommandBase<BanItem>{
                 nbtLabel.setHoverEvent(JsonExtra.HoverAction.show_text,"该节点为容器");
                 container.addExtra(nbtLabel);
             }else{
-                String strValue=NBTUtil.getNBTObjectJson(tValue);
+                String strValue=NBTUtil.getNBTSimpleJson(tValue);
                 JsonExtra copy=new JsonExtra(CFG.link_color+"复制",JsonExtra.Color.blue);
                 copy.setStyle(Style.bold,Style.underline);
                 copy.setHoverEvent(JsonExtra.HoverAction.show_text,"点击复制命令到聊天栏");

@@ -88,7 +88,7 @@ public abstract class ACommandListOp extends AParamCommand{
                 Object tNBTNode=(tNBTContents==null?null:tNBTContents.get(tCmdParam.mNBTLabel));
                 if(tNBTNode==null)
                     return send(pSender,"&c物品无("+tCmdParam.mNBTLabel+")这个NBT标签,必须手动指定NBT值参数[nv,nbtvalue]");
-                tCmdParam.mNBTValue=NBTUtil.getNBTObjectJson(tNBTNode);
+                tCmdParam.mNBTValue=NBTUtil.getNBTSimpleJson(tNBTNode);
             }
         }
         tCmdParam.mOperate=this.mOpType;

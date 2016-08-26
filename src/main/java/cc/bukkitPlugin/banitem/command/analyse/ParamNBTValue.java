@@ -73,7 +73,7 @@ public class ParamNBTValue extends AParam{
         if(params.length==2)
             part=params[1].toLowerCase();
         for(String sKey : tNBTContents.keySet()){
-            String sNBTStringValue=NBTUtil.getNBTObjectJson(tNBTContents.get(sKey));
+            String sNBTStringValue=NBTUtil.getNBTSimpleJson(tNBTContents.get(sKey));
             if(tCmdParam.mNBTLabel!=null){//如果已经指定过NBT标签
                 if(!sKey.equals(tCmdParam.mNBTLabel))
                     continue;
