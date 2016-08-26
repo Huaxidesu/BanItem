@@ -16,7 +16,7 @@ import org.bukkit.util.BlockIterator;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
-import cc.bukkitPlugin.banitem.util.BINMSHelper;
+import cc.bukkitPlugin.banitem.util.BINMSUtil;
 import cc.bukkitPlugin.util.JsonExtra;
 import cc.bukkitPlugin.util.JsonExtra.Style;
 import cc.bukkitPlugin.util.nbt.NBTUtil;
@@ -58,7 +58,7 @@ public class CommandNBTDump extends TACommandBase<BanItem>{
             }
             if(tblock==null||tblock.getType()==Material.AIR)
                 return send(pSender,"&c你必须在距离为8内盯着任意方块");
-            tContent=BINMSHelper.getNBTTagMapFromBlock(tblock);
+            tContent=BINMSUtil.getNBTTagMapFromBlock(tblock);
             if(tContent==null||tContent.isEmpty())
                 return send(pSender,"&c当前注视着的方块没有NBT");
         }
@@ -81,7 +81,7 @@ public class CommandNBTDump extends TACommandBase<BanItem>{
             Object tValue=tContent.get(sKey);
             if(tValue==null)
                 continue;
-            if(BINMSHelper.clazz_NBTTagCompound.isInstance(tValue)||BINMSHelper.clazz_NBTTagList.isInstance(tValue)){
+            if(BINMSUtil.clazz_NBTTagCompound.isInstance(tValue)||BINMSUtil.clazz_NBTTagList.isInstance(tValue)){
                 container.addNormalWords("       ");
                 JsonExtra nbtLabel=new JsonExtra(sKey,JsonExtra.Color.dark_gray);
                 nbtLabel.setStyle(Style.strikethrough);
