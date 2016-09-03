@@ -25,8 +25,7 @@ public class WorldTypeItem extends AFileManager<BanItem>{
 
     public WorldTypeItem(ItemManager pItemMan,SimpleWorld pWorld,ListType pListType){
         super(pItemMan.getPlugin(),WorldTypeItem.getFile(pWorld,pListType),"1.0");
-        if(pWorld==null)
-            throw new NullPointerException("世界key不能为null");
+
         this.mItemMan=pItemMan;
         this.mListType=pListType;
         this.mWorld=pWorld;
@@ -259,6 +258,8 @@ public class WorldTypeItem extends AFileManager<BanItem>{
     }
 
     private static String getFile(SimpleWorld pWorld,ListType pListType){
+        if(pWorld==null)
+            throw new NullPointerException("世界key不能为null");
         if(pWorld.getRawWorld()==null)
             return pListType.getListName()+".yml";
         else return ItemManager.WORLD_ITEM_DIR+pWorld+File.separator+pListType.getListName()+".yml";
