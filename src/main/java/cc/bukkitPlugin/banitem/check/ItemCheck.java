@@ -367,10 +367,9 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
                     }
                 }
             }
-            if(findDamageValues.isEmpty())
-                findDamageValues.add((short)0); //如果未发现damage,放入一个默认的0
-            findDamageValues.add((short)-1); //添加全局-1
-            if(!damageNodes.isEmpty()){ // 本层发现物品,检查是否为禁用物品,如果不是,尝试深度搜索
+
+            if(!damageNodes.isEmpty()&&!findDamageValues.isEmpty()){ // 本层发现物品,检查是否为禁用物品,如果不是,尝试深度搜索
+                findDamageValues.add((short)-1); //添加全局-1
                 for(DamageList damageNode : damageNodes){
                     HashSet<Damage> checkDamages=new HashSet<>();
                     for(short sDamageValue : findDamageValues){
