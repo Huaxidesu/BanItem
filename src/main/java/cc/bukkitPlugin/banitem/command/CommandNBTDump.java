@@ -17,12 +17,18 @@ import org.bukkit.util.BlockIterator;
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.util.BINMSUtil;
-import cc.bukkitPlugin.util.JsonExtra;
-import cc.bukkitPlugin.util.JsonExtra.Style;
+import cc.bukkitPlugin.util.CCBukkit;
+import cc.bukkitPlugin.util.Function;
+import cc.bukkitPlugin.util.Log;
 import cc.bukkitPlugin.util.nbt.NBTUtil;
 import cc.bukkitPlugin.util.plugin.command.TACommandBase;
+import cc.bukkitPlugin.util.tellraw.ClickEvent;
+import cc.bukkitPlugin.util.tellraw.Color;
+import cc.bukkitPlugin.util.tellraw.Format;
+import cc.bukkitPlugin.util.tellraw.HoverEvent;
+import cc.bukkitPlugin.util.tellraw.Tellraw;
 
-public class CommandNBTDump extends TACommandBase<BanItem>{
+public class CommandNBTDump extends TACommandBase<BanItem,CommandExc>{
 
     public CommandNBTDump(CommandExc pExector){
         super(pExector,"nbtdump");
@@ -30,38 +36,42 @@ public class CommandNBTDump extends TACommandBase<BanItem>{
 
     @Override
     public boolean execute(CommandSender pSender,String pLabel,String[] pArgs){
-        if(!pSender.hasPermission(this.mPluginName+"."+this.getCommandLabel()))
-            return noPermission(pSender);
+        if(!hasCmdPermission(pSender))
+            return noPermission(pSender,this.mLastConstructPermisson);
         if(!(pSender instanceof Player))
             return consoleNotAllow(pSender);
         Player tPlayer=(Player)pSender;
         if(pArgs.length>1)
             return errorArgsNumber(pSender,pArgs.length);
         if(pArgs.length==1){
-            if(pArgs[0].equalsIgnoreCase("help"))
+            if(pArgs[0].equalsIgnoreCase("help")){
                 return help(pSender,pLabel);
-            else return unknowChildCommand(pSender,pLabel,pArgs[0]);
+            }else{
+                return unknowChildCommand(pSender,pLabel,pArgs[0]);
+            }
         }
+
         Map<String,Object> tContent;
-        ItemStack tItem=tPlayer.getItemInHand();
-        if(tItem!=null&&tItem.getType()!=Material.AIR){
+        ItemStack tItem=CCBukkit.getItemInMainHand(tPlayer);
+        if(CCBukkit.isValidItem(tItem)){
             tContent=NBTUtil.getNBTTagMapFromItem(tItem);
-            if(tContent==null||tContent.isEmpty())
+            if(Function.isEmpty(tContent))
                 return send(pSender,"&c当前手上的物品没有NBT");
         }else{
-            Block tblock=null;
+            Block tBlock=null;
             Iterator<Block> itr=new BlockIterator(tPlayer,8);
             while(itr.hasNext()){
-                tblock=itr.next();
-                if(tblock!=null&&tblock.getType()!=Material.AIR)
+                tBlock=itr.next();
+                if(tBlock!=null&&tBlock.getType()!=Material.AIR)
                     break;
             }
-            if(tblock==null||tblock.getType()==Material.AIR)
+            if(CCBukkit.isValidBlock(tBlock))
                 return send(pSender,"&c你必须在距离为8内盯着任意方块");
-            tContent=BINMSUtil.getNBTTagMapFromBlock(tblock);
-            if(tContent==null||tContent.isEmpty())
+            tContent=BINMSUtil.getNBTTagMapFromBlock(tBlock);
+            if(Function.isEmpty(tContent))
                 return send(pSender,"&c当前注视着的方块没有NBT");
         }
+
         send(pSender,ChatColor.YELLOW+"================================");
         ArrayList<String> keyList=new ArrayList<>(tContent.keySet());
         Collections.sort(keyList,new Comparator<String>(){
@@ -75,31 +85,36 @@ public class CommandNBTDump extends TACommandBase<BanItem>{
             }
 
         });
-        String jsonPrefix=BanItem.getMsgPrefix()+"    "+CFG.cfg_color;
+        Tellraw tPrefix=Log.getMsgPrefixTellraw().addText("    "+CFG.cfg_color).setLastJsonExtraAsMainStyle();
         for(String sKey : keyList){
-            JsonExtra container=new JsonExtra(jsonPrefix,JsonExtra.Color.white);
+            Tellraw tPrefixCopy=tPrefix.clone();
             Object tValue=tContent.get(sKey);
             if(tValue==null)
                 continue;
             if(BINMSUtil.clazz_NBTTagCompound.isInstance(tValue)||BINMSUtil.clazz_NBTTagList.isInstance(tValue)){
-                container.addNormalWords("       ");
-                JsonExtra nbtLabel=new JsonExtra(sKey,JsonExtra.Color.dark_gray);
-                nbtLabel.setStyle(Style.strikethrough);
-                nbtLabel.setHoverEvent(JsonExtra.HoverAction.show_text,"该节点为容器");
-                container.addExtra(nbtLabel);
+                Tellraw copy=new Tellraw(CFG.link_color+"复制",Color.blue);
+                copy.getChatStyle().setFormat(Format.underline);
+                copy.getChatStyle().setHoverEvent(HoverEvent.Action.show_text,"点击复制容器值到聊天栏");
+                copy.getChatStyle().setClickEvent(ClickEvent.Action.suggest_command,NBTUtil.getNBTBaseValue(tValue));
+                tPrefixCopy.addExtra(copy);
+                tPrefixCopy.addText("  ");
+                Tellraw nbtLabel=new Tellraw(sKey,Color.dark_gray);
+                nbtLabel.getChatStyle().setFormat(Format.strikethrough);
+                nbtLabel.getChatStyle().setHoverEvent(HoverEvent.Action.show_text,"该节点为容器");
+                tPrefixCopy.addExtra(nbtLabel);
             }else{
-                String strValue=NBTUtil.getNBTSimpleJson(tValue);
-                JsonExtra copy=new JsonExtra(CFG.link_color+"复制",JsonExtra.Color.blue);
-                copy.setStyle(Style.bold,Style.underline);
-                copy.setHoverEvent(JsonExtra.HoverAction.show_text,"点击复制命令到聊天栏");
-                copy.setClickEvent(JsonExtra.ClickAction.suggest_command,"/banitem add t:ban nl:"+sKey+" nv:"+strValue);
-                container.addExtra(copy);
-                container.addNormalWords("  ");
-                JsonExtra nbtLabel=new JsonExtra(CFG.cfg_color+sKey,JsonExtra.Color.light_purple);
-                nbtLabel.setHoverEvent(JsonExtra.HoverAction.show_text,"值: "+strValue);
-                container.addExtra(nbtLabel);
+                String strValue=NBTUtil.getNBTBaseValue(tValue);
+                Tellraw copy=new Tellraw(CFG.link_color+"复制",Color.blue);
+                copy.getChatStyle().setFormat(Format.underline);
+                copy.getChatStyle().setHoverEvent(HoverEvent.Action.show_text,"点击复制命令到聊天栏");
+                copy.getChatStyle().setClickEvent(ClickEvent.Action.suggest_command,"/banitem add t:ban nl:"+sKey+" nv:"+strValue);
+                tPrefixCopy.addExtra(copy);
+                tPrefixCopy.addText("  ");
+                Tellraw nbtLabel=new Tellraw(CFG.cfg_color+sKey,Color.light_purple);
+                nbtLabel.getChatStyle().setHoverEvent(HoverEvent.Action.show_text,"值: "+strValue);
+                tPrefixCopy.addExtra(nbtLabel);
             }
-            container.sendToPlayer(tPlayer);
+            tPrefixCopy.sendToPlayer(tPlayer);
         }
         send(pSender,ChatColor.YELLOW+"=============END================");
         return true;
@@ -108,8 +123,7 @@ public class CommandNBTDump extends TACommandBase<BanItem>{
     @Override
     public ArrayList<String> getHelp(CommandSender pSender,String pLabel){
         ArrayList<String> list=new ArrayList<>();
-        boolean op=pSender.hasPermission(this.mPluginName+".nbtdump");
-        if(op){
+        if(hasCmdPermission(pSender)){
             list.add(CFG.cmd_color+this.mMainCmdLabel+" nbtdump");
             list.add(CFG.help_color+"列出手上物品的NBT节点,如果手上没东西");
             list.add(CFG.help_color+"将会尝试列出鼠标所指方块的NBT节点");

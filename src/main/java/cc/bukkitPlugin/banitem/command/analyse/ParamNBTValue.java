@@ -48,7 +48,6 @@ public class ParamNBTValue extends AParam{
             return list;
         String[] params=pArgs[pArgs.length-1].split(":",2);
         String tLabel=params[0]+":";
-        AnalyseResult tCmdParam=this.mAnalyor.buildParam(pSender,pCommand,pArgs,true);
         ItemStack checkItem=null;
         Map<String,Object> tNBTContents=null;
         if(pSender instanceof Player){
@@ -72,8 +71,10 @@ public class ParamNBTValue extends AParam{
         String part="";
         if(params.length==2)
             part=params[1].toLowerCase();
+
+        AnalyseResult tCmdParam=this.mAnalyor.buildParam(pSender,pCommand,pArgs,true);
         for(String sKey : tNBTContents.keySet()){
-            String sNBTStringValue=NBTUtil.getNBTSimpleJson(tNBTContents.get(sKey));
+            String sNBTStringValue=NBTUtil.getNBTBaseValue(tNBTContents.get(sKey));
             if(tCmdParam.mNBTLabel!=null){//如果已经指定过NBT标签
                 if(!sKey.equals(tCmdParam.mNBTLabel))
                     continue;

@@ -3,8 +3,8 @@ package cc.bukkitPlugin.banitem.manager;
 import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.BanItem;
-import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
-import cc.bukkitPlugin.util.plugin.fileManager.TLangManager;
+import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.util.plugin.manager.fileManager.TLangManager;
 
 public class LangManager extends TLangManager<BanItem>{
 
@@ -15,13 +15,13 @@ public class LangManager extends TLangManager<BanItem>{
     @Override
     public boolean reloadConfig(CommandSender pSender){
         if(!super.reloadConfig(pSender)){
-            ABukkitPlugin.warn(pSender,C("MsgErrorHappendWhenReloadLang"));
+            Log.warn(pSender,C("MsgErrorHappendWhenReloadLang"));
             return false;
         }
         this.checkUpdate();
         this.addDefaults();
         boolean result=this.saveConfig(null);
-        ABukkitPlugin.info(pSender,C("MsgLangReloaded"));
+        Log.info(pSender,C("MsgLangReloaded"));
         return result;
     }
 

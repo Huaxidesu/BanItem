@@ -1,7 +1,6 @@
 package cc.bukkitPlugin.banitem.command;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.Set;
 
 import org.bukkit.Material;
@@ -9,23 +8,21 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import cc.bukkitPlugin.banitem.BanItem;
-import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
 import cc.bukkitPlugin.banitem.CFG;
-import cc.bukkitPlugin.banitem.check.Damage;
-import cc.bukkitPlugin.banitem.check.DamageList;
-import cc.bukkitPlugin.banitem.check.SimpleWorld;
-import cc.bukkitPlugin.banitem.check.WorldTypeItem;
-import cc.bukkitPlugin.banitem.check.nbtvalue.ANBTValue;
+import cc.bukkitPlugin.banitem.api.Flag;
+import cc.bukkitPlugin.banitem.check.datanode.BanData;
+import cc.bukkitPlugin.banitem.check.datanode.DamageData;
+import cc.bukkitPlugin.banitem.check.datanode.ItemData;
+import cc.bukkitPlugin.banitem.check.datanode.NBTData;
+import cc.bukkitPlugin.banitem.check.itemlist.ItemHandler;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
 import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
-import cc.bukkitPlugin.banitem.command.analyse.ParamListType;
+import cc.bukkitPlugin.banitem.command.analyse.ParamWorld;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
-import cc.bukkitPlugin.util.JsonExtra;
-import cc.bukkitPlugin.util.JsonExtra.ClickAction;
-import cc.bukkitPlugin.util.JsonExtra.HoverAction;
-import cc.bukkitPlugin.util.JsonExtra.Style;
+import cc.bukkitPlugin.banitem.util.NoCaseKey;
+import cc.bukkitPlugin.util.Function;
+import cc.bukkitPlugin.util.Log;
 
 public class CommandShow extends AParamCommand{
 
@@ -33,7 +30,7 @@ public class CommandShow extends AParamCommand{
         super(pExector,"show");
         this.registerParam(ParamItem.class);
         this.registerParam(ParamDamage.class);
-        this.registerParam(ParamListType.class);
+        this.registerParam(ParamWorld.class);
     }
 
     @Override
@@ -43,8 +40,7 @@ public class CommandShow extends AParamCommand{
         AnalyseResult tCmdParam=this.mAnalyseMan.buildParam(pSender,this,pArgs);
         if(tCmdParam.mBuildError)
             return send(pSender,tCmdParam.mBuildErrorMsg);
-        if(tCmdParam.mListType==null)
-            tCmdParam.mListType=ListType.BAN;
+
         if(tCmdParam.mItem==null){
             if(!(pSender instanceof Player))
                 return send(pSender,"&c参数[i,item]是必须的");
@@ -55,59 +51,61 @@ public class CommandShow extends AParamCommand{
             tCmdParam.mItem=tItem.getType();
         }
 
-        if(tCmdParam.mWorld.equals(SimpleWorld.defaultWorld)&&pSender instanceof Player)
-            tCmdParam.mWorld=SimpleWorld.create(((Player)pSender).getWorld().getName());
-        WorldTypeItem tWorldTypeItem=this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld,tCmdParam.mListType);
+        if(tCmdParam.mWorld==null&&pSender instanceof Player)
+            tCmdParam.mWorld=NoCaseKey.create(((Player)pSender).getWorld().getName());
+        ItemHandler tWorldTypeItem=this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld);
 
-        DamageList tDamageList=tWorldTypeItem.getDamageList(tCmdParam.mItem);
+        ItemData tDamageList=tWorldTypeItem.getItemData(tCmdParam.mItem);
         if(tDamageList==null)
-            return send(pSender,"世界:"+tWorldTypeItem.getNamedWorld()+"的"+tCmdParam.mListType.getDisplayName()+"中未发现物品["+tCmdParam.mItem.name()+"("+tCmdParam.mItem.getId()+")"+"]的配置");
-        ArrayList<Damage> printDamage=new ArrayList<>();
+            return send(pSender,"世界 "+tWorldTypeItem.getNamedWorld()+" 中未发现物品["+tCmdParam.mItem.name()+"("+tCmdParam.mItem.getId()+")"+"]的配置");
+        ArrayList<DamageData> printDamage=new ArrayList<>();
         if(tCmdParam.mDamage!=null){
-            Damage td=tDamageList.get(tCmdParam.mDamage);
+            DamageData td=tDamageList.mDamages.get(tCmdParam.mDamage);
             if(td==null)
-                return send(pSender,"世界:"+tWorldTypeItem.getNamedWorld()+"的"+tCmdParam.mListType.getDisplayName()+"物品["+tCmdParam.mItem.name()+"]不存在子ID为["+tCmdParam.mDamage+"]的配置");
+                return send(pSender,"世界 "+tWorldTypeItem.getNamedWorld()+" 物品["+tCmdParam.mItem.name()+"]中不存在子ID为["+tCmdParam.mDamage+"]的配置");
             printDamage.add(td);
-        }else printDamage.addAll(tDamageList.values());
+        }else printDamage.addAll(tDamageList.mDamages.values());
 
         String prefix=CFG.cfg_color+"  |";
-        String jsonPrefix=BanItem.getMsgPrefix()+" "+prefix;
-        String opListLabel=tCmdParam.mListType.name().toLowerCase();
-        send(pSender,"世界:"+tWorldTypeItem.getNamedWorld()+",当前查询列表: "+tCmdParam.mListType.getDisplayName());
+        String jsonPrefix=Log.getMsgPrefix()+" "+prefix;
+        send(pSender,"世界:"+tWorldTypeItem.getNamedWorld());
         send(pSender,"damage: "+(tCmdParam.mDamage==null?"未指定":tCmdParam.mDamage));
-        send(pSender,prefix+tCmdParam.mItem.name()+"("+tCmdParam.mItem.getId()+")");
-        for(Damage sDamage : printDamage){
-            String suggest="/banitem remove t:"+opListLabel+" i:"+tCmdParam.mItem.getId()+" d:"+sDamage.mValue;
-            if(tCmdParam.mListType==ListType.NBT){
-                this.sendJsonInfo(pSender,jsonPrefix+"  ","damage@"+sDamage.mValue+": {}",suggest);
-                continue;
-            }else this.sendJsonInfo(pSender,jsonPrefix+"  ","damage@"+sDamage.mValue+":",suggest);
-            if(tCmdParam.mListType==ListType.NBT)
-                continue;
+        
+        String suggest="/banitem remove i:"+tCmdParam.mItem.getId();
+        sendJsonInfo(pSender,jsonPrefix,tCmdParam.mItem.name()+"("+tCmdParam.mItem.getId()+")",suggest);
+        for(DamageData sDamage : printDamage){
+            suggest+=" d:"+sDamage.mValue;
+            sendJsonInfo(pSender,jsonPrefix+"  ","damage@"+sDamage.mValue+":",suggest);
+
             send(pSender,prefix+"    reason: "+sDamage.getReason());
-            Set<String> nbtLabels=sDamage.getNBTLabelSet();
-            if(nbtLabels.isEmpty())
-                send(pSender,prefix+"    nbt: {}");
-            else{
+            Set<NBTData> tNBTDatas=sDamage.mTypeNBT.keySet();
+            if(!tNBTDatas.isEmpty()){
                 send(pSender,prefix+"    nbt:");
-                for(String snbtLabel : nbtLabels){
-                    this.sendJsonInfo(pSender,jsonPrefix+"      ",snbtLabel,suggest+" nl:"+snbtLabel);
-                    HashSet<ANBTValue> nbtValues=sDamage.getNBTValues(snbtLabel);
-                    for(ANBTValue snbtValue : nbtValues)
-                        this.sendJsonInfo(pSender,jsonPrefix+"        ",snbtValue.getRawValue(),suggest+" nl:"+snbtLabel+" nv:"+snbtValue.getRawValue());
+                for(NBTData sData : tNBTDatas){
+                    String tCmd=suggest+" nl:"+sData.mNBTLabel;
+                    String tText=sData.mNBTLabel;
+                    if(sData.mNBTValue!=null){
+                        tCmd+=" nv:"+sData.mNBTValue.getRawValue();
+                        tText+=": "+sData.mNBTValue.getRawValue();
+                    }
+                    sendJsonInfo(pSender,jsonPrefix+"      ",tText,tCmd);
                 }
             }
         }
         return true;
     }
-
-    private void sendJsonInfo(CommandSender pSender,String pPrefix,String pText,String pSuggest){
-        JsonExtra container=new JsonExtra(pPrefix);
-        JsonExtra text=new JsonExtra(CFG.link_color+pText);
-        text.setStyle(Style.underline);
-        text.setHoverEvent(HoverAction.show_text,"点击生成删除命令");
-        text.setClickEvent(ClickAction.suggest_command,pSuggest);
-        container.addExtra(text).sendToPlayer(pSender);
+    
+    private void sendBaseInfo(CommandSender pSender,BanData pData,String pPrefix){
+        if(pData.mConfiscate!=null)
+            Log.send(pSender,pPrefix+"Confiscate: "+pData.mConfiscate);
+        if(pData.mReason!=null)
+            Log.send(pSender,pPrefix+"Reason: "+pData.mReason);
+        if(Function.isNotEmpty(pData.mFlags)){
+            StringBuilder tSB=new StringBuilder();
+            for(Flag sFlag : pData.mFlags)
+                tSB.append(',').append(sFlag.getName());
+            Log.send(pSender,pPrefix+"Flags: "+tSB.deleteCharAt(0).toString());
+        }
     }
 
     @Override

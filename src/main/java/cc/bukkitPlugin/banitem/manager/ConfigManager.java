@@ -1,58 +1,59 @@
 package cc.bukkitPlugin.banitem.manager;
 
-import java.io.File;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.HashSet;
 
+import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
-import org.bukkit.configuration.ConfigurationSection;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
-import cc.bukkitPlugin.util.config.CommentedSection;
+import cc.bukkitPlugin.util.Function;
+import cc.bukkitPlugin.util.Log;
 import cc.bukkitPlugin.util.config.CommentedValue;
-import cc.bukkitPlugin.util.config.CommentedYamlConfig;
-import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
-import cc.bukkitPlugin.util.plugin.fileManager.AConfigManager;
+import cc.bukkitPlugin.util.plugin.manager.fileManager.AConfigManager;
 
 public class ConfigManager extends AConfigManager<BanItem>{
 
-    private boolean mSetNull=true;
-    private boolean mRemoveBanedItemFromNBT=false;
-    private boolean mRemoveNoUseItemFromNBT=false;
     private boolean mCheckItemId=false;
     private boolean mCheckItemDamage=false;
     private boolean mCheckBlockAroundWhenPlace=false;
+    private boolean mDefaultConfiscateOption=true;
+    public final HashSet<Material> mNoAirBlocks=new HashSet<>();
 
     public ConfigManager(BanItem pPlugin){
-        super(pPlugin,"1.4");
+        super(pPlugin,"2.0");
     }
 
     @Override
     public void addDefaults(){
         super.addDefaults();
 
-        if(this.mConfig.contains("ChatPrefix")){
-            this.mConfig.set("MsgPrefix",this.mConfig.removeCommentedValue("ChatPrefix"));
+        CommentedValue tValue=this.mConfig.getCommentedValue("InhertItemList");
+        if(tValue==null||!tValue.hasComments()){
+            StringBuilder tComment=new StringBuilder("BanItem世界物品继承列表,格式和例子: ").append('\n');
+            tComment.append("InhertItemList").append('\n').append("  world:").append('\n');
+            tComment.append("    Inhert:").append('\n').append("    # 继承自默认配置").append('\n');
+            tComment.append("    - /default/").append('\n').append("    # 此处配置偏好物品列表,物品配置读取自BanItem/PreferItemList/***.yml下").append('\n');
+            tComment.append("    PreferItemList:").append('\n').append("    - ic2").append('\n');
+            tComment.append("   main:").append('\n').append("    Inhert:").append('\n');
+            tComment.append("    - world").append('\n').append("只有在此配置中配置过的世界,命令中的w,world参数才能生效").append('\n');
+            tComment.append("每个世界自己的列表在 BanItem/WorldItem/世界名/下").append('\n');
+            this.mConfig.setComments("InhertItemList",tComment.toString().split("\n"));
         }
-        this.mConfig.set("Color.Chat",null);
 
-        String comment="BanItem世界物品不继承列表\n格式和例子: \nWorldItemListNotInherit\n  Main:\n  - BanList\n以上的例子就是说,Main世界的Ban列表不继承默认的列表,需要读取自 BanItem/WorldItem/Main/BanList.yml\n默认列表为 插件配置文件夹下的三个文件\n每个世界自己的列表在 BanItem/WorldItem/世界名/下\n所有的列表类型:\nBanList       物品黑名单\nNBTCheckList  NBT检查列表\nNoUseList     物品禁止使用列表";
-        this.mConfig.addDefaultComments("WorldItemListNotInherit",comment.split("\n"));
-
-        this.mConfig.addDefault("BanItem.Confiscate",true,"是否没收黑名单物品");
+        this.mConfig.addDefault("BanItem.DefaultConfiscateOption",true,"新增禁用物品时,没收选项是否开启");
         this.mConfig.addDefaultComments("BanItem","BanItem插件主配置");
         this.mConfig.addDefault("BanItem.CheckInvWhenPlayerJoin",true,"当玩家登录的时候,检查登录的玩家背包里是否有黑名单物品","强制回收或没收请至少启用一项,否则检查将没有任何意义");
-        this.mConfig.addDefault("BanItem.CheckInvDelayTicks",50,"玩家登陆多少Ticks后检查背包","请不要调的太小,太小可能会在没收东西是造成客户端崩溃");
+        this.mConfig.addDefault("BanItem.CheckInvDelayTicks",50,"玩家登陆多少Ticks后检查背包","太小可能会在没收东西是造成客户端崩溃");
         this.mConfig.addDefault("BanItem.CheckWhenPlayerSwitchItem",true,"是否在玩家切换手中物品的时候检查黑名单列表");
         this.mConfig.addDefault("BanItem.CheckBanItemInBlockNBT",true,"是否在方块的NBT中搜索黑名单物品");
         this.mConfig.addDefault("BanItem.CheckBlockAroundWhenPlace",false,"是否在玩家放置方块时检查方块周围是否有包含黑名单物品的方块");
-        this.mConfig.addDefault("BanItem.ForceConfiscateWhenCheckInv",true,"检查背包时,强制回收背包里的黑名单物品,用于回收功能性饰品");
-        this.mConfig.addDefault("BanItem.RemoveBanedItemFromNBT",false,"以下两项不建议开启,但是如果你服务器跑着没啥事开着也没事","从NBT中移除黑名单物品");
-        this.mConfig.addDefault("BanItem.RemoveNoUseItemFromNBT",false,"从NBT中移除被禁用的物品");
+        this.mConfig.addDefault("BanItem.RemoveItemFromNBT",false,"是否从NBT中移除开启了没收选项的物品");
+        this.mConfig.addDefault("BanItem.BlocksNotSetToAir",Function.asList(new String[]{Material.BEDROCK.name()}),"在进行方块检查时,不没收的地上方块,不支持子id","例如,ban了基岩,并且设置了没收","但是这样会导致在玩家右键基岩时,基岩方块会直接消失","所以只要把基岩方块的名字或者数字id添加到此处即可");
         this.mConfig.addDefaultComments("Permission","权限节点配置");
-        this.mConfig.addDefault("Permission.CheckItemId",false,"是否启用物品ID权限支持","未启用之前只有BanItem.bypass.ban这样是最细的权限","启用之后可以更细分到BanItem.bypass.ban.54的权限");
-        this.mConfig.addDefault("Permission.CheckItemDamage",false,"是否启用物品子ID权限支持,必须先启用CheckItemId","启用之后可以更细分到BanItem.bypass.ban.54@1的权限");
+        // TODO 未完成
+        this.mConfig.addDefault("Permission.CheckItemId",false,"是否启用物品ID权限支持","未启用之前只有BanItem.bypass.use这样是最细的权限","启用之后可以更细分到BanItem.bypass.use.54的权限");
+        this.mConfig.addDefault("Permission.CheckItemDamage",false,"是否启用物品子ID权限支持,必须先启用CheckItemId","启用之后可以更细分到BanItem.bypass.use.54@1的权限");
         this.mConfig.addDefaultComments("Color","聊天窗口输出字体颜色设置","此配置可以活用,其实这就是消息的前缀");
         this.mConfig.addDefault("Color.Link",CFG.link_color,"带功能的文字颜色");
         this.mConfig.addDefault("Color.Help",CFG.help_color,"命令帮助字体颜色");
@@ -63,108 +64,45 @@ public class ConfigManager extends AConfigManager<BanItem>{
     @Override
     public boolean reloadConfig(CommandSender pSender){
         if(!super.reloadConfig(pSender)){
-            ABukkitPlugin.severe(pSender,C("MsgErrorHappendWhenReloadConfig"));
+            Log.severe(pSender,C("MsgErrorHappendWhenReloadConfig"));
             return false;
         }
         this.checkUpdate();
         this.addDefaults();
 
-        this.mSetNull=this.mConfig.getBoolean("BanItem.Confiscate");
-        this.mRemoveBanedItemFromNBT=this.mConfig.getBoolean("BanItem.RemoveBanedItemFromNBT");
-        this.mRemoveNoUseItemFromNBT=this.mConfig.getBoolean("BanItem.RemoveNoUseItemFromNBT");
-        this.mCheckItemId=this.mConfig.getBoolean("Permission.CheckItemId");
-        this.mCheckItemDamage=this.mConfig.getBoolean("Permission.CheckItemDamage");
-        this.mCheckBlockAroundWhenPlace=this.mConfig.getBoolean("BanItem.CheckBlockAroundWhenPlace");
+        this.mCheckItemId=this.mConfig.getBoolean("Permission.CheckItemId",this.mCheckItemId);
+        this.mCheckItemDamage=this.mConfig.getBoolean("Permission.CheckItemDamage",this.mCheckItemDamage);
+        this.mCheckBlockAroundWhenPlace=this.mConfig.getBoolean("BanItem.CheckBlockAroundWhenPlace",this.mCheckBlockAroundWhenPlace);
+        this.mDefaultConfiscateOption=this.mConfig.getBoolean("BanItem.DefaultConfiscateOption",this.mDefaultConfiscateOption);
 
         CFG.link_color=this.mConfig.getString("Color.Link",CFG.link_color);
         CFG.help_color=this.mConfig.getString("Color.Help",CFG.help_color);
         CFG.cmd_color=this.mConfig.getString("Color.Command",CFG.cmd_color);
         CFG.cfg_color=this.mConfig.getString("Color.CfgWord",CFG.cfg_color);
 
-        ABukkitPlugin.info(pSender,C("MsgConfigReloaded"));
+        Log.info(pSender,C("MsgConfigReloaded"));
 
-        ABukkitPlugin.info(pSender,">从NBT中移除黑名单物品: "+this.mRemoveBanedItemFromNBT);
-        ABukkitPlugin.info(pSender,">从NBT中移除禁用物品: "+this.mRemoveNoUseItemFromNBT);
-        ABukkitPlugin.info(pSender,">没收黑名单物品: "+this.mSetNull);
-        ABukkitPlugin.info(pSender,">放置方块时检查周围方块: "+this.mCheckBlockAroundWhenPlace);
+        Log.info(pSender,">放置方块时检查周围方块: "+this.mCheckBlockAroundWhenPlace);
 
         return this.saveConfig(null);
     }
 
-    @Override
-    protected boolean checkUpdate(){
-        String tVersion=this.mConfig.getString("version","1.0");
-        if(tVersion.compareToIgnoreCase("1.0")<=0){ // 1.0-1.1
-            tVersion="1.1";
-            String[] paths=new String[]{"BanItem.BanList","BanItem.NoUseList"};
-            for(String sPath : paths){
-                CommentedSection listSec=this.mConfig.getConfigurationSection(sPath);
-                if(listSec==null)
-                    listSec=this.mConfig.createSection(sPath);
-                for(String sKeyItem : listSec.getKeys(false)){
-                    CommentedSection itemSec=listSec.getConfigurationSection(sKeyItem);
-                    if(itemSec==null)
-                        continue;
-                    for(String sKeyDamage : itemSec.getKeys(false)){
-                        CommentedSection damageSec=itemSec.getConfigurationSection(sKeyDamage);
-                        if(damageSec==null)
-                            continue;
-                        Map<String,Object> nbtValue=new HashMap<String,Object>();
-                        for(String sNBTkey : damageSec.getKeys(false))
-                            nbtValue.put(sNBTkey,damageSec.removeCommentedValue(sNBTkey));
-                        damageSec.set("reason","");
-                        damageSec.createSection("nbt",nbtValue);
-                    }
-                }
-            }
-            ABukkitPlugin.info("配置文件已经从1.0升级到1.1");
-        }
-        if(tVersion.compareToIgnoreCase("1.1")<=0){// 1.1-1.2
-            tVersion="1.3";
-            CommentedYamlConfig tConfig=new CommentedYamlConfig();
-            File opFile=null;
-            String[] paths=new String[]{"BanList","NoUseList"};
-            for(String sFile : paths){
-                opFile=new File(this.mPlugin.getDataFolder(),sFile+".yml");
-                tConfig.loadFromFile(opFile);
-                ConfigurationSection tSec=this.mConfig.getConfigurationSection("BanItem."+sFile);
-                this.mConfig.set("BanItem."+sFile,null);
-                if(tSec==null)
-                    continue;
-                for(String sNodekey : tSec.getKeys(false))
-                    tConfig.set(sNodekey,tSec.get(sNodekey));
-                tConfig.saveToFile(opFile);
-            }
-            opFile=new File(this.mPlugin.getDataFolder(),"NBTCheckList.yml");// NBTCheckList
-            tConfig.loadFromFile(opFile);
-            ItemManager importMan=new ItemManager((BanItem)this.mPlugin);
-            this.mPlugin.unregisterConfigModel(importMan);
-            CommentedYamlConfig saveConfig=new CommentedYamlConfig();
-            importMan.saveItemToConfig(saveConfig,importMan.getSimpleItem(this.mConfig.getStringList("BanItem.NBTCheckList")));
-            saveConfig.saveToFile(new File(this.mPlugin.getDataFolder(),"NBTCheckList.yml"));
-            this.mConfig.set("BanItem.NBTCheckList",null);
-        }
-        if(tVersion.compareToIgnoreCase("1.3")<=0){
-            tVersion="1.4";
-            CommentedValue tValue=this.mConfig.removeCommentedValue("WordItemListNotInherit");
-            if(tValue!=null){
-                this.mConfig.set("WorldItemListNotInherit",tValue);
+    private void loadBlockMaterials(CommandSender pSender){
+        this.mNoAirBlocks.clear();
+        for(String sStr : this.mConfig.getStringList("BanItem.BlocksNotSetToAir")){
+            Material tMate=ItemManager.getMaterial(sStr);
+            if(tMate==null){
+                Log.warn("配置项 BanItem.BlocksNotSetToAir 中配置的 "+sStr+" 物品不存在");
+            }else if(!tMate.isBlock()){
+                Log.warn("配置项 BanItem.BlocksNotSetToAir 中配置的 "+sStr+" 不是方块");
+            }else{
+                this.mNoAirBlocks.add(tMate);
             }
         }
-        this.mConfig.set(SEC_CFG_VERSION,mVersion);
-        return true;
     }
 
-    public boolean isSetNull(){
-        return this.mSetNull;
-    }
-
-    public boolean isRemoveBanedItemFromNBT(){
-        return this.mRemoveBanedItemFromNBT;
-    }
-
-    public boolean isRemoveNoUseItemFromNBT(){
-        return this.mRemoveNoUseItemFromNBT;
+    public boolean getDefaultConfiscateOption(){
+        return this.mDefaultConfiscateOption;
     }
 
     public boolean isCheckBlockAroundWhenPlace(){

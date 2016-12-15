@@ -1,0 +1,186 @@
+package cc.bukkitPlugin.banitem.check.datanode;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.bukkit.Material;
+import org.bukkit.command.CommandSender;
+import org.bukkit.inventory.ItemStack;
+
+import cc.bukkitPlugin.banitem.BanItem;
+import cc.bukkitPlugin.util.LocalLanguage;
+import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.util.config.CommentedSection;
+import cc.bukkitPlugin.util.config.CommentedValue;
+
+public class ItemData extends BanData{
+
+    public static final String SEC_ID="CurrentId";
+    public static final String SEC_NAME="CurrentName";
+    public static final String mDamageSectionPrefix="damage@";
+
+    public final Material mMaterial;
+    /**所有被ban的子id,Empty代表所有*/
+    public LinkedHashMap<Integer,DamageData> mDamages=new LinkedHashMap<>();
+    private boolean mSimpleNode=false;
+
+    /**
+     * 构造一个材料子id集合,其中节点类型为复杂节点
+     * @param pMaterial 材料
+     */
+    public ItemData(Material pMaterial){
+        this(pMaterial,false);
+    }
+
+    /**
+     * 构造一个材料子id集合
+     * @param pMaterial 材料
+     * @param pSimpleNode 是否是简单节点类型
+     */
+    public ItemData(Material pMaterial,boolean pSimpleNode){
+        this.mMaterial=pMaterial;
+        this.mSimpleNode=pSimpleNode;
+    }
+
+    public void mix(ItemData pData){
+        if(pData==null||pData.mMaterial!=this.mMaterial||(pData.mSimpleNode!=this.mSimpleNode))
+            return;
+
+        if(this.mDamages.isEmpty()){
+            return;
+        }else if(pData.mDamages.isEmpty()){
+            this.mDamages.clear();
+        }else{
+            for(DamageData sData : this.mDamages.values()){
+                sData=sData.clone();
+                DamageData tData=this.mDamages.remove(sData.mValue);
+                if(tData!=null){
+                    tData.mix(sData);
+                    sData=tData;
+                }
+                this.add(sData);
+            }
+        }
+    }
+
+    public boolean shouldCheck(int pDamage){
+        return this.mDamages.isEmpty()||this.mDamages.containsKey(-1)||this.mDamages.containsKey(pDamage);
+    }
+
+    @Override
+    public boolean load(CommandSender pSender,CommentedSection pSection){
+        super.load(pSender,pSection);
+
+        this.mDamages.clear();
+        for(Map.Entry<String,CommentedValue> sEntry : pSection.values().entrySet()){
+            if((!sEntry.getKey().startsWith(ItemData.mDamageSectionPrefix)))
+                continue;
+
+            int tDamage=-1;
+            try{
+                tDamage=Integer.parseInt(sEntry.getKey().split("@",2)[1]);
+            }catch(NumberFormatException|ArrayIndexOutOfBoundsException exp){
+                Log.warn(pSender,"配置项 "+pSection.getCurrentPath()+"的damage名称 "+sEntry.getKey()+" 格式错误,应为 damage@数字");
+                continue;
+            }
+            DamageData tData=new DamageData(tDamage);
+            if(this.isSimpleNode()){
+                this.add(tData);
+            }else if(sEntry.getValue().getValue() instanceof CommentedSection){
+                if(tData.load(pSender,(CommentedSection)sEntry.getValue().getValue())){
+                    this.add(tData);
+                }
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public boolean save(CommandSender pSender,CommentedSection pSection){
+        if(!this.mSimpleNode){
+            // Item节点添加默认值
+            this.setReason(getReason());
+            this.setConfiscate(isConfiscate());
+            this.setFlags(getFlags());
+            super.save(pSender,pSection);
+        }
+
+        LocalLanguage<?> tLanMan=LocalLanguage.getInstance(BanItem.getInstance());
+        pSection.set(SEC_ID,this.mMaterial.getId());
+        Map<String,CommentedValue> tSecValues=pSection.values();
+        HashSet<String> tOldKeys=new HashSet<>(tSecValues.keySet());
+        for(DamageData sData : this.mDamages.values()){
+            String tDamageKey=ItemData.mDamageSectionPrefix+sData.mValue;
+            tOldKeys.remove(tDamageKey);
+            CommentedSection tSec=pSection.getOrCreateSection(tDamageKey);
+
+            if(!this.isSimpleNode()){
+                tSec.set(SEC_NAME,tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue)));
+                if(!sData.save(pSender,tSec)){
+                    pSection.remove(tDamageKey); //保存失败或者错误,移除
+                    continue;
+                }
+            }else{
+                pSection.set(tDamageKey,tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue)));
+            }
+        }
+        for(String sOldKey : tOldKeys){
+            if(sOldKey.startsWith("damage@")){
+                pSection.remove(sOldKey);
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public ItemData clone(){
+        ItemData tClone=(ItemData)super.clone();
+        tClone.mDamages=new LinkedHashMap<>();
+        for(Map.Entry<Integer,DamageData> sEntry : this.mDamages.entrySet()){
+            tClone.add(sEntry.getValue().clone());
+        }
+        return tClone;
+    }
+
+    /**
+     * 添加一个Damage到Damage列表
+     * <p>
+     * 如果列表中存在同一个值的Damage,将会尝试合并他们<br />
+     * </p>
+     * @param pDamage 要添加的Damage
+     */
+    public void add(DamageData pDamage){
+        if(pDamage==null)
+            return;
+
+        pDamage.setParent(this);
+        DamageData tDamage=this.mDamages.put(Integer.valueOf(pDamage.mValue),pDamage);
+        if(tDamage!=null){ // damage已经存在,合并
+            if(tDamage==pDamage)
+                return;
+            pDamage.addAll(tDamage.mTypeNBT.keySet());
+        }
+    }
+
+    public void addAll(Collection<DamageData> pDatas){
+        for(DamageData sData : pDatas)
+            this.add(sData);
+    }
+
+    /**是否是简单物品类型*/
+    public boolean isSimpleNode(){
+        return this.mSimpleNode;
+    }
+
+    /**设置该节点为简单物品类型*/
+    public void setSimple(boolean pSimpleNode){
+        this.mSimpleNode=pSimpleNode;
+    }
+
+    public ItemData clear(){
+        this.mDamages.clear();
+        return this;
+    }
+}

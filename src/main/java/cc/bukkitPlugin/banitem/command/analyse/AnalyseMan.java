@@ -10,7 +10,7 @@ import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
-import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
+import cc.bukkitPlugin.util.Log;
 
 public class AnalyseMan{
 
@@ -19,12 +19,14 @@ public class AnalyseMan{
 
     public AnalyseMan(BanItem pPlugin){
         this.mPlugin=pPlugin;
+
+        this.register(new ParamConfiscate(pPlugin,this));
         this.register(new ParamDamage(pPlugin,this));
+        this.register(new ParamFlag(pPlugin,this));
         this.register(new ParamItem(pPlugin,this));
         this.register(new ParamNBTLabel(pPlugin,this));
         this.register(new ParamNBTValue(pPlugin,this));
         this.register(new ParamReason(pPlugin,this));
-        this.register(new ParamListType(pPlugin,this));
         this.register(new ParamWorld(pPlugin,this));
     }
 
@@ -37,12 +39,12 @@ public class AnalyseMan{
         AParam tModel=null;
         String[] tLabels=pModel.getLabels();
         if(tLabels==null||tLabels.length==0){
-            ABukkitPlugin.severe("命令参数解析模块["+pModel.getClass().getSimpleName()+"]未设置解析的标签");
+            Log.severe("命令参数解析模块["+pModel.getClass().getSimpleName()+"]未设置解析的标签");
             return;
         }
         for(String sLabel : tLabels){
             if((tModel=this.mModels.put(sLabel,pModel))!=null)
-                ABukkitPlugin.warn("注册参数解析模块时发生了标签重复,重复了["+tModel.getClass().getSimpleName()+"]与["+pModel.getClass().getSimpleName()+"]的["+sLabel+"]");
+                Log.warn("注册参数解析模块时发生了标签重复,重复了["+tModel.getClass().getSimpleName()+"]与["+pModel.getClass().getSimpleName()+"]的["+sLabel+"]");
             this.mModels.put(sLabel.toLowerCase(),pModel);
         }
     }
@@ -64,7 +66,7 @@ public class AnalyseMan{
         for(AParam sModel : this.mModels.values())
             if(sModel.getClass()==pClazzParam)
                 return sModel;
-        ABukkitPlugin.severe("未注册命令参数解析模块"+pClazzParam.getSimpleName());
+        Log.severe("未注册命令参数解析模块"+pClazzParam.getSimpleName());
         return null;
     }
 
@@ -112,11 +114,17 @@ public class AnalyseMan{
     public AnalyseResult buildParam(CommandSender pSender,AParamCommand pCommand,String[] pArgs,boolean pIgnoreError){
         AnalyseResult tCmdParam=new AnalyseResult();
         for(String sArg : pArgs){
+            if(sArg.isEmpty())
+                continue;
             String[] subParam=sArg.split(":",2);
-            if(subParam.length<=1){
+            if(subParam.length<=1||subParam[1].isEmpty()){
                 if(pIgnoreError)
                     continue;
-                return tCmdParam.buildError("&c参数["+sArg+"]格式不正确");
+                if(subParam.length<=1){
+                    return tCmdParam.buildError("&c参数["+sArg+"]格式不正确");
+                }else{
+                    return tCmdParam.buildError("&c参数["+sArg+"]未填充值");
+                }
             }
             AParam tModel=this.getParamModel(subParam[0]);
             if(!pIgnoreError&&tModel==null||!pCommand.isParamAllow(tModel.getClass())){

@@ -4,59 +4,46 @@ import java.util.ArrayList;
 
 import org.bukkit.command.CommandSender;
 
+import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.analyse.AParam;
+import cc.bukkitPlugin.banitem.command.analyse.AnalyseMan;
+import cc.bukkitPlugin.util.plugin.command.TACommandBase;
 
-public class CommandParam extends AParamCommand{
+public class CommandParam extends TACommandBase<BanItem,CommandExc>{
 
-    private ArrayList<String> mSubCommand=new ArrayList<>();
-    private ArrayList<AParam> mModels=new ArrayList<>();
+    /**参数分析器*/
+    protected final AnalyseMan mAnalyseMan;
 
     public CommandParam(CommandExc pExector){
-        super(pExector,"param");
-        this.mSubCommand.addAll(this.mAnalyseMan.keySet());
-        this.mModels.addAll(this.mAnalyseMan.valueSet());
+        super(pExector,1);
+
+        this.mAnalyseMan=pExector.getAnalyManager();
+        this.mSubCmd.addAll(this.mAnalyseMan.keySet());
     }
 
     @Override
     public boolean execute(CommandSender pSender,String pLabel,String[] pArgs){
-        if(!pSender.hasPermission(this.mPluginName+".viewparam"))
-            return noPermission(pSender);
-        if(pArgs.length==0)
+        if(!hasCmdPermission(pSender))
+            return noPermission(pSender,this.mLastConstructPermisson);
+        if(pArgs.length==0||pArgs[0].equalsIgnoreCase("help"))
             return send(pSender,this.mAnalyseMan.getHelp());
+
         if(pArgs.length==1){
             AParam tModel=this.mAnalyseMan.getParamModel(pArgs[0]);
             if(tModel==null)
                 return send(pSender,"&c不存在使用["+pArgs[0]+"]标签的参数模块");
             else return send(pSender,tModel.getHelp());
-        }else return help(pSender,pLabel);
+        }else return errorArgsNumber(pSender,pArgs.length);
     }
 
     @Override
     public ArrayList<String> getHelp(CommandSender pSender,String pLabel){
-        ArrayList<String> list=new ArrayList<>();
-        if(pSender.hasPermission(this.mPluginName+".viewparam")){
-            list.add(CFG.cmd_color+this.mMainCmdLabel+" param [参数标签]");
-            list.add(CFG.help_color+"获取插件命令参数的说明");
+        ArrayList<String> tHelps=new ArrayList<>();
+        if(hasCmdPermission(pSender)){
+            tHelps.add(CFG.cmd_color+this.mMainCmdLabel+" param [参数标签]");
+            tHelps.add(CFG.help_color+"获取插件命令参数的说明");
         }
-        return list;
+        return tHelps;
     }
-
-    @Override
-    public ArrayList<String> getSubCommand(CommandSender pSender,String pLabel,String[] pArgs){
-        ArrayList<String> subCopy=new ArrayList<>(this.mSubCommand.size());
-        subCopy.addAll(this.mSubCommand);
-        return subCopy;
-    }
-
-    @Override
-    public int getMaxArgumentLength(String pLabel){
-        return 2;
-    }
-
-    @Override
-    public boolean isParamAllow(Class<? extends AParam> pClazzModel){
-        return true;
-    }
-
 }

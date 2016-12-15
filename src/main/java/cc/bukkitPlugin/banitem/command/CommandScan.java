@@ -13,23 +13,24 @@ import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.util.CCBukkit;
 import cc.bukkitPlugin.util.plugin.command.TACommandBase;
 
-public class CommandScan extends TACommandBase<BanItem>{
+public class CommandScan extends TACommandBase<BanItem,CommandExc>{
 
     public CommandScan(CommandExc pExector){
-        super(pExector,"scan");
+        super(pExector,1);
     }
 
     @Override
     public boolean execute(CommandSender pSender,String pLabel,String[] pArgs){
-        if(!pSender.hasPermission(this.mPluginName+"."+this.getCommandLabel()))
-            return noPermission(pSender);
+        if(!hasCmdPermission(pSender))
+            return noPermission(pSender,this.mLastConstructPermisson);
+        
         ArrayList<Player> scanPlayers=new ArrayList<>();
         if(pArgs.length==0){
             scanPlayers.addAll(Arrays.asList(CCBukkit.getOnlinePlayers()));
         }else if(pArgs.length==1){
             Player tPlayer=Bukkit.getPlayer(pArgs[0]);
             if(tPlayer==null)
-                return send(pSender,"&c玩家["+pArgs[0]+"]未在线或不存在");
+                return send(pSender,"&c玩家 "+pArgs[0]+" 未在线或不存在");
             scanPlayers.add(tPlayer);
         }else return errorArgsNumber(pSender,pArgs.length);
         if(scanPlayers.size()==0)
@@ -56,7 +57,7 @@ public class CommandScan extends TACommandBase<BanItem>{
     }
 
     @Override
-    public ArrayList<String> getSubCommand(CommandSender pSender,String pLabel,String[] pArgs){
+    public ArrayList<String> getTabSubCmd(CommandSender pSender,String pLabel,String[] pArgs){
         ArrayList<String> players=new ArrayList<>();
         for(Player sPlayer : CCBukkit.getOnlinePlayers()){
             if(sPlayer==null)
@@ -65,10 +66,4 @@ public class CommandScan extends TACommandBase<BanItem>{
         }
         return players;
     }
-
-    @Override
-    public int getMaxArgumentLength(String pLabel){
-        return 1;
-    }
-
 }

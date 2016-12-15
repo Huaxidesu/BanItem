@@ -5,57 +5,78 @@ import java.util.List;
 import javax.script.ScriptEngine;
 import javax.script.ScriptEngineFactory;
 import javax.script.ScriptEngineManager;
+import javax.script.ScriptException;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 
-import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
+import cc.bukkitPlugin.util.Log;
 
 public class ExpressNBTValue extends ANBTValue{
 
+    public static final String mHeadMark="js|";
+    public static final String mPlaceHolder="value";
     private static ScriptEngine mJSEngine;
 
     static{
         ScriptEngineManager tEngineMan=new ScriptEngineManager(ClassLoader.getSystemClassLoader());
         ExpressNBTValue.mJSEngine=tEngineMan.getEngineByName("JavaScript");
         if(ExpressNBTValue.mJSEngine==null){
-            ABukkitPlugin.severe("无法获取JavaScript解析引擎");
-            ABukkitPlugin.severe("所有可用的解析引擎: ");
+            Log.severe("无法获取JavaScript解析引擎");
+            Log.severe("所有可用的解析引擎: ");
             List<ScriptEngineFactory> tEngines=new ScriptEngineManager(ClassLoader.getSystemClassLoader()).getEngineFactories();
             for(ScriptEngineFactory sEngines : tEngines){
-                ABukkitPlugin.severe("名字列表: "+sEngines.getNames()+"  解析器: "+sEngines.getScriptEngine().getClass().getSimpleName());
+                Log.severe("名字列表: "+sEngines.getNames()+"  解析器: "+sEngines.getScriptEngine().getClass().getSimpleName());
             }
         }
     }
 
-    private boolean mHasPram;
+    private boolean mHasParam;
+
+    protected ExpressNBTValue(){}
 
     public ExpressNBTValue(String pValue){
+        this(pValue,true);
+    }
+    
+    public ExpressNBTValue(String pValue,boolean pTest){
         super(pValue);
-        this.mHasPram=ExpressNBTValue.mJSEngine==null||this.mValue.indexOf("%value%")!=-1;
-        if(this.mHasPram){
-            this.mHasPram=ExpressNBTValue.isValidExpress(this.mValue,null,false);
-            if(!this.mHasPram){
-                ABukkitPlugin.severe("将["+this.mValue+"]作为普通字符串进行比较");
+        this.mHasParam=ExpressNBTValue.mJSEngine==null||this.mValue.indexOf(ExpressNBTValue.mPlaceHolder)!=-1;
+        if(this.mHasParam&&pTest){
+            this.mHasParam=ExpressNBTValue.isValidExpress(this.mValue,null,false);
+            if(!this.mHasParam){
+                Log.severe("将["+this.mValue+"]作为普通字符串进行比较");
             }
         }
     }
 
     @Override
-    public boolean isInRange(String pStrValue){
-        if(pStrValue==null)
+    public boolean isInRange(String pValue){
+        ExpressNBTValue.mJSEngine.put("value",pValue);
+        Object tResult=null;
+        try{
+            tResult=ExpressNBTValue.mJSEngine.eval(this.mValue);
+        }catch(ScriptException exp){
+            Log.severe("JavaScript型的NBT值["+this.mValue+"]解析错误",exp);
             return false;
-        if(!this.mHasPram)
-            return this.mValue.equals(pStrValue);
-        Object tResult=ExpressNBTValue.getJsCalcResult(ExpressNBTValue.getConstructExpress(this.mValue,pStrValue));
-        if(tResult!=null&&tResult instanceof Boolean){
+        }
+
+        if(tResult instanceof Boolean){
             return ((Boolean)tResult).booleanValue();
         }else{
-            if(tResult==null){
-                ABukkitPlugin.severe("无法解析JS表达式["+this.mValue+"], 变量: "+pStrValue);
-            }else ABukkitPlugin.severe("JS表达式["+this.mValue+"],变量: "+pStrValue+",的解析结果不是Boolean类型");
+            Log.warn("JavaScript型的NBT值["+this.mValue+"]解析的结果不是Boolean类型");
+            return false;
         }
-        return false;
+    }
+
+    @Override
+    public String getHeadMark(){
+        return ExpressNBTValue.mHeadMark;
+    }
+
+    @Override
+    public String getDescription(){
+        return "以 "+mHeadMark+" 开头的JavaScript表达式";
     }
 
     /**
@@ -73,25 +94,29 @@ public class ExpressNBTValue extends ANBTValue{
         String testNumb="12345",testString="abcde";
         // 测试数字计算结果是否正常
         ExpressNBTValue.sendMsg(pSender,"测试数字变量["+testNumb+"]的解析",pNotify);
-        String constructExpress=ExpressNBTValue.getConstructExpress(pExpress,testNumb);
-        Object tResult=ExpressNBTValue.getJsCalcResult(constructExpress);
-        if(tResult==null)
-            ExpressNBTValue.sendMsg(pSender,"解析结果: &c解析失败("+constructExpress+")",pNotify);
-        else ExpressNBTValue.sendMsg(pSender,"解析结果: "+tResult+"("+constructExpress+")",pNotify);
+        ExpressNBTValue.mJSEngine.put(ExpressNBTValue.mPlaceHolder,testNumb);
+        Object tResult=ExpressNBTValue.getJsCalcResult(pExpress);
+        if(tResult==null){
+            ExpressNBTValue.sendMsg(pSender,"解析结果: &c解析失败("+pExpress+")",pNotify);
+        }else{
+            ExpressNBTValue.sendMsg(pSender,"解析结果: "+tResult+"("+pExpress+")",pNotify);
+        }
         if(tResult!=null&&tResult instanceof Boolean)
             numbValid=true;
         // 测试字符串计算结果是否正常
         ExpressNBTValue.sendMsg(pSender,"测试字符串变量["+testString+"]的解析",pNotify);
-        constructExpress=ExpressNBTValue.getConstructExpress(pExpress,testString);
-        tResult=ExpressNBTValue.getJsCalcResult(constructExpress);
-        if(tResult==null)
-            ExpressNBTValue.sendMsg(pSender,"解析结果: &c解析失败("+constructExpress+")",pNotify);
-        else ExpressNBTValue.sendMsg(pSender,"解析结果: "+tResult+"("+constructExpress+")",pNotify);
+        ExpressNBTValue.mJSEngine.put(ExpressNBTValue.mPlaceHolder,testString);
+        tResult=ExpressNBTValue.getJsCalcResult(pExpress);
+        if(tResult==null){
+            ExpressNBTValue.sendMsg(pSender,"解析结果: &c解析失败("+pExpress+")",pNotify);
+        }else{
+            ExpressNBTValue.sendMsg(pSender,"解析结果: "+tResult+"("+pExpress+")",pNotify);
+        }
         if(tResult!=null&&tResult instanceof Boolean)
             stringValid=true;
 
         if(!(numbValid||stringValid)){
-            ABukkitPlugin.send(pSender,"错误的JS表达式["+pExpress+"],该表达式无法进行JS语法解析或解析结果不是Boolean类型");
+            Log.send(pSender,"错误的JS表达式["+pExpress+"],该表达式无法进行JS语法解析或解析结果不是Boolean类型");
         }
         return numbValid||stringValid;
     }
@@ -100,17 +125,10 @@ public class ExpressNBTValue extends ANBTValue{
         if(pSender==null)
             pSender=Bukkit.getConsoleSender();
         if(pNotify){
-            ABukkitPlugin.send(pSender,pMsg);
+            Log.send(pSender,pMsg);
         }else{
-            ABukkitPlugin.debug(pMsg);
+            Log.debug(pMsg);
         }
-    }
-
-    private static String getConstructExpress(String pExpress,String pParam){
-        if(pParam==null)
-            pParam="";
-        pParam=pParam.replace("\\","\\\\").replace("\"","\\\"").replace("'","\\'");
-        return pExpress.replace("%value%",pParam);
     }
 
     /**

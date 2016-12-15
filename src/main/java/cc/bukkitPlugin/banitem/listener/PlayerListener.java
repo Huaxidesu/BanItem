@@ -2,27 +2,33 @@ package cc.bukkitPlugin.banitem.listener;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType.SlotType;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 import cc.bukkitPlugin.banitem.BanItem;
-import cc.bukkitPlugin.banitem.BanItemEnume.CheckedType;
-import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
+import cc.bukkitPlugin.banitem.api.Flag;
 import cc.bukkitPlugin.banitem.check.ItemCheck;
+import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
+import cc.bukkitPlugin.banitem.util.NoCaseKey;
+import cc.bukkitPlugin.util.CCBukkit;
 import cc.bukkitPlugin.util.ClassUtil;
+import cc.bukkitPlugin.util.Log;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
-import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
 import cc.bukkitPlugin.util.plugin.INeedConfig;
 
 public class PlayerListener extends APreventListener implements INeedConfig{
@@ -34,7 +40,7 @@ public class PlayerListener extends APreventListener implements INeedConfig{
     private int mCheckInvDelay=50;
 
     static{
-        mHasBothHand=ClassUtil.isClassLoaded("org.bukkit.inventory.EquipmentSlot");
+        mHasBothHand=ClassUtil.isMethodExist(PlayerInventory.class,"getItemInMainHand");
     }
 
     /**
@@ -54,72 +60,84 @@ public class PlayerListener extends APreventListener implements INeedConfig{
         if(this.mCheckInvDelay<0){
             this.mCheckInvDelay=0;
         }
-        ABukkitPlugin.info(pSender,">玩家登陆时检查背包: "+this.mCheckInvWhenJoin);
-        ABukkitPlugin.info(pSender,">玩家切换物品时检查黑名单: "+this.mCheckWhenSwitchSlot);
+        Log.info(pSender,">玩家登陆时检查背包: "+this.mCheckInvWhenJoin);
+        Log.info(pSender,">玩家切换物品时检查黑名单: "+this.mCheckWhenSwitchSlot);
     }
 
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onPlayerInteract(PlayerInteractEvent pEvent){
         Player tPlayer=pEvent.getPlayer();
-        String tWorld=tPlayer.getWorld().getName();
-        if(tPlayer.hasPermission("BanItem.bypass"))
+        if(tPlayer.hasPermission(this.mPlugin.getName()+".bypass"))
             return;
+
         ItemCheck tItemCheck=this.getItemChecker();
-        PermissionMan tPermissionMan=this.getPermissionMan();
-        // 检查事件物品,是否在黑名单
-        if((tCheckResult=tItemCheck.checkExist(pEvent.getItem(),tWorld,ListType.BAN)).mFind){
-            if(tPermissionMan.hasPermission(tPlayer,pEvent.getItem(),ListType.BAN))
+        WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tPlayer.getWorld().getName()));
+
+        ItemStack tItem=pEvent.getItem();
+        if(CCBukkit.isValidItem(tItem)){ // 检查事件物品
+            // 检查物品本身
+            if((tCheckResult=tItemCheck.checkExist(tPlayer,tItem,tWorldItems,Flag.USE,Flag.INV)).mFind){
+                pEvent.setUseItemInHand(Event.Result.DENY);
+
+                if(tCheckResult.mCheckedData.isConfiscate()){
+                    this.setCurrentItem(tPlayer,null,pEvent);
+                }else{
+                    this.switchSlot(tPlayer);
+                }
+
+                Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
-
-            pEvent.setCancelled(true);
-            pEvent.setUseItemInHand(Event.Result.DENY);
-
-            if(tCheckResult.mCheckedType==CheckedType.NBT&&tItemCheck.isRemoveItemFromNBT(ListType.BAN)){
-                this.setCurrentItem(tPlayer,tCheckResult.mHandledItem,pEvent);
-            }else if(this.mPlugin.getConfigManager().isSetNull()){
-                this.setCurrentItem(tPlayer,null,pEvent);
-            }else{
-                this.switchSlot(tPlayer);
             }
+            // 检查物品NBT
+            if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.USEINNBT)).mFind){
+                pEvent.setUseItemInHand(Event.Result.DENY);
 
-            BanItem.send(tPlayer,tCheckResult.mReason);
-            return;
-        }
-        // 检查事件物品,是否在禁用
-        if((tCheckResult=tItemCheck.checkExist(pEvent.getItem(),tWorld,ListType.USE)).mFind){
-            if(tPermissionMan.hasPermission(tPlayer,pEvent.getItem(),ListType.USE))
+                if(tItemCheck.isRemoveItemFromNBT()){
+                    this.setCurrentItem(tPlayer,tCheckResult.mHandledItem,pEvent);
+                }else if(tCheckResult.mCheckedData.isConfiscate()){
+                    this.setCurrentItem(tPlayer,null,pEvent);
+                }else{
+                    this.switchSlot(tPlayer);
+                }
+
+                Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
-
-            pEvent.setCancelled(true);
-            pEvent.setUseItemInHand(Event.Result.DENY);
-
-            if(tCheckResult.mCheckedType==CheckedType.NBT&&tItemCheck.isRemoveItemFromNBT(ListType.USE)){
-                this.setCurrentItem(tPlayer,tCheckResult.mHandledItem,pEvent);
-            }else this.switchSlot(tPlayer);
-            BanItem.send(tPlayer,tCheckResult.mReason);
-            return;
+            }
         }
-        // 检查事件方块
-        if((tCheckResult=tItemCheck.checkExist(pEvent.getClickedBlock(),tWorld,ListType.BAN)).mFind){
-            if(tPermissionMan.hasPermission(tPlayer,pEvent.getClickedBlock()))
+
+        Block tBlock=pEvent.getClickedBlock();
+        if(CCBukkit.isValidBlock(tBlock)){
+            // 检查事件方块
+            if((tCheckResult=tItemCheck.checkExist(tPlayer,tBlock,tWorldItems,Flag.INTERACT)).mFind){
+                pEvent.setUseInteractedBlock(Event.Result.DENY);
+                if(tCheckResult.mCheckedData.isConfiscate()){
+                    setBlockToAir(tBlock);
+                }
+                Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
-
-            pEvent.setCancelled(true);
-            pEvent.setUseInteractedBlock(Event.Result.DENY);
-
-            if(tCheckResult.mCheckedType==CheckedType.NBT)
-                BanItem.send(tPlayer,"该容器包含黑名单物品,你不能和该容器交互");
-            else BanItem.send(tPlayer,tCheckResult.mReason);
-            return;
+            }
+            if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tBlock,tWorldItems,Flag.INV)).mFind){
+                pEvent.setUseInteractedBlock(Event.Result.DENY);
+                if(!tItemCheck.isRemoveItemFromNBT()&&tCheckResult.mCheckedData.isConfiscate()){
+                    setBlockToAir(tBlock);
+                }
+                Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+                return;
+            }
         }
-
     }
 
+    /**
+     * 设置当前手上的物品(支持副手)
+     * @param pPlayer   玩家 
+     * @param pItem     要设置成的物品
+     * @param pEvent    事件
+     */
     protected void setCurrentItem(Player pPlayer,ItemStack pItem,PlayerInteractEvent pEvent){
         if(pItem!=null&&(pItem.getType()==Material.AIR||pItem.getAmount()<=0)){
             pItem=null;
         }
-        
+
         if(PlayerListener.mHasBothHand){
             try{
                 if(pEvent.getHand()==EquipmentSlot.HAND){
@@ -127,65 +145,138 @@ public class PlayerListener extends APreventListener implements INeedConfig{
                 }else{
                     pPlayer.getInventory().setItemInOffHand(pItem);
                 }
-                return ;
+                return;
             }catch(Throwable exp){
-                BanItem.severe("没收物品时发生了错误: "+exp.getMessage(),exp);
-                return ;
+                Log.severe("没收物品时发生了错误",exp);
+                return;
             }
         }else{
             pPlayer.setItemInHand(pItem);
         }
-        
-        
+    }
+
+    @EventHandler(priority=EventPriority.HIGHEST)
+    public void onPlayerDropItem(PlayerDropItemEvent pEvent){
+        ItemStack tItem=pEvent.getItemDrop().getItemStack();
+        if(!CCBukkit.isValidItem(tItem))
+            return;
+
+        Player tPlayer=pEvent.getPlayer();
+        if(this.getPermissionMan().hasHighPermission(tPlayer,Flag.INV))
+            return;
+
+        ItemCheck tItemCheck=this.getItemChecker();
+        WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tPlayer.getWorld().getName()));
+
+        if((tCheckResult=tItemCheck.checkExist(tPlayer,tItem,tWorldItems,Flag.INV)).mFind){
+            pEvent.setCancelled(true);
+            if(tCheckResult.mCheckedData.isConfiscate()){
+                pEvent.getItemDrop().setItemStack(null);
+            }
+            Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+            return;
+        }
+        if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.INV)).mFind){
+            pEvent.setCancelled(true);
+            if(tItemCheck.isRemoveItemFromNBT()){
+                pEvent.getItemDrop().setItemStack(tCheckResult.mHandledItem);
+            }else if(tCheckResult.mCheckedData.isConfiscate()){
+                pEvent.getItemDrop().setItemStack(null);
+            }
+            Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+            return;
+        }
     }
 
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onPlayerClickInv(InventoryClickEvent pEvent){
+        ItemStack tInvItem=pEvent.getCurrentItem(),tCourseItem=pEvent.getCursor();
+        if(!CCBukkit.isValidItem(tInvItem)&&!CCBukkit.isValidItem(tCourseItem))
+            return;
+
         Player tPlayer=(Player)pEvent.getWhoClicked();
-        String tWorld=tPlayer.getWorld().getName();
-        if(tPlayer.hasPermission("BanItem.bypass"))
-            return;
-        ItemCheck tItemCheck=this.getItemChecker();
         PermissionMan tPermissionMan=this.getPermissionMan();
-        if((tCheckResult=tItemCheck.checkExist(pEvent.getCurrentItem(),tWorld,ListType.BAN)).mFind){
-            if(tPermissionMan.hasPermission(tPlayer,pEvent.getCurrentItem(),ListType.BAN))
-                return;
-            pEvent.setCancelled(true);
-            if(tCheckResult.mCheckedType==CheckedType.NBT&&this.getItemChecker().isRemoveItemFromNBT(ListType.BAN)){
-                pEvent.setCurrentItem(tCheckResult.mHandledItem);
-            }else if(this.mPlugin.getConfigManager().isSetNull()){
-                pEvent.setCurrentItem(new ItemStack(Material.AIR,1));
-            }
-            BanItem.send(tPlayer,tCheckResult.mReason);
+        if(tPermissionMan.hasHighPermission(tPlayer,Flag.INV,Flag.CRAFT))
             return;
+
+        ItemCheck tItemCheck=this.getItemChecker();
+        WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tPlayer.getWorld().getName()));
+
+        if(CCBukkit.isValidItem(tInvItem)){
+            Flag[] tCheckFlag;
+            if(pEvent.getSlotType()==SlotType.RESULT){
+                tCheckFlag=new Flag[]{Flag.INV,Flag.CRAFT};
+            }else{
+                tCheckFlag=new Flag[]{Flag.INV};
+            }
+            if((tCheckResult=tItemCheck.checkExist(tPlayer,tInvItem,tWorldItems,tCheckFlag)).mFind){
+                pEvent.setCancelled(true);
+                if(tCheckResult.mCheckedData.isConfiscate()){
+                    pEvent.setCurrentItem(null);
+                }
+                Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+                return;
+            }
+            if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tInvItem,tWorldItems,Flag.INV)).mFind){
+                pEvent.setCancelled(true);
+                if(tCheckResult.mCheckedData.isConfiscate()){
+                    pEvent.setCurrentItem(null);
+                }
+                Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+                return;
+            }
+
         }
-        if((tCheckResult=tItemCheck.checkExist(pEvent.getCursor(),tWorld,ListType.BAN)).mFind){
-            if(tPermissionMan.hasPermission(tPlayer,pEvent.getCursor(),ListType.BAN))
+        if(CCBukkit.isValidItem(tCourseItem)){
+            if((tCheckResult=tItemCheck.checkExist(tPlayer,tCourseItem,tWorldItems,Flag.INV)).mFind){
+                pEvent.setCancelled(true);
+                if(tCheckResult.mCheckedData.isConfiscate()){
+                    pEvent.setCursor(null);
+                }
+                Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
-            pEvent.setCancelled(true);
-            if(tCheckResult.mCheckedType==CheckedType.NBT&&tItemCheck.isRemoveItemFromNBT(ListType.BAN)){
-                pEvent.setCursor(tCheckResult.mHandledItem);
-            }else if(this.mPlugin.getConfigManager().isSetNull()){
-                pEvent.setCursor(new ItemStack(Material.AIR,1));
             }
-            BanItem.send(tPlayer,tCheckResult.mReason);
-            return;
+            if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tCourseItem,tWorldItems,Flag.INV)).mFind){
+                pEvent.setCancelled(true);
+                if(tItemCheck.isRemoveItemFromNBT()){
+                    pEvent.setCursor(tCheckResult.mHandledItem);
+                }else if(tCheckResult.mCheckedData.isConfiscate()){
+                    pEvent.setCursor(null);
+                }
+                Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+                return;
+            }
         }
     }
 
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onPlayerPickupItem(PlayerPickupItemEvent pEvent){
-        Player tPlayer=pEvent.getPlayer();
-        String tWorld=tPlayer.getWorld().getName();
-        if(tPlayer.hasPermission("BanItem.bypass"))
+        ItemStack tItem=pEvent.getItem().getItemStack();
+        if(!CCBukkit.isValidItem(tItem))
             return;
-        if((tCheckResult=this.getItemChecker().checkExist(pEvent.getItem().getItemStack(),tWorld,ListType.BAN)).mFind){
-            if(this.getPermissionMan().hasPermission(tPlayer,pEvent.getItem().getItemStack(),ListType.BAN))
-                return;
+
+        Player tPlayer=pEvent.getPlayer();
+        if(this.getPermissionMan().hasHighPermission(tPlayer,Flag.INV))
+            return;
+
+        ItemCheck tItemCheck=this.getItemChecker();
+        WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tPlayer.getWorld().getName()));
+
+        if((tCheckResult=tItemCheck.checkExist(tPlayer,tItem,tWorldItems,Flag.INV)).mFind){
             pEvent.setCancelled(true);
-            if(this.mPlugin.getConfigManager().isSetNull())
+            if(tCheckResult.mCheckedData.isConfiscate())
                 pEvent.getItem().remove();
-            BanItem.send(tPlayer,tCheckResult.mReason);
+            Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+            return;
+        }
+        if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.INV)).mFind){
+            pEvent.setCancelled(true);
+            if(tItemCheck.isRemoveItemFromNBT()){
+                pEvent.getItem().setItemStack(tCheckResult.mHandledItem);
+            }else if(tCheckResult.mCheckedData.isConfiscate())
+                pEvent.getItem().remove();
+            Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+            return;
         }
     }
 
@@ -193,23 +284,34 @@ public class PlayerListener extends APreventListener implements INeedConfig{
     public void onPlayerSwitchSlot(PlayerItemHeldEvent pEvent){
         if(!this.mCheckWhenSwitchSlot)
             return;
-        ItemStack tItem=pEvent.getPlayer().getInventory().getItem(pEvent.getNewSlot());
+
         Player tPlayer=pEvent.getPlayer();
-        if(tItem==null||tItem.getType()==Material.AIR)
+        ItemStack tItem=tPlayer.getInventory().getItem(pEvent.getNewSlot());
+        if(!CCBukkit.isValidItem(tItem))
             return;
-        if(tPlayer.hasPermission("BanItem.bypass"))
+
+        PermissionMan tPermissionMan=this.getPermissionMan();
+        if(tPermissionMan.hasHighPermission(tPlayer,Flag.HOLD,Flag.INV))
             return;
+
         ItemCheck tItemCheck=this.getItemChecker();
-        if((tCheckResult=tItemCheck.checkExist(tItem,tPlayer.getWorld().getName(),ListType.BAN)).mFind){
-            if(this.getPermissionMan().hasPermission(tPlayer,tItem,ListType.BAN))
-                return;
+        WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tPlayer.getWorld().getName()));
+
+        if((tCheckResult=tItemCheck.checkExist(tPlayer,tItem,tWorldItems,Flag.HOLD,Flag.INV)).mFind){
             pEvent.setCancelled(true);
-            if(tCheckResult.mCheckedType==CheckedType.NBT&&tItemCheck.isRemoveItemFromNBT(ListType.BAN)){
-                tPlayer.getInventory().setItem(pEvent.getNewSlot(),tCheckResult.mHandledItem);
-            }else if(this.mPlugin.getConfigManager().isSetNull()){
+            if(tCheckResult.mCheckedData.isConfiscate()){
                 tPlayer.getInventory().setItem(pEvent.getNewSlot(),null);
             }
-            BanItem.send(tPlayer,tCheckResult.mReason);
+            Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+        }
+        if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.HOLD,Flag.INV)).mFind){
+            pEvent.setCancelled(true);
+            if(tItemCheck.isRemoveItemFromNBT()){
+                tPlayer.getInventory().setItem(pEvent.getNewSlot(),tCheckResult.mHandledItem);
+            }else if(tCheckResult.mCheckedData.isConfiscate()){
+                tPlayer.getInventory().setItem(pEvent.getNewSlot(),null);
+            }
+            Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
         }
     }
 

@@ -1,6 +1,6 @@
 package cc.bukkitPlugin.banitem;
 
-import cc.bukkitPlugin.util.JsonExtra.Color;
+import cc.bukkitPlugin.util.tellraw.Color;
 
 public class CFG{
 

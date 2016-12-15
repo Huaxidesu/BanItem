@@ -1,5 +1,7 @@
 package cc.bukkitPlugin.banitem.listener;
 
+import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 
@@ -40,6 +42,12 @@ public abstract class APreventListener implements Listener{
     protected void switchSlot(Player pPlayer){
         int itemslot=pPlayer.getInventory().getHeldItemSlot();
         pPlayer.getInventory().setHeldItemSlot((itemslot+1)%8);
+    }
+    
+    protected void setBlockToAir(Block pBlock){
+        if(pBlock!=null&&!this.mPlugin.getConfigManager().mNoAirBlocks.contains(pBlock.getType())){
+            pBlock.setType(Material.AIR);
+        }
     }
 
 }

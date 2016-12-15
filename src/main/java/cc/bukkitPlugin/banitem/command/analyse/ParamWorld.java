@@ -9,8 +9,10 @@ import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
-import cc.bukkitPlugin.banitem.check.SimpleWorld;
+import cc.bukkitPlugin.banitem.check.itemlist.ItemHandler;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
+import cc.bukkitPlugin.banitem.util.NoCaseKey;
+import cc.bukkitPlugin.util.Function;
 
 public class ParamWorld extends AParam{
 
@@ -21,42 +23,46 @@ public class ParamWorld extends AParam{
 
     @Override
     public AnalyseResult handle(CommandSender pSender,AnalyseResult pCmdParam,String pArg){
+        if(pArg.equalsIgnoreCase(ItemHandler.mDefaultWorld.getRawKey())){
+            pCmdParam.mWorld=ItemHandler.mDefaultWorld;
+            return pCmdParam.buildSuccess();
+        }
         World tWorld=Bukkit.getWorld(pArg);
         if(tWorld==null)
-            return pCmdParam.buildError("世界["+pArg+"]不存在");
-        pCmdParam.mWorld=SimpleWorld.create(tWorld.getName());
+            return pCmdParam.buildError("世界 "+pArg+" 不存在");
+        pCmdParam.mWorld=NoCaseKey.create(pArg);
         return pCmdParam.buildSuccess();
     }
 
     @Override
     public ArrayList<String> tabComplete(CommandSender pSender,AParamCommand pCommand,String[] pArgs){
-        ArrayList<String> tWorldsStr=new ArrayList<>();
-        for(World sWorld : Bukkit.getWorlds())
-            tWorldsStr.add(sWorld.getName());
-        if(pArgs==null||pArgs.length==0)
-            return tWorldsStr;
-        String[] params=pArgs[pArgs.length-1].split(":",2);
-        String tLabel=params[0]+":";
-        String part="";
-        if(params.length==2)
-            part=params[1].toLowerCase();
-        else return tWorldsStr;
-        ArrayList<String> fitWorldList=new ArrayList<>();
-        for(String sKey : tWorldsStr){
-            if(sKey.toLowerCase().startsWith(part)){
-                fitWorldList.add(tLabel+sKey);
-                if(fitWorldList.size()>=100)
-                    return fitWorldList;
+        String tLabel=this.mLabels[0]+':',tPart="";
+        if(Function.isNotEmpty(pArgs)){
+            String[] tParts=pArgs[pArgs.length-1].toLowerCase().split(":",2);
+            if(tParts.length>=1)
+                tLabel=tParts[0]+':';
+            if(tParts.length>=2)
+                tPart=tParts[1];
+        }
+
+        ArrayList<String> tFitStrs=new ArrayList<>();
+        for(World sWorld : Bukkit.getWorlds()){
+            String tCase=sWorld.getName();
+            if(tCase.toLowerCase().startsWith(tPart)){
+                tFitStrs.add(tLabel+tCase);
+                if(tFitStrs.size()>=50)
+                    break;
             }
         }
-        return fitWorldList;
+        tFitStrs.add(tLabel+ItemHandler.mDefaultWorld.getRawKey());
+        return tFitStrs;
     }
 
     @Override
     public ArrayList<String> getHelp(){
         ArrayList<String> help=new ArrayList<>();
         help.add(CFG.cmd_color+"  "+Arrays.toString(this.mLabels));
-        help.add(CFG.help_color+"    设置操作的世界");
+        help.add(CFG.help_color+"    设置操作的世界,\""+ItemHandler.mDefaultWorld.getRawKey()+"\"代表默认世界");
         help.add(CFG.help_color+"    如果未设置,则为默认世界配置");
         return help;
     }

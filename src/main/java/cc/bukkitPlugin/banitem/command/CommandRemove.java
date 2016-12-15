@@ -4,7 +4,6 @@ import java.util.ArrayList;
 
 import org.bukkit.command.CommandSender;
 
-import cc.bukkitPlugin.banitem.BanItemEnume.OperateType;
 import cc.bukkitPlugin.banitem.CFG;
 
 public class CommandRemove extends ACommandListOp{
@@ -16,7 +15,7 @@ public class CommandRemove extends ACommandListOp{
     @Override
     public ArrayList<String> getHelp(CommandSender pSender,String pLabel){
         ArrayList<String> helps=new ArrayList<>();
-        if(pSender.hasPermission(this.mPluginName+".item.remove")){
+        if(hasCmdPermission(pSender)){
             helps.add(CFG.cmd_color+this.mMainCmdLabel+" remove [参数:值]...");
             helps.add(CFG.help_color+"可选的参数: "+this.getAllowParam());
             helps.add(CFG.help_color+"从指定物品列表移除命令物品配置项");

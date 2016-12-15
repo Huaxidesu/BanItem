@@ -1,28 +1,32 @@
 package cc.bukkitPlugin.banitem.command;
 
-import java.util.Map;
-
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
-import cc.bukkitPlugin.banitem.BanItemEnume.OperateType;
-import cc.bukkitPlugin.banitem.check.SimpleWorld;
-import cc.bukkitPlugin.banitem.check.WorldTypeItem;
+import cc.bukkitPlugin.banitem.BanItem;
+import cc.bukkitPlugin.banitem.check.ConfigResult;
+import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
+import cc.bukkitPlugin.banitem.check.nbtvalue.ANBTValue;
 import cc.bukkitPlugin.banitem.check.nbtvalue.ExpressNBTValue;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
 import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
-import cc.bukkitPlugin.banitem.command.analyse.ParamListType;
 import cc.bukkitPlugin.banitem.command.analyse.ParamNBTLabel;
 import cc.bukkitPlugin.banitem.command.analyse.ParamNBTValue;
 import cc.bukkitPlugin.banitem.command.analyse.ParamWorld;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
-import cc.bukkitPlugin.util.nbt.NBTUtil;
+import cc.bukkitPlugin.banitem.util.NoCaseKey;
+import cc.bukkitPlugin.util.LocalLanguage;
 
 public abstract class ACommandListOp extends AParamCommand{
+
+    public enum OperateType{
+        ADD,
+        CHECK,
+        REMOVE;
+    }
 
     private final OperateType mOpType;
 
@@ -30,7 +34,6 @@ public abstract class ACommandListOp extends AParamCommand{
         super(pExector,pOpType.name().toLowerCase());
         this.mOpType=pOpType;
         // 初始化参数模块
-        this.registerParam(ParamListType.class);
         this.registerParam(ParamItem.class);
         this.registerParam(ParamDamage.class);
         this.registerParam(ParamNBTLabel.class);
@@ -40,8 +43,8 @@ public abstract class ACommandListOp extends AParamCommand{
 
     @Override
     public boolean execute(CommandSender pSender,String pLabel,String[] pArgs){
-        if(!pSender.hasPermission(this.mPluginName+".item."+this.getCommandLabel()))
-            return noPermission(pSender);
+        if(!hasCmdPermission(pSender))
+            return noPermission(pSender,this.mLastConstructPermisson);
         //一级子命令检查
         if(pArgs.length==1&&pArgs[0].equalsIgnoreCase("help"))
             return help(pSender,pLabel);
@@ -53,9 +56,6 @@ public abstract class ACommandListOp extends AParamCommand{
                 return send(pSender,tCmdParam.mBuildErrorMsg);
         }
         //查看生成的参数结果是否有效
-        if(tCmdParam.mListType==null){ //没有指定操作列表
-            tCmdParam.mListType=ListType.BAN;
-        }
         ItemStack itemInHand=null;
         if(pSender instanceof Player){
             Player tPlayer=(Player)pSender;
@@ -74,69 +74,61 @@ public abstract class ACommandListOp extends AParamCommand{
                     return send(pSender,"&c未指定子id参数[d,damage],且手上没有拿着东西");
                 }
             }else{
-                tCmdParam.mDamage=itemInHand.getDurability();
+                tCmdParam.mDamage=0+itemInHand.getDurability();
             }
         }
         if(tCmdParam.mNBTLabel==null){ //没有指定NBT标签
             if(tCmdParam.mNBTValue!=null)
                 return send(pSender,"&c由于未设置NBT标签参数[nl,nbtlabel],NBT值参数[nv,nbtvalue]指定无效");
-        }else{
-            if(tCmdParam.mListType==ListType.NBT) //NBT检查列表不能指定NBT检查参数
-                return send(pSender,"&cNBT检查列表不能指定NBT参数");
-            if(tCmdParam.mNBTValue==null&&this.mOpType!=OperateType.REMOVE){
-                Map<String,Object> tNBTContents=NBTUtil.getNBTTagMapFromItem(itemInHand);
-                Object tNBTNode=(tNBTContents==null?null:tNBTContents.get(tCmdParam.mNBTLabel));
-                if(tNBTNode==null)
-                    return send(pSender,"&c物品无("+tCmdParam.mNBTLabel+")这个NBT标签,必须手动指定NBT值参数[nv,nbtvalue]");
-                tCmdParam.mNBTValue=NBTUtil.getNBTSimpleJson(tNBTNode);
-            }
         }
-        tCmdParam.mOperate=this.mOpType;
-        if(tCmdParam.mWorld.equals(SimpleWorld.defaultWorld)&&pSender instanceof Player)
-            tCmdParam.mWorld=SimpleWorld.create(((Player)pSender).getWorld().getName());
+
+        if(tCmdParam.mWorld==null&&pSender instanceof Player)
+            tCmdParam.mWorld=NoCaseKey.create(((Player)pSender).getWorld().getName());
         //尝试参数要求的动作
-        AnalyseResult result;
-        WorldTypeItem tWorldTypeItem=this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld,tCmdParam.mListType);
-        switch(tCmdParam.mOperate){
+        ConfigResult tResult;
+        WorldItemList tWorldTypeItem=this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld);
+        switch(this.mOpType){
         case ADD:
-            if(tCmdParam.mNBTValue!=null&&tCmdParam.mNBTValue.contains("%value%")){
+            if(tCmdParam.mNBTValue!=null){
+                if(tCmdParam.mNBTValue.toLowerCase().startsWith(ExpressNBTValue.mHeadMark)){
+                    if(!ExpressNBTValue.isValidExpress(tCmdParam.mNBTValue,pSender,true))
+                        return true;
+                    tCmdParam.mNBTObjValue=new ExpressNBTValue(tCmdParam.mNBTValue.substring(ExpressNBTValue.mHeadMark.length()),false);
+                }else{
+                    tCmdParam.mNBTObjValue=ANBTValue.createNBTValue(pSender,tCmdParam.mNBTValue);
+                    if(tCmdParam.mNBTObjValue==null)
+                        return true;
+                }
+            }
+            if(tCmdParam.mNBTValue!=null&&tCmdParam.mNBTValue.toLowerCase().startsWith(ExpressNBTValue.mHeadMark)){
                 if(!ExpressNBTValue.isValidExpress(tCmdParam.mNBTValue,pSender,true))
                     return true;
+            }
+            LocalLanguage<?> tLanMan=LocalLanguage.getInstance(BanItem.getInstance());
+            if(itemInHand!=null){
+                tCmdParam.mItemName=tLanMan.getName(itemInHand);
+            }else{
+                tCmdParam.mItemName=tLanMan.getName(new ItemStack(tCmdParam.mItem,1,(short)(tCmdParam.mDamage==null?0:Math.max(0,tCmdParam.mDamage.intValue()))));
             }
             tWorldTypeItem.add(pSender,tCmdParam);
             break;
         case CHECK:
-            result=tWorldTypeItem.check(pSender,tCmdParam);
-            if(result.mFind){
+            tResult=tWorldTypeItem.check(pSender,tCmdParam);
+            tResult.mWorld=tWorldTypeItem.getWorld();
+            if(tResult.mFind){
                 send(pSender,"命令参数中的物品与以下配置项相同");
-                result.sendInfo(pSender);
+                tResult.sendInfo(pSender);
             }else{
                 send(pSender,"&c未发现与以下命令参数物品配置相同的配置:");
-                result.sendInfo(pSender,"&c  |");
-                send(pSender,"&c"+result.mUnFitReason);
+                tResult.sendInfo(pSender,"&c  |");
+                send(pSender,"&c"+tResult.mUnFitReason);
             }
             break;
         case REMOVE:
             tWorldTypeItem.remove(pSender,tCmdParam);
             break;
-        case TEST:
-            result=tWorldTypeItem.test(pSender,tCmdParam);
-            if(result.mFind){
-                send(pSender,"命令参数中的物品配置符合以下配置项");
-                result.sendInfo(pSender);
-            }else{
-                send(pSender,"&c未发现适合以下命令参数物品配置的配置");
-                result.sendInfo(pSender,"&c  |");
-                send(pSender,"&c"+result.mUnFitReason);
-            }
-            break;
         }
         return true;
-    }
-
-    @Override
-    public int getMaxArgumentLength(String pLabel){
-        return this.getAllowParam().size();
     }
 
 }

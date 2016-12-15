@@ -6,91 +6,94 @@ description: '${project.description}'
 commands:
   banitem:
     description: 这是一个banitem插件
+    aliases: [bi]
 permissions:
-  BanItem.*:
-    description: BanItem所有权限
+  ${project.name}.*:
+    description: ${project.name}所有权限
     default: op
     children:
-      BanItem.bypass: true
-      BanItem.cmdcomplete: true
-      BanItem.help: true
-      BanItem.item: true
-      BanItem.nbtdump: true
-      BanItem.reload: true
-      BanItem.scan: true
-      BanItem.show: true
-  BanItem.bypass:
+      ${project.name}.bypass: true
+      ${project.name}.cmdcomplete: true
+      ${project.name}.cmd.help: true
+      ${project.name}.cmd.item: true
+      ${project.name}.cmd.nbt: true
+      ${project.name}.cmd.nbtdump: true
+      ${project.name}.cmd.reload: true
+      ${project.name}.cmd.scan: true
+      ${project.name}.cmd.show: true
+      ${project.name}.cmd.viewparam: true
+  ${project.name}.bypass:
     description: 不检查禁用和黑名单物品的权限
     default: op
-  BanItem.bypass.ban:
-    description: 不检查黑名单物品的权限
-    default: op
-  BanItem.bypass.use:
-    description: 不检查禁用物品的权限
-    default: op
-  BanItem.cmdcomplete:
+    children:
+      # 破坏方块的权限
+      ${project.name}.bypass.break: true
+      # 合成物品的权限
+      # 此权限仅在玩家点击结果格子的物品时才会触发检查,例如工作台,炉子
+      ${project.name}.bypass.craft: true
+      # 拿着该物品的权限,此权限处理有缺点
+      # 如果玩家快捷栏全是没有hold权限的物品,那么就没有意义了
+      ${project.name}.bypass.hold: true
+      ${project.name}.bypass.pickup: true
+      ${project.name}.bypass.place: true
+      ${project.name}.bypass.use: true
+  ${project.name}.cmdcomplete:
     description: 自动补全命令的权限
     default: op
-  BanItem.help:
+  ${project.name}.help:
     description: 获取插件帮助的权限
     default: op
-  BanItem.item:
+  ${project.name}.cmd.item:
     description: 操作Banitem物品的权限
     default: op
     children:
-      BanItem.item.add: true
-      BanItem.item.check: true
-      BanItem.item.remove: true
-      BanItem.item.test: true
-  BanItem.item.add:
+      ${project.name}.cmd.item.add: true
+      ${project.name}.cmd.item.check: true
+      ${project.name}.cmd.item.remove: true
+      ${project.name}.cmd.item.test: true
+  ${project.name}.cmd.item.add:
     description: 添加Banitem物品到所有列表的权限
     default: op
-  BanItem.item.check:
+  ${project.name}.cmd.item.check:
     description: 检查Banitem物品列表中是否存在指定配置的权限
     default: op
-  BanItem.item.remove:
+  ${project.name}.cmd.item.remove:
     description: 从列表移除Banitem物品到权限
     default: op
-  BanItem.item.test:
-    description: 测试Banitem物品列表中是适配指定配置的权限
-    default: op
-  BanItem.nbtdump:
+  ${project.name}.cmd.nbtdump:
     description: 获取物品NBT节点列表的权限
     default: op
-  BanItem.viewparam:
+  ${project.name}.cmd.viewparam:
     description: 查看参数帮助的权限
     default: op
-  BanItem.reload:
+  ${project.name}.cmd.reload:
     description: 不检查物品禁用的权限
     default: op
     children:
-      BanItem.reload.all: true
-      BanItem.reload.config: true
-      BanItem.reload.help: true
-      BanItem.reload.lang: true
-      BanItem.reload.list: true
-  BanItem.reload.all:
+      ${project.name}.cmd.reload.all: true
+      ${project.name}.cmd.reload.config: true
+      ${project.name}.cmd.reload.help: true
+      ${project.name}.cmd.reload.lang: true
+      ${project.name}.cmd.reload.list: true
+  ${project.name}.cmd.reload.all:
     description: 重载插件全部配置的权限
     default: op
-  BanItem.reload.config:
+  ${project.name}.cmd.reload.config:
     description: 重载插件配置的权限
     default: op
-  BanItem.reload.help:
-    description: '/Banitem reload help的权限'
+  ${project.name}.cmd.reload.help:
+    description: '/${project.name} reload help的权限'
     default: true
-  BanItem.reload.lang:
+  ${project.name}.cmd.reload.lang:
     description: 重载插件语言文件文件的权限
     default: op
-  BanItem.reload.list:
+  ${project.name}.cmd.reload.list:
     description: 重载禁用/黑名单/NBT检查列表
     default: op
-  BanItem.scan:
-    description: '使用/Banitem scan [玩家]  命令的权限'
+  ${project.name}.cmd.scan:
+    description: '使用 /${project.name} scan [玩家]  命令的权限'
     default: op
-  BanItem.show:
+  ${project.name}.cmd.show:
     description: 重载插件语言文件文件的权限
-    default: op
-  BanItem.use:
-    description: '对应/banitem use 命令权限'
     default: op
   

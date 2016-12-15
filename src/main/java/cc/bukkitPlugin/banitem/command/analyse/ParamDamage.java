@@ -22,7 +22,7 @@ public class ParamDamage extends AParam{
 
     @Override
     public AnalyseResult handle(CommandSender pSender,AnalyseResult pCmdParam,String pArg){
-        short tDamage=0;
+        int tDamage=0;
         try{
             tDamage=Short.parseShort(pArg);
         }catch(NumberFormatException nfexp){
@@ -32,15 +32,6 @@ public class ParamDamage extends AParam{
             return pCmdParam.buildError("["+pArg+"]不是正确的Damage值");
         pCmdParam.mDamage=tDamage;
         return pCmdParam.buildSuccess();
-    }
-
-    @Override
-    public ArrayList<String> getHelp(){
-        ArrayList<String> help=new ArrayList<>();
-        help.add(CFG.cmd_color+"  "+Arrays.toString(this.mLabels));
-        help.add(CFG.help_color+"    设置物品的子id值");
-        help.add(CFG.help_color+"    值为整数,必须大于等于-1,且在short类型范围内");
-        return help;
     }
 
     @Override
@@ -71,4 +62,12 @@ public class ParamDamage extends AParam{
         return new ArrayList<>(list);
     }
 
+    @Override
+    public ArrayList<String> getHelp(){
+        ArrayList<String> help=new ArrayList<>();
+        help.add(CFG.cmd_color+"  "+Arrays.toString(this.mLabels));
+        help.add(CFG.help_color+"    设置物品的子id值");
+        help.add(CFG.help_color+"    值为整数,必须大于等于-1,且在short类型范围内");
+        return help;
+    }
 }

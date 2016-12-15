@@ -2,8 +2,6 @@ package cc.bukkitPlugin.banitem.listener;
 
 import java.util.ArrayList;
 
-import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -14,10 +12,12 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.util.Vector;
 
 import cc.bukkitPlugin.banitem.BanItem;
-import cc.bukkitPlugin.banitem.BanItemEnume.ListType;
+import cc.bukkitPlugin.banitem.api.Flag;
 import cc.bukkitPlugin.banitem.check.ItemCheck;
-import cc.bukkitPlugin.banitem.manager.PermissionMan;
-import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
+import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
+import cc.bukkitPlugin.banitem.util.NoCaseKey;
+import cc.bukkitPlugin.util.CCBukkit;
+import cc.bukkitPlugin.util.Log;
 
 public class BlockListener extends APreventListener{
 
@@ -42,49 +42,69 @@ public class BlockListener extends APreventListener{
 
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onBlockBreak(BlockBreakEvent pEvent){
-        Player tPlayer=pEvent.getPlayer();
-        if(tPlayer.hasPermission("BanItem.bypass"))
+        Block tBlock=pEvent.getBlock();
+        if(!CCBukkit.isValidBlock(tBlock))
             return;
-        Block breakBlock=pEvent.getBlock();
-        if((tCheckResult=this.getItemChecker().checkExist(breakBlock,tPlayer.getWorld().getName(),ListType.BAN)).mFind){
-            if(this.getPermissionMan().hasPermission(tPlayer,breakBlock))
-                return;
+
+        Player tPlayer=pEvent.getPlayer();
+        ItemCheck tItemCheck=this.getItemChecker();
+        WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tPlayer.getWorld().getName()));
+
+        if((tCheckResult=this.getItemChecker().checkExist(tPlayer,tBlock,tWorldItems,Flag.BREAK,Flag.INTERACT)).mFind){
             pEvent.setCancelled(true);
-            ABukkitPlugin.send(tPlayer,tCheckResult.mReason);
+            if(tCheckResult.mCheckedData.isConfiscate()){
+                setBlockToAir(tBlock);
+            }
+            Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+            return;
+        }
+        if((tCheckResult=this.getItemChecker().checkExistInNBT(tPlayer,tBlock,tWorldItems,Flag.BREAK,Flag.INTERACT)).mFind){
+            pEvent.setCancelled(true);
+            if(!tItemCheck.isRemoveItemFromNBT()&&tCheckResult.mCheckedData.isConfiscate()){
+                setBlockToAir(tBlock);
+            }
+            Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
             return;
         }
     }
 
     @EventHandler(priority=EventPriority.HIGHEST)
     private void onPlayerPlaceBlock(BlockPlaceEvent pEvent){
+        Block tBlock=pEvent.getBlock();
+        if(!CCBukkit.isValidBlock(tBlock))
+            return;
+
         Player tPlayer=pEvent.getPlayer();
-        if(tPlayer.hasPermission("BanItem.bypass"))
-            return;
-        Block placedBolck=pEvent.getBlockPlaced();
-        if(placedBolck==null)
-            return;
         ItemCheck tItemCheck=this.getItemChecker();
-        PermissionMan tPermissionMan=this.getPermissionMan();
+        World tWorld=tBlock.getWorld();
+        WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tWorld.getName()));
+
         // 检查放置的方块是否在黑名单
-        if((tCheckResult=tItemCheck.checkExist(placedBolck,tPlayer.getWorld().getName(),ListType.BAN)).mFind){
-            if(tPermissionMan.hasPermission(tPlayer,placedBolck))
-                return;
+        if((tCheckResult=tItemCheck.checkExist(tPlayer,tBlock,tWorldItems,Flag.PLACE)).mFind){
             pEvent.setCancelled(true);
-            ABukkitPlugin.send(tPlayer,tCheckResult.mReason);
+            Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
             return;
         }
         if(this.mPlugin.getConfigManager().isCheckBlockAroundWhenPlace()){ //检查方块周围
-            World tWorld=placedBolck.getWorld();
-            for(Vector checkAdd : BlockListener.mAroundLoc){
-                Location checkLoc=placedBolck.getLocation().add(checkAdd);
-                Block aroundBlock=tWorld.getBlockAt(checkLoc);
-                if(aroundBlock==null||aroundBlock.getType()==Material.AIR)
+            for(Vector sDirect : BlockListener.mAroundLoc){
+                Block tAroundBlock=tWorld.getBlockAt(tBlock.getLocation().add(sDirect));
+                if(!CCBukkit.isValidBlock(tAroundBlock))
                     continue;
-                if((tCheckResult=tItemCheck.checkExist(aroundBlock,tPlayer.getWorld().getName(),ListType.BAN)).mFind){
-                    if(tPermissionMan.hasPermission(tPlayer,placedBolck))
-                        continue;
+
+                if((tCheckResult=tItemCheck.checkExist(tPlayer,tAroundBlock,tWorldItems,Flag.INV)).mFind){
                     pEvent.setCancelled(true);
-                    ABukkitPlugin.send(tPlayer,"你不能放置这个方块,因为周围的方块包含黑名单物品");
+                    if(tCheckResult.mCheckedData.isConfiscate()){
+                        setBlockToAir(tAroundBlock);
+                    }
+                    Log.send(tPlayer,"你不能放置这个方块,因为周围的方块包含黑名单物品");
+                    return;
+                }
+                if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tAroundBlock,tWorldItems,Flag.INV)).mFind){
+                    pEvent.setCancelled(true);
+                    if(!tItemCheck.isRemoveItemFromNBT()&&tCheckResult.mCheckedData.isConfiscate()){
+                        setBlockToAir(tAroundBlock);
+                    }
+                    Log.send(tPlayer,"你不能放置这个方块,因为周围的方块包含黑名单物品");
                     return;
                 }
             }
