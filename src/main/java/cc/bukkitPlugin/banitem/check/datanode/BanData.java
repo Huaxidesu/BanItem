@@ -255,8 +255,9 @@ public class BanData implements Cloneable{
     public ArrayList<Flag> matchedFlags(Flag...pFlags){
         ArrayList<Flag> tMatchedFlags=new ArrayList<>();
         if(Function.isNotEmpty(pFlags)){
+            int tmpFlagValue=this.getFlagValue();
             for(Flag sFlag : pFlags){
-                if((this.getFlagValue()&(1<<sFlag.ordinal()))!=0)
+                if((tmpFlagValue&(1<<sFlag.ordinal()))!=0)
                     tMatchedFlags.add(sFlag);
             }
         }
