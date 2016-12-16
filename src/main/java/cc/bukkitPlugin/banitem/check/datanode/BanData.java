@@ -295,10 +295,13 @@ public class BanData implements Cloneable{
         this.setFlags(pData.mFlags);
     }
 
-    public void writeBaseInfo(ResultObj pData){
+    /**
+     * 写入基本信息到参数的BanData中
+     */
+    public void writeBaseInfo(BanData pData){
         pData.mConfiscate=this.mConfiscate;
         pData.mReason=this.mReason;
         pData.mFlags=this.mFlags==null?null:new HashSet<>(this.mFlags);
     }
-
+    
 }
