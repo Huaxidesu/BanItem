@@ -5,13 +5,41 @@ import java.util.ArrayList;
 import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.CFG;
+import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
+import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
+import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
+import cc.bukkitPlugin.banitem.command.analyse.ParamNBTLabel;
+import cc.bukkitPlugin.banitem.command.analyse.ParamNBTValue;
+import cc.bukkitPlugin.banitem.command.analyse.ParamWorld;
+import cc.bukkitPlugin.banitem.manager.ItemManager;
 
-public class CommandRemove extends ACommandListOp{
+public class CommandRemove extends AParamCommand{
 
     public CommandRemove(CommandExc pExector){
-        super(pExector,OperateType.REMOVE);
+        super(pExector);
+        
+        this.registerParam(ParamDamage.class);
+        this.registerParam(ParamItem.class);
+        this.registerParam(ParamNBTLabel.class);
+        this.registerParam(ParamNBTValue.class);
+        this.registerParam(ParamWorld.class);
     }
 
+    @Override
+    public boolean execute(CommandSender pSender,String pLabel,String[] pArgs){
+        if(!hasCmdPermission(pSender))
+            return noPermission(pSender,this.mLastConstructPermisson);
+        if(pArgs.length==1&&pArgs[0].equalsIgnoreCase("help"))
+            return help(pSender,pLabel);
+
+        AnalyseResult tCmdParam=buildbuildParam(pSender,pArgs,true,false);
+        if(tCmdParam.mBuildError)
+            return send(pSender,tCmdParam.mBuildErrorMsg);
+        
+        this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld).remove(pSender,tCmdParam);
+        return true;
+    }
+    
     @Override
     public ArrayList<String> getHelp(CommandSender pSender,String pLabel){
         ArrayList<String> helps=new ArrayList<>();

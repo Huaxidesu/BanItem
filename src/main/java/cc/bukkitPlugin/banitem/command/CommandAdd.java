@@ -5,28 +5,70 @@ import java.util.ArrayList;
 import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.CFG;
+import cc.bukkitPlugin.banitem.check.nbtvalue.ANBTValue;
+import cc.bukkitPlugin.banitem.check.nbtvalue.ExpressNBTValue;
+import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.command.analyse.ParamConfiscate;
+import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
 import cc.bukkitPlugin.banitem.command.analyse.ParamFlag;
+import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
+import cc.bukkitPlugin.banitem.command.analyse.ParamNBTLabel;
+import cc.bukkitPlugin.banitem.command.analyse.ParamNBTValue;
 import cc.bukkitPlugin.banitem.command.analyse.ParamReason;
+import cc.bukkitPlugin.banitem.command.analyse.ParamWorld;
+import cc.bukkitPlugin.banitem.manager.ItemManager;
 
-public class CommandAdd extends ACommandListOp{
+public class CommandAdd extends AParamCommand{
 
     public CommandAdd(CommandExc pExector){
-        super(pExector,OperateType.ADD);
-        this.registerParam(ParamReason.class);
+        super(pExector);
+        this.registerParam(ParamDamage.class);
+        this.registerParam(ParamItem.class);
+        this.registerParam(ParamNBTLabel.class);
+        this.registerParam(ParamNBTValue.class);
+        this.registerParam(ParamWorld.class);
+
         this.registerParam(ParamConfiscate.class);
         this.registerParam(ParamFlag.class);
+        this.registerParam(ParamReason.class);
+    }
+
+    @Override
+    public boolean execute(CommandSender pSender,String pLabel,String[] pArgs){
+        if(!hasCmdPermission(pSender))
+            return noPermission(pSender,this.mLastConstructPermisson);
+        if(pArgs.length==1&&pArgs[0].equalsIgnoreCase("help"))
+            return help(pSender,pLabel);
+
+        AnalyseResult tCmdParam=buildbuildParam(pSender,pArgs,true,false);
+        if(tCmdParam.mBuildError)
+            return send(pSender,tCmdParam.mBuildErrorMsg);
+
+        if(tCmdParam.mNBTValue!=null){
+            if(tCmdParam.mNBTValue.toLowerCase().startsWith(ExpressNBTValue.mHeadMark)){
+                if(!ExpressNBTValue.isValidExpress(tCmdParam.mNBTValue,pSender,true))
+                    return true;
+                tCmdParam.mNBTObjValue=new ExpressNBTValue(tCmdParam.mNBTValue.substring(ExpressNBTValue.mHeadMark.length()),false);
+            }else{
+                tCmdParam.mNBTObjValue=ANBTValue.createNBTValue(pSender,tCmdParam.mNBTValue);
+                if(tCmdParam.mNBTObjValue==null)
+                    return true;
+            }
+        }
+
+        this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld).add(pSender,tCmdParam);
+        return true;
     }
 
     @Override
     public ArrayList<String> getHelp(CommandSender pSender,String pLabel){
-        ArrayList<String> helps=new ArrayList<>();
+        ArrayList<String> tHelps=new ArrayList<>();
         if(hasCmdPermission(pSender,"add")){
-            helps.add(CFG.cmd_color+this.mMainCmdLabel+" add [参数:值]...");
-            helps.add(CFG.help_color+"可选的参数: "+this.getAllowParam());
-            helps.add(CFG.help_color+"添加命令物品配置项到指定物品列表");
+            tHelps.add(CFG.cmd_color+this.mMainCmdLabel+" add [参数:值]...");
+            tHelps.add(CFG.help_color+"可选的参数: "+this.getAllowParam());
+            tHelps.add(CFG.help_color+"添加命令物品配置项到指定物品列表");
         }
-        return helps;
+        return tHelps;
     }
 
 }
