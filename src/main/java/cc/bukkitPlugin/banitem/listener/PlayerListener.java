@@ -89,13 +89,14 @@ public class PlayerListener extends APreventListener implements INeedConfig{
                 return;
             }
             // 检查物品NBT
-            if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.USEINNBT,Flag.INV)).mFind){
+            if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.USEINNBT,Flag.INV,Flag.USE)).mFind){
                 pEvent.setUseItemInHand(Event.Result.DENY);
-
-                if(tItemCheck.isRemoveItemFromNBT()){
-                    this.setCurrentItem(tPlayer,tCheckResult.mHandledItem,pEvent);
-                }else if(tCheckResult.mCheckedData.isConfiscate()){
-                    this.setCurrentItem(tPlayer,null,pEvent);
+                if(tCheckResult.mCheckedData.isConfiscate()){
+                    if(tItemCheck.isRemoveItemFromNBT()){
+                        this.setCurrentItem(tPlayer,tCheckResult.mHandledItem,pEvent);
+                    }else{
+                        this.setCurrentItem(tPlayer,null,pEvent);
+                    }
                 }else{
                     this.switchSlot(tPlayer);
                 }
@@ -178,10 +179,12 @@ public class PlayerListener extends APreventListener implements INeedConfig{
         }
         if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.INV)).mFind){
             pEvent.setCancelled(true);
-            if(tItemCheck.isRemoveItemFromNBT()){
-                pEvent.getItemDrop().setItemStack(tCheckResult.mHandledItem);
-            }else if(tCheckResult.mCheckedData.isConfiscate()){
-                pEvent.getItemDrop().setItemStack(null);
+            if(tCheckResult.mCheckedData.isConfiscate()){
+                if(tItemCheck.isRemoveItemFromNBT()){
+                    pEvent.getItemDrop().setItemStack(tCheckResult.mHandledItem);
+                }else{
+                    pEvent.getItemDrop().setItemStack(null);
+                }
             }
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
             return;
@@ -220,7 +223,11 @@ public class PlayerListener extends APreventListener implements INeedConfig{
             if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tInvItem,tWorldItems,Flag.INV)).mFind){
                 pEvent.setCancelled(true);
                 if(tCheckResult.mCheckedData.isConfiscate()){
-                    pEvent.setCurrentItem(null);
+                    if(tItemCheck.isRemoveItemFromNBT()){
+                        pEvent.setCurrentItem(tCheckResult.mHandledItem);
+                    }else{
+                        pEvent.setCurrentItem(null);
+                    }
                 }
                 Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
@@ -238,10 +245,12 @@ public class PlayerListener extends APreventListener implements INeedConfig{
             }
             if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tCourseItem,tWorldItems,Flag.INV)).mFind){
                 pEvent.setCancelled(true);
-                if(tItemCheck.isRemoveItemFromNBT()){
-                    pEvent.setCursor(tCheckResult.mHandledItem);
-                }else if(tCheckResult.mCheckedData.isConfiscate()){
-                    pEvent.setCursor(null);
+                if(tCheckResult.mCheckedData.isConfiscate()){
+                    if(tItemCheck.isRemoveItemFromNBT()){
+                        pEvent.setCursor(tCheckResult.mHandledItem);
+                    }else{
+                        pEvent.setCursor(null);
+                    }
                 }
                 Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
@@ -271,10 +280,13 @@ public class PlayerListener extends APreventListener implements INeedConfig{
         }
         if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.INV)).mFind){
             pEvent.setCancelled(true);
-            if(tItemCheck.isRemoveItemFromNBT()){
-                pEvent.getItem().setItemStack(tCheckResult.mHandledItem);
-            }else if(tCheckResult.mCheckedData.isConfiscate())
-                pEvent.getItem().remove();
+            if(tCheckResult.mCheckedData.isConfiscate()){
+                if(tItemCheck.isRemoveItemFromNBT()){
+                    pEvent.getItem().setItemStack(tCheckResult.mHandledItem);
+                }else{
+                    pEvent.getItem().remove();
+                }
+            }
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
             return;
         }
@@ -306,10 +318,12 @@ public class PlayerListener extends APreventListener implements INeedConfig{
         }
         if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.HOLD,Flag.INV)).mFind){
             pEvent.setCancelled(true);
-            if(tItemCheck.isRemoveItemFromNBT()){
-                tPlayer.getInventory().setItem(pEvent.getNewSlot(),tCheckResult.mHandledItem);
-            }else if(tCheckResult.mCheckedData.isConfiscate()){
-                tPlayer.getInventory().setItem(pEvent.getNewSlot(),null);
+            if(tCheckResult.mCheckedData.isConfiscate()){
+                if(tItemCheck.isRemoveItemFromNBT()){
+                    tPlayer.getInventory().setItem(pEvent.getNewSlot(),tCheckResult.mHandledItem);
+                }else{
+                    tPlayer.getInventory().setItem(pEvent.getNewSlot(),null);
+                }
             }
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
         }
