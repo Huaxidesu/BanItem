@@ -56,7 +56,7 @@ public class ItemData extends BanData{
     }
 
     public void mix(ItemData pData){
-        if(pData==null||pData.mMaterial!=this.mMaterial||(pData.mSimpleNode!=this.mSimpleNode))
+        if(pData==null||pData.mMaterial!=this.mMaterial||(pData.mSimpleNode!=this.mSimpleNode||pData==this))
             return;
 
         if(this.mDamages.isEmpty()){
@@ -64,9 +64,9 @@ public class ItemData extends BanData{
         }else if(pData.mDamages.isEmpty()){
             this.mDamages.clear();
         }else{
-            for(DamageData sData : this.mDamages.values()){
+            for(DamageData sData : pData.mDamages.values()){
                 sData=sData.clone();
-                DamageData tData=this.mDamages.remove(sData.mValue);
+                DamageData tData=this.mDamages.get(sData.mValue);
                 if(tData!=null){
                     tData.mix(sData);
                     sData=tData;
@@ -192,9 +192,12 @@ public class ItemData extends BanData{
     public void setSimple(boolean pSimpleNode){
         this.mSimpleNode=pSimpleNode;
     }
+    
 
-    public ItemData clear(){
-        this.mDamages.clear();
-        return this;
+    @Override
+    public void writeBaseInfo(BanData pData){
+        pData.mConfiscate=isConfiscate();
+        pData.mReason=getReason();
+        pData.mFlags=this.mFlags==null?null:new HashSet<>(getFlags());
     }
 }
