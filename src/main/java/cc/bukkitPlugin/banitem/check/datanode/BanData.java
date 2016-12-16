@@ -22,7 +22,6 @@ import cc.bukkitPlugin.util.config.CommentedSection;
 public class BanData implements Cloneable{
 
     public static final String SEC_CONFISCATE="Confiscate";
-    public static final String SEC_NAME="CurrentName";
     public static final String SEC_REASON="Reason";
     public static final String SEC_Flag="Flags";
 
