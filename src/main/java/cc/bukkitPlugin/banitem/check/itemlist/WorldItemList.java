@@ -102,9 +102,7 @@ public class WorldItemList extends ItemHandler{
         }
         HashMap<Material,ItemData> tItemList=null;
         for(NoCaseKey sKey : this.mBuildPreferItemList){
-            if((tItemList=this.mItemMan.getPreferListItem(sKey))==null){
-                Log.warn(pSender,"世界 "+this.getNamedWorld()+" 配置的自定义物品列表 "+sKey+" 不存在");
-            }else{
+            if((tItemList=this.mItemMan.getPreferListItem(sKey))!=null){
                 ItemManager.mixItemList(this.mBuildItems,tItemList);
             }
         }

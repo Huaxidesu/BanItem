@@ -48,11 +48,11 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
         this.mDefaultItemList=new WorldItemList(this,ItemHandler.mDefaultWorld);
         this.mNBTItemList=new NBTItemList(this);
     }
-    
+
     public NBTItemList getNBTItemList(){
         return this.mNBTItemList;
     }
-    
+
     public boolean shouldCheckNBT(Material pMate,int pDamage){
         ItemData tItemData=this.getNBTItemList().getItemData(pMate);
         return tItemData!=null&&tItemData.shouldCheck(pDamage);
@@ -183,6 +183,14 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
      * 根据等价继承配置,自定义物品列表配置,合并禁用物品列表到BuildItems中
      */
     protected void buildEqualItemList(CommandSender pSender){
+        // 检查自定义物品列表是否存在
+        for(WorldItemList sWorldList : this.mWorldsItems.values()){
+            for(NoCaseKey sKey : sWorldList.mPreferItemList){
+                if(!this.mPreferItemList.keySet().contains(sKey))
+                    Log.warn(pSender,"世界 "+sWorldList.getNamedWorld()+" 配置的自定义物品列表 "+sKey+" 不存在");
+            }
+        }
+
         for(Map.Entry<NoCaseKey,WorldItemList> sEntry : this.mWorldsItems.entrySet()){
             sEntry.getValue().buildEqualItemList(pSender,false);
         }
@@ -245,7 +253,6 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
                 continue;
             }
 
-            
             ItemData tItemData=new ItemData(tMate,pSimpleNode);
             if(tItemData.load(null,tItemSec)){
                 ItemData tOld=tItems.put(tMate,tItemData);
