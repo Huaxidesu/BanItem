@@ -91,8 +91,8 @@ public class AnalyseMan{
     /**
      * 根据参数生成命令参数类,该函数不会发送消息
      * <p>
-     * {@link AnalyseResult#mBuildError}表示表示在建立时是否出错<br />
-     * {@link AnalyseResult#mBuildErrorMsg}存储建立参数出错时的消息
+     * {@link AnalyseResult#mBuildError}存储参数分析时是否出错<br />
+     * {@link AnalyseResult#mBuildErrorMsg}存储参数分析出错时的消息
      * </p>
      * @param pSender 发送者
      * @param pArgs 参数
