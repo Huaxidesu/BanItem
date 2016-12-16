@@ -1,10 +1,10 @@
 package cc.bukkitPlugin.banitem.command.analyse;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.TreeMap;
 
 import org.bukkit.command.CommandSender;
 
@@ -15,7 +15,7 @@ import cc.bukkitPlugin.util.Log;
 public class AnalyseMan{
 
     private BanItem mPlugin;
-    private final HashMap<String,AParam> mModels=new HashMap<>();
+    private final TreeMap<String,AParam> mModels=new TreeMap<>();
 
     public AnalyseMan(BanItem pPlugin){
         this.mPlugin=pPlugin;
