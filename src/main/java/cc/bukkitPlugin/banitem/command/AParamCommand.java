@@ -1,15 +1,23 @@
 package cc.bukkitPlugin.banitem.command;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
+import cc.bukkitPlugin.banitem.check.itemlist.ItemHandler;
 import cc.bukkitPlugin.banitem.command.analyse.AParam;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseMan;
+import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
+import cc.bukkitPlugin.banitem.util.NoCaseKey;
+import cc.bukkitPlugin.util.CCBukkit;
 import cc.bukkitPlugin.util.Function;
+import cc.bukkitPlugin.util.LocalLanguage;
 import cc.bukkitPlugin.util.plugin.command.TACommandBase;
 import cc.bukkitPlugin.util.tellraw.ClickEvent;
 import cc.bukkitPlugin.util.tellraw.Format;
@@ -27,27 +35,56 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
     /**参数列表,注意使用小写*/
     private final ArrayList<String> mParams=new ArrayList<>();
     /**参数分析器*/
-    protected final AnalyseMan mAnalyseMan;
+    protected AnalyseMan mAnalyseMan;
+    /**去掉参数形式的参数后的参数长度*/
+    protected int mBaseArgLength=0;
 
-    public AParamCommand(CommandExc pExector,int pMaxArgLength){
-        super(pExector,pMaxArgLength);
-        this.mAnalyseMan=pExector.getAnalyManager();
+    /**
+     * 构建一个使用参数输入的命令
+     * <p>
+     * {@link #mBaseArgLength}将初始化为0
+     * </p>
+     * @param pExector          命令执行器
+     */
+    public AParamCommand(CommandExc pExector){
+        super(pExector);
+        preInit(0);
     }
-    
-    public AParamCommand(CommandExc pExector,String pCmdLabel){
+
+    /**
+     * 构建一个使用参数输入的命令
+     * @param pExector          命令执行器
+     * @param pBaseArgLength    此命令去掉参数后的参数长度
+     */
+    public AParamCommand(CommandExc pExector,int pBaseArgLength){
+        super(pExector);
+        preInit(pBaseArgLength);
+    }
+
+    /**
+     * 构建一个使用参数输入的命令
+     * @param pExector          命令执行器
+     * @param pBaseArgLength    此命令去掉参数后的参数长度
+     * @param pCmdLabel         命令的默认标签
+     */
+    public AParamCommand(CommandExc pExector,int pBaseArgLength,String pCmdLabel){
         super(pExector,pCmdLabel);
-        this.mAnalyseMan=pExector.getAnalyManager();
+        preInit(pBaseArgLength);
     }
 
-    public AParamCommand(CommandExc pExector,String pCmdLabel,int pMaxArgLength){
-        super(pExector,pCmdLabel,pMaxArgLength);
-        this.mAnalyseMan=pExector.getAnalyManager();
+    /**
+     * 首次初始化时调用
+     * @param pBaseArgLength    此命令去掉参数后的参数长度
+     */
+    private void preInit(int pBaseArgLength){
+        this.mBaseArgLength=pBaseArgLength;
+        this.mAnalyseMan=this.mExector.getAnalyManager();
     }
-    
+
     /**
      * 为该命令注册一个参数模块
-     * @param pClazzParam 参数类
-     * @return 是否成功
+     * @param pClazzParam       参数类
+     * @return                  是否成功
      */
     protected boolean registerParam(Class<? extends AParam> pClazzParam){
         if(!this.mAllowModel.add(pClazzParam))
@@ -62,7 +99,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
 
     /**
      * 在此命令中,此参数模块是否启用
-     * @param pClazzParam 参数模块类
+     * @param pClazzParam       参数模块类
      */
     public boolean isParamAllow(Class<? extends AParam> pClazzParam){
         return this.mAllowModel.contains(pClazzParam);
@@ -76,6 +113,77 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
     }
 
     /**
+     * 根据参数与玩家,分析玩家输入参数
+     * <p>
+     * 函数中不会发送错误消息<br>
+     * {@link AnalyseResult#mBuildError}存储参数分析时是否出错<br>
+     * 如果参数分析出错,出错消息会被存储到{@link AnalyseResult#mBuildErrorMsg}中<br>
+     * 如果发送者是玩家,玩家会被存储到{@link AnalyseResult#mCurrentPlayer}中<br>
+     * 如果发送者是玩家且当前手上有物品,物品会被存储到{@link AnalyseResult#mCurrentItem}中
+     * </p>
+     * @param pSender           命令发送者
+     * @param pArgs             命令参数
+     * @param pNeedItem         是否需要填充物品值
+     * @param pNeedDamage       是否需要填充物品子id值
+     * @return                  参数分析结果,非null
+     */
+    protected AnalyseResult buildbuildParam(CommandSender pSender,String[] pArgs,boolean pNeedItem,boolean pNeedDamage){
+        AnalyseResult tCmdParam=new AnalyseResult();
+        if(pArgs.length>this.mBaseArgLength){
+            if(this.mBaseArgLength>0)
+                pArgs=Arrays.copyOfRange(pArgs,this.mBaseArgLength,pArgs.length);
+            tCmdParam=this.mAnalyseMan.buildParam(pSender,this,pArgs);
+            if(tCmdParam.mBuildError)
+                return tCmdParam;
+        }
+        // 获取手上的物品
+        if(pSender instanceof Player){
+            tCmdParam.mCurrentPlayer=Player.class.cast(pSender);
+            tCmdParam.mCurrentItem=CCBukkit.getItemInMainHand(tCmdParam.mCurrentPlayer);
+            if(!CCBukkit.isValidItem(tCmdParam.mCurrentItem))
+                tCmdParam.mCurrentItem=null;
+        }
+
+        // --------有效性检查,以及默认值的填充--------
+        // 物品类型默认值
+        if(pNeedItem&&tCmdParam.mItem==null){
+            if(tCmdParam.mCurrentItem==null){
+                if(tCmdParam.mCurrentPlayer==null)
+                    return tCmdParam.buildError("&c后台需要设置物品参数[i,item]");
+                else return tCmdParam.buildError("&c未设置物品参数[i,item],且手上没有拿着东西");
+            }
+            tCmdParam.mItem=tCmdParam.mCurrentItem.getType();
+        }
+        // 物品子id默认值
+        if(pNeedItem&&tCmdParam.mDamage==null){
+            if(tCmdParam.mCurrentItem==null){
+                if(tCmdParam.mCurrentPlayer==null)
+                    return tCmdParam.buildError("&c后台设置物品子id参数[i,item]");
+                else return tCmdParam.buildError("&c未设置子id参数[d,damage],且手上没有拿着东西");
+            }
+            tCmdParam.mDamage=tCmdParam.mCurrentItem.getDurability()+0;
+        }
+        // 世界默认值
+        if(tCmdParam.mWorld==null){
+            if(tCmdParam.mCurrentPlayer!=null)
+                tCmdParam.mWorld=NoCaseKey.create(((Player)pSender).getWorld().getName());
+            else tCmdParam.mWorld=ItemHandler.mDefaultWorld;
+        }
+        // 物品NBT有效性检查
+        if(tCmdParam.mNBTLabel==null&&tCmdParam.mNBTValue!=null)
+            return tCmdParam.buildError("&c由于未设置NBT标签参数[nl,nbtlabel],NBT值参数[nv,nbtvalue]设置无效");
+        // 物品名字填充
+        LocalLanguage<?> tLanMan=LocalLanguage.getInstance(BanItem.getInstance());
+        if(tCmdParam.mCurrentItem!=null){
+            tCmdParam.mItemName=tLanMan.getName(tCmdParam.mCurrentItem);
+        }else{
+            tCmdParam.mItemName=tLanMan.getName(new ItemStack(tCmdParam.mItem,1,(short)(tCmdParam.mDamage==null?0:Math.max(0,tCmdParam.mDamage.intValue()))));
+        }
+
+        return tCmdParam;
+    }
+
+    /**
      * 默认返回当前命令所有可用的参数标签
      * <p>
      * 如果子命令的第一个位不是参数,请重写该方法
@@ -83,7 +191,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
      */
     @Override
     public ArrayList<String> getTabSubCmd(CommandSender pSender,String pLabel,String[] pArgs){
-        if(pArgs==null||pArgs.length==0)
+        if(Function.isEmpty(pArgs))
             return this.getAllowParam();
         String lastArg=pArgs[pArgs.length-1];
         if(lastArg.isEmpty())
@@ -100,11 +208,11 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
         }
         return new ArrayList<String>(Function.getSamePrefixIgnoreCase(this.getAllowParam(),lastArg,true));
     }
-    
+
     protected void sendJsonInfo(CommandSender pSender,String pPrefix,String pText,String pSuggest){
         this.sendJsonInfo(pSender,new Tellraw(pPrefix,true),pText,pSuggest);
     }
-    
+
     protected void sendJsonInfo(CommandSender pSender,Tellraw pPrefix,String pText,String pSuggest){
         Tellraw text=new Tellraw(CFG.link_color+pText);
         text.getChatStyle().setFormat(Format.underline);
@@ -115,11 +223,13 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
 
     /**
      * 获取包括子命令自身的参数最大长度
-     * <p>默认返回注册的参数模块的数量+1</p>
+     * <p>
+     * 默认返回注册的参数模块的数量+{@link #mBaseArgLength}
+     * </p>
      */
     @Override
     public int getMaxArgumentLength(String pLabel){
-        return this.mAllowModel.size()+1;
+        return this.mAllowModel.size()+this.mBaseArgLength;
     }
 
 }
