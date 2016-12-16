@@ -195,7 +195,7 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
             if(tNMSItem!=null&&(tNBTTag=ClassUtil.getFieldValue(tNMSItem,BINMSUtil.field_NMSItemStack_tag))!=null){
                 CheckResult tCheckResult=this.isListItemInNBT(pPlayer,tNBTTag,0,pWorldItems,pFlags);
                 if(tCheckResult.mFind){
-                    if(this.isRemoveItemFromNBT()){
+                    if(tCheckResult.mCheckedData.isConfiscate()&&this.isRemoveItemFromNBT()){
                         ClassUtil.setFieldValue(tNMSItem,BINMSUtil.field_NMSItemStack_tag,tNBTTag);
                         tCheckResult.mHandledItem=(ItemStack)ClassUtil.invokeStaticMethod(BINMSUtil.method_CraftItemStack_asCraftMirror,tNMSItem);
                     }
@@ -247,7 +247,7 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
             if(tNMSTileEntity!=null&&(tNBTTag=BINMSUtil.getTileEntityNBT(tNMSTileEntity,true))!=null){
                 CheckResult tCheckResult=isListItemInNBT(pPlayer,tNBTTag,0,pWorldItems,pFlags);
                 if(tCheckResult.mFind){
-                    if(this.isRemoveItemFromNBT()){
+                    if(tCheckResult.mCheckedData.isConfiscate()&&this.isRemoveItemFromNBT()){
                         ClassUtil.invokeMethod(tNMSTileEntity,BINMSUtil.method_NMSTileEntity_readFromNBT,tNBTTag);
                     }
                     return tCheckResult;
@@ -297,14 +297,16 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
                         tInvChanged=true;
                     }
                 }else if((tCheckResult=this.checkExistInNBT(pPlayer,sItem,tWorldItems,Flag.INV)).mFind){
-                    if(this.isRemoveItemFromNBT()){
-                        sInv.setItem(i,tCheckResult.mHandledItem);
-                    }else if(tCheckResult.mCheckedData.isConfiscate()){
-                        sInv.setItem(i,null);
-                    }else continue;
-                    confiscateCount++;
-                    tThisItemChanged=true;
-                    tInvChanged=true;
+                    if(tCheckResult.mCheckedData.isConfiscate()){
+                        if(this.isRemoveItemFromNBT()){
+                            sInv.setItem(i,tCheckResult.mHandledItem);
+                        }else{
+                            sInv.setItem(i,null);
+                        }
+                        confiscateCount++;
+                        tThisItemChanged=true;
+                        tInvChanged=true;
+                    }
                 }else continue;
 
                 checkedCount++;
