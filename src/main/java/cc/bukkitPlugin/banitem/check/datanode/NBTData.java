@@ -12,7 +12,7 @@ public class NBTData extends BanData implements Comparable<NBTData>{
     public static final String SEC_NBT_LABEL="NBTLabel";
     public static final String SEC_NBT_VALUE="NBTValue";
 
-    public final String mSectionName;
+    public String mSectionName;
     public String mNBTLabel=null;
     public ANBTValue mNBTValue=null;
 
