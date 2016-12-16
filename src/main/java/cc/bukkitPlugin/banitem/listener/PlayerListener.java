@@ -89,7 +89,7 @@ public class PlayerListener extends APreventListener implements INeedConfig{
                 return;
             }
             // 检查物品NBT
-            if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.USEINNBT)).mFind){
+            if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.USEINNBT,Flag.INV)).mFind){
                 pEvent.setUseItemInHand(Event.Result.DENY);
 
                 if(tItemCheck.isRemoveItemFromNBT()){
