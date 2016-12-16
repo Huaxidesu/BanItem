@@ -12,6 +12,7 @@ import cc.bukkitPlugin.banitem.check.ConfigResult;
 import cc.bukkitPlugin.banitem.check.datanode.DamageData;
 import cc.bukkitPlugin.banitem.check.datanode.ItemData;
 import cc.bukkitPlugin.banitem.check.datanode.NBTData;
+import cc.bukkitPlugin.banitem.check.nbtvalue.WarpNBTValue;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
@@ -79,36 +80,47 @@ public class ItemHandler extends AFileManager<BanItem>{
      * @return                  检查的结果,非null
      */
     public ConfigResult check(CommandSender pSender,AnalyseResult pCmdParam){
-        ConfigResult tCmdParam=new ConfigResult();
-        tCmdParam.mWorld=this.mWorld;
+        ConfigResult tCfgResult=new ConfigResult(this.mWorld,this.mSimpleItem);
 
-        ItemData tDamageList=this.mItems.get(pCmdParam.mItem);
-        if(tDamageList==null)
-            return tCmdParam.noItemFound(pCmdParam.mItem);
-        tCmdParam.mItem=pCmdParam.mItem;
+        // Item
+        ItemData tItemData=this.mItems.get(pCmdParam.mItem);
+        tCfgResult.mModifiedData=new ItemData(pCmdParam.mItem,this.mSimpleItem);
+        if(tItemData==null)
+            return tCfgResult.noItemFound(pCmdParam.mItem);
+
+        // Damage
         if(pCmdParam.mDamage==null) //移除整个物品
-            return tCmdParam.setFind(true);
-        DamageData tDamageData=tDamageList.mDamages.get(pCmdParam.mDamage);
+            return tCfgResult.setFind(true);
+        DamageData tDamageData=tItemData.mDamages.get(pCmdParam.mDamage);
+        DamageData tFoundDData=new DamageData(pCmdParam.mDamage);
+        tCfgResult.mModifiedData.mDamages.put(tFoundDData.mValue,tFoundDData);
         if(tDamageData==null) // 找不到对应的damage
-            return tCmdParam.noDamageFound(pCmdParam.mDamage);
-        tCmdParam.mDamage=pCmdParam.mDamage;
-        if(tDamageList.isSimpleNode())
-            return tCmdParam.setFind(true);
-        tCmdParam.mReason=tDamageData.getReason(); //不进行原因比较
+            return tCfgResult.noDamageFound(pCmdParam.mDamage);
+        if(this.mSimpleItem)
+            return tCfgResult.setFind(true);
+
+        // NBT-Label
         if(pCmdParam.mNBTLabel==null) // 不检查NBT约束
-            return tCmdParam.setFind(true);
-        // NBT
+            return tCfgResult.setFind(true);
+        NBTData tFoundNData=new NBTData(DamageData.mNBTSectionPrefix+"???");
+        tFoundNData.mNBTLabel=pCmdParam.mNBTLabel;
+        tFoundDData.mTypeNBT.put(tFoundNData,tFoundNData.mSectionName);
         ArrayList<NBTData> nbtValues=tDamageData.find(pCmdParam.mNBTLabel);
         if(nbtValues.isEmpty()) // 找不到对应的NBT标签
-            return tCmdParam.noNBTLabelFound(pCmdParam.mNBTLabel);
-        tCmdParam.mNBTLabel=pCmdParam.mNBTLabel;
-        if(pCmdParam.mNBTValue==null) //不检查NBT值约束
-            return tCmdParam.setFind(true);
-        for(NBTData sData : nbtValues){
-            if(sData.mNBTValue.getRawValue().equalsIgnoreCase((pCmdParam.mNBTValue))) // 找到对应的NBT值
-                return tCmdParam.setFind(true);
+            return tCfgResult.noNBTLabelFound(pCmdParam.mNBTLabel);
+        // NBT-Value
+        if(pCmdParam.mNBTValue==null){ //不检查NBT值约束
+            tFoundNData.mSectionName=nbtValues.get(0).mSectionName;
+            return tCfgResult.setFind(true);
         }
-        return tCmdParam.noNBTValueFound(pCmdParam.mNBTLabel,pCmdParam.mNBTValue);
+        tFoundNData.mNBTValue=new WarpNBTValue(pCmdParam.mNBTValue);
+        for(NBTData sData : nbtValues){
+            if(sData.mNBTValue.getRawValue().equalsIgnoreCase((pCmdParam.mNBTValue))){ // 找到对应的NBT值
+                tFoundNData.mSectionName=sData.mSectionName;
+                return tCfgResult.setFind(true);
+            }
+        }
+        return tCfgResult.noNBTValueFound(pCmdParam.mNBTLabel,pCmdParam.mNBTValue);
 
     }
 
@@ -119,39 +131,46 @@ public class ItemHandler extends AFileManager<BanItem>{
      * @return                  null或添加的物品配置
      */
     public ConfigResult add(CommandSender pSender,AnalyseResult pCmdParam){
-        ConfigResult tCmdParam=this.check(pSender,pCmdParam);
-        if(tCmdParam.mFind){
+        ConfigResult tCfgResult=this.check(pSender,pCmdParam);
+        if(tCfgResult.mFind){
             Log.send(pSender,"&c以下配置项已经存在于 "+this.mNamedWorld+"世界 的"+this.mItemType+"配置中");
-            tCmdParam.sendInfo(pSender,"&c  "+ResultObj.LINE);
+            tCfgResult.sendInfo(pSender,"&c  "+ResultObj.LINE);
             return null;
         }
-        tCmdParam=new ConfigResult();
-        tCmdParam.mWorld=this.mWorld;
-        tCmdParam.mItem=pCmdParam.mItem;
-        tCmdParam.mDamage=pCmdParam.mDamage;
-
+        tCfgResult=new ConfigResult(this.mWorld,this.mSimpleItem);
         boolean creatItemSec=false,createDamageSec=false,hasError=false;
         // 物品
         ItemData tItemData=this.mItems.get(pCmdParam.mItem);
+        tCfgResult.mModifiedData=new ItemData(pCmdParam.mItem,this.mSimpleItem);
         if(tItemData==null){
             tItemData=new ItemData(pCmdParam.mItem,this.mSimpleItem);
             creatItemSec=true;
+        }else{
+            tItemData.writeBaseInfo(tCfgResult.mModifiedData);
         }
         // 子id
         if(pCmdParam.mDamage==null){
-            tItemData.readBaseInfo(pCmdParam);
-            tItemData.writeBaseInfo(tCmdParam);
+            if(!mSimpleItem){
+                if(creatItemSec)
+                    tItemData.readBaseInfo(pCmdParam);
+                tItemData.applyDefault();
+                tItemData.writeBaseInfo(tCfgResult.mModifiedData);
+            }
         }else{
             DamageData tDamageData=tItemData.mDamages.get(pCmdParam.mDamage);
+            DamageData tEditDData=new DamageData(pCmdParam.mDamage);
+            tCfgResult.mModifiedData.mDamages.put(tEditDData.mValue,tEditDData);
             if(tDamageData==null){ // 查找damage插入位置
                 tDamageData=new DamageData(pCmdParam.mDamage);
                 createDamageSec=true;
             }
-            if(!tItemData.isSimpleNode()){
+
+            if(!mSimpleItem){
                 // NBT
                 if(pCmdParam.mNBTLabel==null){
-                    tDamageData.readBaseInfo(pCmdParam);
-                    tDamageData.writeBaseInfo(tCmdParam);
+                    if(createDamageSec)
+                        tDamageData.readBaseInfo(pCmdParam);
+                    tDamageData.writeBaseInfo(tEditDData);
                 }else{ // 查找NBT标签插入位置 
                     String tNewKey=DamageData.mNBTSectionPrefix+pCmdParam.mItemName;
                     int add=1;
@@ -160,17 +179,15 @@ public class ItemHandler extends AFileManager<BanItem>{
                     }
                     NBTData tData=new NBTData(tNewKey);
                     tData.readBaseInfo(pCmdParam);
-                    tData.writeBaseInfo(tCmdParam);
                     tData.mNBTLabel=pCmdParam.mNBTLabel;
-                    tCmdParam.mNBTLabel=pCmdParam.mNBTLabel;
                     if(pCmdParam.mNBTValue!=null){
                         tData.mNBTValue=pCmdParam.mNBTObjValue;
                         if(tData.mNBTValue==null)
                             hasError=true;
-                        tCmdParam.mNBTValue=pCmdParam.mNBTValue;
                     }
                     if(!hasError){
                         tDamageData.add(tData);
+                        tEditDData.add(tData.clone());
                     }
                 }
             }
@@ -179,9 +196,9 @@ public class ItemHandler extends AFileManager<BanItem>{
         }
 
         if(!hasError){
-            if(creatItemSec){
+            if(creatItemSec)
                 this.mItems.put(tItemData.mMaterial,tItemData);
-            }
+
             // 保存配置
             tItemData.save(pSender,this.mConfig.getOrCreateSection(pCmdParam.mItem.name()));
             this.saveConfig(pSender,false);
@@ -190,8 +207,8 @@ public class ItemHandler extends AFileManager<BanItem>{
         }else{
             Log.send(pSender,"未知原因,以下物品配置添加失败");
         }
-        tCmdParam.sendInfo(pSender);
-        return tCmdParam;
+        tCfgResult.sendInfo(pSender);
+        return tCfgResult;
     }
 
     /**
@@ -201,39 +218,42 @@ public class ItemHandler extends AFileManager<BanItem>{
      * @return                  null或者被移除的配置
      */
     public ConfigResult remove(CommandSender pSender,AnalyseResult pCmdParam){
-        ConfigResult tCmdParam=this.check(pSender,pCmdParam);
-        if(!tCmdParam.mFind){
-            Log.warn(pSender,"&c未在 "+this.mNamedWorld+"世界中找到以下"+this.mItemType+"物品配置项");
-            tCmdParam.sendInfo(pSender,"&c  "+ResultObj.LINE);
+        ConfigResult tCfgResult=this.check(pSender,pCmdParam);
+        if(!tCfgResult.mFind){
+            Log.send(pSender,"&c未在 "+this.mNamedWorld+"世界 中找到以下"+this.mItemType+"物品配置项");
+            tCfgResult.sendInfo(pSender,"&c  "+ResultObj.LINE);
+            Log.send(pSender,tCfgResult.mUnFitReason);
             return null;
         }
-        tCmdParam=new ConfigResult();
-        tCmdParam.mWorld=this.mWorld;
-        tCmdParam.mItem=pCmdParam.mItem;
+        tCfgResult=new ConfigResult(this.mWorld,this.mSimpleItem);
+        tCfgResult.mWorld=this.mWorld;
+        tCfgResult.mModifiedData=null;
 
         boolean hasChange=false;
         if(pCmdParam.mDamage==null){ //移除整个Item节点
-            ItemData tData=this.mItems.remove(pCmdParam.mItem);
-            if(tData!=null){
+            tCfgResult.mModifiedData=this.mItems.remove(pCmdParam.mItem);
+            if(tCfgResult.mModifiedData!=null){
                 this.mConfig.remove(pCmdParam.mItem.name());
                 hasChange=true;
-                tData.writeBaseInfo(tCmdParam);
             }
         }else{
-            tCmdParam.mDamage=pCmdParam.mDamage;
             ItemData tItemData=this.mItems.get(pCmdParam.mItem);
+            tCfgResult.mModifiedData=new ItemData(tItemData.mMaterial,this.mSimpleItem);
+            tItemData.writeBaseInfo(tCfgResult.mModifiedData);
+
             CommentedSection tItemSection=this.mConfig.getOrCreateSection(pCmdParam.mItem.name());
             if(tItemData.isSimpleNode()||pCmdParam.mNBTLabel==null){ //damage是一个simple Node或 忽视NBTLabel的检查
                 DamageData tData=tItemData.mDamages.remove(pCmdParam.mDamage);
                 if(tData!=null){
                     hasChange=true;
                     tItemSection.remove(ItemData.mDamageSectionPrefix+pCmdParam.mDamage);
-                    tData.writeBaseInfo(tCmdParam);
+                    tCfgResult.mModifiedData.mDamages.put(tData.mValue,tData);
                 }
             }else{
                 DamageData tDamageData=tItemData.mDamages.get(pCmdParam.mDamage);
-                tCmdParam.mNBTLabel=pCmdParam.mNBTLabel;
-                tCmdParam.mReason=tDamageData.getReason();
+                DamageData tEditDamage=new DamageData(tDamageData.mValue);
+                tDamageData.writeBaseInfo(tEditDamage);
+                tCfgResult.mModifiedData.mDamages.put(tEditDamage.mValue,tEditDamage);
 
                 CommentedSection tDamageSection=tItemSection.getOrCreateSection(ItemData.mDamageSectionPrefix+pCmdParam.mDamage);
                 if(pCmdParam.mNBTValue==null){ // 移除所有带此NBT标签的节点
@@ -242,15 +262,15 @@ public class ItemHandler extends AFileManager<BanItem>{
                         hasChange=true;
                         for(NBTData sData : tRemovedDatas){
                             tDamageSection.remove(sData.mSectionName);
+                            tEditDamage.mTypeNBT.put(sData,sData.mSectionName);
                         }
                     }
                 }else{
-                    tCmdParam.mNBTValue=pCmdParam.mNBTValue;
                     NBTData tData=tDamageData.removeRaw(pCmdParam.mNBTLabel,pCmdParam.mNBTValue);
                     if(tData!=null){
                         hasChange=true;
                         tDamageSection.remove(tData.mSectionName);
-                        tData.writeBaseInfo(tCmdParam);
+                        tEditDamage.mTypeNBT.put(tData,tData.mSectionName);
                     }
                 }
                 if(hasChange&&tDamageData.mTypeNBT.isEmpty()){
@@ -267,12 +287,12 @@ public class ItemHandler extends AFileManager<BanItem>{
         if(hasChange){
             this.saveConfig(pSender,false);
             this.onItemListChange(pSender);
-            Log.send(pSender,"已经从"+this.mNamedWorld+"世界中移除以下"+this.mItemType+"配置");
+            Log.send(pSender,"已经从 "+this.mNamedWorld+"世界 中移除以下 "+this.mItemType+" 配置");
         }else{
-            Log.send(pSender,"未知原因,世界 "+this.mNamedWorld+" 中以下"+this.mItemType+"配置移除失败");
+            Log.send(pSender,"未知原因,世界 "+this.mNamedWorld+" 中以下 "+this.mItemType+" 配置移除失败");
         }
-        tCmdParam.sendInfo(pSender);
-        return tCmdParam;
+        tCfgResult.sendInfo(pSender);
+        return tCfgResult;
     }
 
     /**
