@@ -52,8 +52,10 @@ public class CommandNBTDump extends TACommandBase<BanItem,CommandExc>{
         }
 
         Map<String,Object> tContent;
+        int tDamage=0;
         ItemStack tItem=CCBukkit.getItemInMainHand(tPlayer);
         if(CCBukkit.isValidItem(tItem)){
+            tDamage=tItem.getDurability();
             tContent=NBTUtil.getNBTTagMapFromItem(tItem);
             if(Function.isEmpty(tContent))
                 return send(pSender,"&c当前手上的物品没有NBT");
@@ -65,8 +67,9 @@ public class CommandNBTDump extends TACommandBase<BanItem,CommandExc>{
                 if(tBlock!=null&&tBlock.getType()!=Material.AIR)
                     break;
             }
-            if(CCBukkit.isValidBlock(tBlock))
+            if(!CCBukkit.isValidBlock(tBlock))
                 return send(pSender,"&c你必须在距离为8内盯着任意方块");
+            tDamage=tBlock.getData();
             tContent=BINMSUtil.getNBTTagMapFromBlock(tBlock);
             if(Function.isEmpty(tContent))
                 return send(pSender,"&c当前注视着的方块没有NBT");
@@ -107,7 +110,7 @@ public class CommandNBTDump extends TACommandBase<BanItem,CommandExc>{
                 Tellraw copy=new Tellraw(CFG.link_color+"复制",Color.blue);
                 copy.getChatStyle().setFormat(Format.underline);
                 copy.getChatStyle().setHoverEvent(HoverEvent.Action.show_text,"点击复制命令到聊天栏");
-                copy.getChatStyle().setClickEvent(ClickEvent.Action.suggest_command,"/banitem add t:ban nl:"+sKey+" nv:"+strValue);
+                copy.getChatStyle().setClickEvent(ClickEvent.Action.suggest_command,"/banitem add d:"+tDamage+" nl:"+sKey+" nv:"+strValue);
                 tPrefixCopy.addExtra(copy);
                 tPrefixCopy.addText("  ");
                 Tellraw nbtLabel=new Tellraw(CFG.cfg_color+sKey,Color.light_purple);
