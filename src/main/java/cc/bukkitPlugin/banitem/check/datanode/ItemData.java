@@ -44,6 +44,17 @@ public class ItemData extends BanData{
         this.mSimpleNode=pSimpleNode;
     }
 
+    /**
+     * 添加默认配置
+     */
+    public void applyDefault(){
+        if(!this.isSimpleNode()){
+            this.setReason(getReason());
+            this.setConfiscate(isConfiscate());
+            this.setFlags(getFlags());
+        }
+    }
+
     public void mix(ItemData pData){
         if(pData==null||pData.mMaterial!=this.mMaterial||(pData.mSimpleNode!=this.mSimpleNode))
             return;
@@ -71,7 +82,10 @@ public class ItemData extends BanData{
 
     @Override
     public boolean load(CommandSender pSender,CommentedSection pSection){
-        super.load(pSender,pSection);
+        if(!this.isSimpleNode()){
+            super.load(pSender,pSection);
+            applyDefault();
+        }
 
         this.mDamages.clear();
         for(Map.Entry<String,CommentedValue> sEntry : pSection.values().entrySet()){
@@ -99,11 +113,8 @@ public class ItemData extends BanData{
 
     @Override
     public boolean save(CommandSender pSender,CommentedSection pSection){
-        if(!this.mSimpleNode){
-            // Item节点添加默认值
-            this.setReason(getReason());
-            this.setConfiscate(isConfiscate());
-            this.setFlags(getFlags());
+        if(!this.isSimpleNode()){
+            applyDefault();
             super.save(pSender,pSection);
         }
 
