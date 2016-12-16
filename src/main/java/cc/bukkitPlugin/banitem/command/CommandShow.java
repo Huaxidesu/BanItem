@@ -68,12 +68,12 @@ public class CommandShow extends AParamCommand{
 
             for(NBTData sData : sDamage.mTypeNBT.keySet()){
                 String tNLSuggest=tDamageSuggest+" nl:"+sData.mNBTLabel;
-                String tNVSuggest=tNLSuggest+(sData.mNBTValue==null?"":sData.mNBTValue.getRawValue());
+                String tNVSuggest=tNLSuggest+(sData.mNBTValue==null?"":" nv:"+sData.mNBTValue.getRawValue());
 
                 sendJsonInfo(pSender,jsonPrefix+"    ",sData.mSectionName+":",tNVSuggest);
                 sendBaseInfo(pSender,sData,prefix+"      ");
 
-                sendJsonInfo(pSender,jsonPrefix+"    "+NBTData.SEC_NBT_LABEL+": ",sData.mNBTLabel,tNLSuggest);
+                sendJsonInfo(pSender,jsonPrefix+"      "+NBTData.SEC_NBT_LABEL+": ",sData.mNBTLabel,tNLSuggest);
                 if(sData.mNBTValue!=null)
                     send(pSender,prefix+"      "+NBTData.SEC_NBT_VALUE+": "+sData.mNBTValue.getRawValue());
             }
