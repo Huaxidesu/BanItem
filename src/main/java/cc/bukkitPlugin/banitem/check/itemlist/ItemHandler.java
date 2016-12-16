@@ -15,6 +15,7 @@ import cc.bukkitPlugin.banitem.check.datanode.NBTData;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
+import cc.bukkitPlugin.banitem.util.ResultObj;
 import cc.bukkitPlugin.util.Log;
 import cc.bukkitPlugin.util.config.CommentedSection;
 import cc.bukkitPlugin.util.plugin.manager.fileManager.AFileManager;
@@ -121,7 +122,7 @@ public class ItemHandler extends AFileManager<BanItem>{
         ConfigResult tCmdParam=this.check(pSender,pCmdParam);
         if(tCmdParam.mFind){
             Log.send(pSender,"&c以下配置项已经存在于 "+this.mNamedWorld+"世界 的"+this.mItemType+"配置中");
-            tCmdParam.sendInfo(pSender,"&c  |");
+            tCmdParam.sendInfo(pSender,"&c  "+ResultObj.LINE);
             return null;
         }
         tCmdParam=new ConfigResult();
@@ -203,7 +204,7 @@ public class ItemHandler extends AFileManager<BanItem>{
         ConfigResult tCmdParam=this.check(pSender,pCmdParam);
         if(!tCmdParam.mFind){
             Log.warn(pSender,"&c未在 "+this.mNamedWorld+"世界中找到以下"+this.mItemType+"物品配置项");
-            tCmdParam.sendInfo(pSender,"&c  |");
+            tCmdParam.sendInfo(pSender,"&c  "+ResultObj.LINE);
             return null;
         }
         tCmdParam=new ConfigResult();
