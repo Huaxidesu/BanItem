@@ -33,7 +33,6 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
     public static final String PREFER_ITEM_DIR="PreferItemList"+File.separator;;
     public static final String NODE_INHERT_SETTING="InhertItemList";
 
-    private boolean mFirstInit=true;
     /**默认的世界配置*/
     public final WorldItemList mDefaultItemList;
     /**NBT物品配置*/
@@ -77,9 +76,6 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
             WorldItemList tItemList=this.mWorldsItems.get(tWorld);
             if(tItemList==null){ // 重复利用WorldTypeItem实例,并减少配置的读入次数
                 tItemList=new WorldItemList(this,tWorld);
-                if(!this.mFirstInit){
-                    tItemList.reloadConfig(pSender);
-                }
             }
             tWorldsItems.put(tWorld,tItemList);
             tWorldSection.put(tWorld,tInhertSection.getSection(sWorldKey));
