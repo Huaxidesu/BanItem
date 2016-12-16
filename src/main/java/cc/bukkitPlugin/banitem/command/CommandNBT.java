@@ -1,11 +1,8 @@
 package cc.bukkitPlugin.banitem.command;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.check.datanode.DamageData;
@@ -15,14 +12,14 @@ import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
 import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
-import cc.bukkitPlugin.util.CCBukkit;
+import cc.bukkitPlugin.util.Function;
 import cc.bukkitPlugin.util.Log;
 import cc.bukkitPlugin.util.tellraw.Tellraw;
 
 public class CommandNBT extends AParamCommand{
 
     public CommandNBT(CommandExc pExector){
-        super(pExector,"nbt",1);
+        super(pExector,1,"nbt");
 
         this.mSubCmd.add("add");
         this.mSubCmd.add("remove");
@@ -43,26 +40,9 @@ public class CommandNBT extends AParamCommand{
         if(!hasCmdPermission(pSender,tSubLabel))
             return noPermission(pSender,this.mLastConstructPermisson);
 
-        //参数建立
-        AnalyseResult tCmdParam=new AnalyseResult();
-        if(pArgs.length>1){
-            tCmdParam=this.mAnalyseMan.buildParam(pSender,this,Arrays.copyOfRange(pArgs,1,pArgs.length));
-            if(tCmdParam.mBuildError)
-                return send(pSender,tCmdParam.mBuildErrorMsg);
-        }
-        ItemStack itemInHand=null;
-        if(pSender instanceof Player){
-            itemInHand=CCBukkit.getItemInMainHand((Player)pSender);
-            if(!CCBukkit.isValidItem(itemInHand))
-                itemInHand=null;
-        }
-
-        //查看生成的参数结果是否有效
-        if(tCmdParam.mItem==null){ //没有指定物品
-            if(itemInHand==null)
-                return send(pSender,"&c未指定物品参数[i,item],且手上没有拿着东西");
-            tCmdParam.mItem=itemInHand.getType();
-        }
+        AnalyseResult tCmdParam=buildbuildParam(pSender,pArgs,true,false);
+        if(tCmdParam.mBuildError)
+            return send(pSender,tCmdParam.mBuildErrorMsg);
 
         NBTItemList tItems=this.mPlugin.getManager(ItemManager.class).getNBTItemList();
         if(tSubLabel.equalsIgnoreCase("add")){
@@ -72,7 +52,7 @@ public class CommandNBT extends AParamCommand{
         }else if(tSubLabel.equalsIgnoreCase("show")){
             ItemData tItemData=tItems.getItemData(tCmdParam.mItem);
             if(tItemData==null)
-                return send(pSender,"&c未在NBT检查列表中发现物品 "+tCmdParam.mItem.name());
+                return send(pSender,"&c未在NBT检查物品列表中发现物品 "+tCmdParam.mItem.name());
 
             Tellraw tRawPrefix=Log.getMsgPrefixTellraw().addText(CFG.link_color+"  |");
             String tSuggest=this.mMainCmdLabel+" nbt remove i:"+tCmdParam.mItem.name();
@@ -103,7 +83,14 @@ public class CommandNBT extends AParamCommand{
             tHelps.add(CFG.help_color+"移除 NBT检查物品");
         }
         return tHelps;
+    }
 
+    @Override
+    public ArrayList<String> getTabSubCmd(CommandSender pSender,String pLabel,String[] pArgs){
+        if(pArgs==null||pArgs.length<=1){
+            return Function.copy(new ArrayList<String>(),this.mSubCmd);
+        }
+        return super.getTabSubCmd(pSender,pLabel,pArgs);
     }
 
 }
