@@ -96,7 +96,7 @@ public class BlockListener extends APreventListener{
                     if(tCheckResult.mCheckedData.isConfiscate()){
                         setBlockToAir(tAroundBlock);
                     }
-                    Log.send(tPlayer,"你不能放置这个方块,因为周围的方块包含黑名单物品");
+                    Log.send(tPlayer,tCheckResult.mCheckedData.mReason);
                     return;
                 }
                 if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tAroundBlock,tWorldItems,Flag.INV)).mFind){
@@ -104,7 +104,7 @@ public class BlockListener extends APreventListener{
                     if(!tItemCheck.isRemoveItemFromNBT()&&tCheckResult.mCheckedData.isConfiscate()){
                         setBlockToAir(tAroundBlock);
                     }
-                    Log.send(tPlayer,"你不能放置这个方块,因为周围的方块包含黑名单物品");
+                    Log.send(tPlayer,"你不能放置这个方块,因为周围的方块包含禁用物品");
                     return;
                 }
             }
