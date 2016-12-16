@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
@@ -12,10 +13,16 @@ import cc.bukkitPlugin.banitem.check.datanode.ItemData;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.util.config.CommentedSection;
 
 public class WorldItemList extends ItemHandler{
 
+    /**禁用文件名*/
     public static final String mBanFile="BanItems.yml";
+    /**继承设置的节点名*/
+    public static final String NODE_INHERT="Inhert";
+    /**偏好设置的节点名*/
+    public static final String NODE_PREFER="Prefer";
 
     /**自定义加载的物品列表*/
     public HashSet<NoCaseKey> mPreferItemList=new HashSet<>();
@@ -32,9 +39,43 @@ public class WorldItemList extends ItemHandler{
 
     public WorldItemList(ItemManager pItemMan,NoCaseKey pWorld){
         super(pItemMan,pWorld,WorldItemList.getFile(pWorld),"1.0");
-        
+
         this.mItemType="禁用物品";
         this.mSimpleItem=false;
+    }
+
+    public void setConfig(CommandSender pSender,CommentedSection pSection){
+        this.mInhert.clear();
+        this.mBuildInhert.clear();
+        this.mPreferItemList.clear();
+        this.mBuildPreferItemList.clear();
+        this.mChildren.clear();
+
+        if(pSection==null){ // 如果继承节点为空,加入默认的世界继承
+            if(!this.mWorld.equals(ItemHandler.mDefaultWorld))
+                this.mInhert.add(this.mItemMan.mDefaultItemList);
+            return;
+        }else{
+            List<String> tList=pSection.getStringList(WorldItemList.NODE_INHERT);
+            if(!tList.isEmpty()){
+                for(String sInhertStr : tList){
+                    WorldItemList tItemList=this.mItemMan.mWorldsItems.get(NoCaseKey.create(sInhertStr));
+                    if(tItemList==null){
+                        Log.warn(pSender,"世界 "+this.getNamedWorld()+" 继承了未知世界 "+sInhertStr+" 的配置");
+                        continue;
+                    }
+                    this.mInhert.add(tItemList);
+                }
+            }else if(this.mWorld.equals(ItemHandler.mDefaultWorld)){
+                this.mInhert.add(this.mItemMan.mDefaultItemList);
+            }
+
+            // 读入自定义物品列表配置
+            for(String sKey : pSection.getStringList(WorldItemList.NODE_PREFER)){
+                this.mPreferItemList.add(NoCaseKey.create(sKey));
+            }
+        }
+
     }
 
     @Override
@@ -51,7 +92,7 @@ public class WorldItemList extends ItemHandler{
     public ItemData getItemData(Material pMate){
         return this.mBuildItems.get(pMate);
     }
-    
+
     @Override
     public void onItemListChange(CommandSender pSender){
         super.onItemListChange(pSender);
