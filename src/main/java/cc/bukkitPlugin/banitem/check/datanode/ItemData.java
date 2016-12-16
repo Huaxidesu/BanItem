@@ -117,13 +117,16 @@ public class ItemData extends BanData{
             CommentedSection tSec=pSection.getOrCreateSection(tDamageKey);
 
             if(!this.isSimpleNode()){
-                tSec.set(SEC_NAME,tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue)));
+                if(!tSec.contains(SEC_NAME))
+                    tSec.set(SEC_NAME,tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue)));
+
                 if(!sData.save(pSender,tSec)){
                     pSection.remove(tDamageKey); //保存失败或者错误,移除
                     continue;
                 }
             }else{
-                pSection.set(tDamageKey,tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue)));
+                if(!tSec.contains(SEC_NAME))
+                    pSection.set(tDamageKey,tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue)));
             }
         }
         for(String sOldKey : tOldKeys){
