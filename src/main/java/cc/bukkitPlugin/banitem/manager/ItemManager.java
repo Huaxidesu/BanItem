@@ -3,7 +3,7 @@ package cc.bukkitPlugin.banitem.manager;
 import java.io.File;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
+import java.util.Iterator;
 import java.util.Map;
 
 import org.bukkit.Material;
@@ -27,18 +27,21 @@ import cc.bukkitPlugin.util.plugin.manager.fileManager.AFileManager;
 
 public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedReload{
 
-    public static final String WORLD_ITEM_DIR="WorldItem"+File.separator;;
-    public static final String NODE_PREFER_ITEMLIST="PreferItemList";
+    /**各个世界物品文件位置,末尾带{@link File#separator}*/
+    public static final String WORLD_ITEM_DIR="WorldItem"+File.separator;
+    /**偏好物品文件位置,末尾带{@link File#separator}*/
+    public static final String PREFER_ITEM_DIR="PreferItemList"+File.separator;;
+    public static final String NODE_INHERT_SETTING="InhertItemList";
 
     private boolean mFirstInit=true;
     /**默认的世界配置*/
-    private WorldItemList mDefaultItemList=null;
+    public final WorldItemList mDefaultItemList;
     /**NBT物品配置*/
-    private NBTItemList mNBTItemList=null;
+    public final NBTItemList mNBTItemList;
     /**自定义的Mod物品列表,key为去掉后缀的文件名,value为该文件的配置*/
     private final HashMap<NoCaseKey,HashMap<Material,ItemData>> mPreferItemList=new HashMap<>();
     /**对应世界的禁用物品*/
-    private final HashMap<NoCaseKey,WorldItemList> mWorldsItems=new HashMap<>();
+    public final HashMap<NoCaseKey,WorldItemList> mWorldsItems=new HashMap<>();
 
     public ItemManager(BanItem pPlugin){
         super(pPlugin);
@@ -58,20 +61,17 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
         return tItemData!=null&&tItemData.shouldCheck(pDamage);
     }
 
+    /**
+     * 外部调用此
+     */
     @Override
     public void setConfig(CommandSender pSender){
-        CommentedYamlConfig tConfig=this.mPlugin.getConfigManager().getConfig();
-        CommentedSection tInhertSection=tConfig.getOrCreateSection("InhertItemList");
-        HashMap<NoCaseKey,WorldItemList> tWorldsItems=new HashMap<>();
-        if(this.mDefaultItemList==null){
-            this.mDefaultItemList=new WorldItemList(this,ItemHandler.mDefaultWorld);
-            if(!this.mFirstInit){
-                this.mDefaultItemList.reloadConfig(pSender);
-            }
-        }
-        tWorldsItems.put(ItemHandler.mDefaultWorld,this.mDefaultItemList);
+        CommentedSection tInhertSection=this.mPlugin.getConfigManager().getConfig().getOrCreateSection(NODE_INHERT_SETTING);
         HashMap<NoCaseKey,CommentedSection> tWorldSection=new HashMap<>();
+        HashMap<NoCaseKey,WorldItemList> tWorldsItems=new HashMap<>();
+
         //  第一步,先创建所有的世界物品实例
+        tWorldsItems.put(ItemHandler.mDefaultWorld,this.mDefaultItemList);
         for(String sWorldKey : tInhertSection.getKeys(false)){
             NoCaseKey tWorld=NoCaseKey.create(sWorldKey);
             WorldItemList tItemList=this.mWorldsItems.get(tWorld);
@@ -80,50 +80,16 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
                 if(!this.mFirstInit){
                     tItemList.reloadConfig(pSender);
                 }
-            }else{
-                tItemList.mInhert.clear();
-                tItemList.mBuildInhert.clear();
-                tItemList.mPreferItemList.clear();
-                tItemList.mBuildItems.clear();
-                tItemList.mChildren.clear();
             }
-            tWorldsItems.put(tWorld,new WorldItemList(this,tWorld));
+            tWorldsItems.put(tWorld,tItemList);
             tWorldSection.put(tWorld,tInhertSection.getSection(sWorldKey));
         }
+        this.mWorldsItems.clear();
+        this.mWorldsItems.putAll(tWorldsItems);
 
         // 第二步,载入继承设置
-        List<String> tList=null;
         for(Map.Entry<NoCaseKey,WorldItemList> sEntry : tWorldsItems.entrySet()){
-            NoCaseKey tWorld=sEntry.getKey();
-            CommentedSection tSection=tWorldSection.get(tWorld);
-
-            if(tSection==null){
-                if(!sEntry.getKey().equals(ItemHandler.mDefaultWorld)){
-                    sEntry.getValue().mInhert.add(this.mDefaultItemList);
-                }
-                continue;
-            }
-
-            // 读入世界继承配置
-            tList=tSection.getStringList("Inhert");
-            if(!tList.isEmpty()){
-                for(String sInhertStr : tList){
-                    WorldItemList tItemList=tWorldsItems.get(NoCaseKey.create(sInhertStr));
-                    if(tItemList==null){
-                        Log.warn(pSender,"世界 "+sEntry.getValue().getNamedWorld()+" 继承了未知世界 "+sInhertStr+" 的配置");
-                        continue;
-                    }
-                    sEntry.getValue().mInhert.add(tItemList);
-                }
-            }else{
-                sEntry.getValue().mInhert.add(this.mDefaultItemList);
-            }
-
-            // 读入自定义物品列表配置
-            for(String sKey : tSection.getStringList(NODE_PREFER_ITEMLIST)){
-                sEntry.getValue().mPreferItemList.add(NoCaseKey.create(sKey));
-            }
-
+            sEntry.getValue().setConfig(pSender,tWorldSection.get(sEntry.getKey()));
         }
 
         // 第三步,建立等价继承
@@ -131,13 +97,36 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
             sEntry.getValue().buildEqualInhert();
         }
 
-        this.mWorldsItems.clear();
-        this.mWorldsItems.putAll(tWorldsItems);
-        if(this.mFirstInit){
-            this.mFirstInit=false;
-        }else{
-            this.buildEqualItemList(pSender);
+        // 读入自定义物品列表
+        HashMap<NoCaseKey,HashMap<Material,ItemData>> tPreferList=new HashMap<>();
+        File tLoadDir=new File(this.mPlugin.getDataFolder(),ItemManager.PREFER_ITEM_DIR+File.separator);
+        if(tLoadDir.isDirectory()){
+            File[] tFileList=tLoadDir.listFiles();
+            if(!Function.isEmpty(tFileList)){
+                for(File sFile : tFileList){
+                    if(!sFile.getName().toLowerCase().endsWith(".yml"))
+                        continue;
+                    String tListName=sFile.getName().substring(0,sFile.getName().length()-4);
+                    NoCaseKey tKey=NoCaseKey.create(tListName);
+                    HashMap<Material,ItemData> tExistValue=this.mPreferItemList.remove(tKey);
+                    if(tExistValue==null){
+                        tExistValue=new HashMap<>();
+                    }
+                    tPreferList.put(tKey,tExistValue);
+                }
+            }
+        }else tLoadDir.mkdirs();
+        this.mPreferItemList.clear();
+        this.mPreferItemList.putAll(tPreferList);
+        
+        // 检查自定义物品列表是否存在
+        for(WorldItemList sWorldList : this.mWorldsItems.values()){
+            for(NoCaseKey sKey : sWorldList.mPreferItemList){
+                if(!this.mPreferItemList.keySet().contains(sKey))
+                    Log.warn(pSender,"世界 "+sWorldList.getNamedWorld()+" 配置的自定义物品列表 "+sKey+" 不存在");
+            }
         }
+        this.buildEqualItemList(pSender);
     }
 
     /**
@@ -156,25 +145,23 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
             sWorldItem.reloadConfig(pSender);
         }
 
-        // 载入自定义列表
-        this.mPreferItemList.clear();
-        File tLoadDir=new File(this.mPlugin.getDataFolder(),ItemManager.NODE_PREFER_ITEMLIST+File.separator);
-        if(tLoadDir.isDirectory()){
-            File[] tFileList=tLoadDir.listFiles();
-            if(!Function.isEmpty(tFileList)){
-                CommentedYamlConfig tConfig=new CommentedYamlConfig();
-                for(File sFile : tFileList){
-                    if(!sFile.getName().toLowerCase().endsWith(".yml"))
-                        continue;
-                    String tListName=sFile.getName().substring(0,sFile.getName().length()-4);
-                    if(tConfig.loadFromFile(sFile)){
-                        this.mPreferItemList.put(NoCaseKey.create(tListName),this.loadItemFromConfig(tConfig,false));
-                    }
+        // 读入自定义物品列表
+        File tLoadDir=new File(this.mPlugin.getDataFolder(),ItemManager.PREFER_ITEM_DIR+File.separator);
+        CommentedYamlConfig tConfig=new CommentedYamlConfig();
+        Iterator<Map.Entry<NoCaseKey,HashMap<Material,ItemData>>> tIt=this.mPreferItemList.entrySet().iterator();
+        while(tIt.hasNext()){
+            Map.Entry<NoCaseKey,HashMap<Material,ItemData>> tEntry=tIt.next();
+            File tLoadFile=new File(tLoadDir,tEntry.getKey().getRawKey()+".yml");
+            if(tLoadFile.isFile()){
+                if(tConfig.loadFromFile(tLoadFile)){
+                    tEntry.getValue().clear();
+                    tEntry.getValue().putAll(this.loadItemFromConfig(tConfig,false));
                 }
+            }else{
+                tIt.remove();
             }
-        }else{
-            tLoadDir.mkdirs();
         }
+
         this.buildEqualItemList(pSender);
         return true;
     }
@@ -183,14 +170,6 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
      * 根据等价继承配置,自定义物品列表配置,合并禁用物品列表到BuildItems中
      */
     protected void buildEqualItemList(CommandSender pSender){
-        // 检查自定义物品列表是否存在
-        for(WorldItemList sWorldList : this.mWorldsItems.values()){
-            for(NoCaseKey sKey : sWorldList.mPreferItemList){
-                if(!this.mPreferItemList.keySet().contains(sKey))
-                    Log.warn(pSender,"世界 "+sWorldList.getNamedWorld()+" 配置的自定义物品列表 "+sKey+" 不存在");
-            }
-        }
-
         for(Map.Entry<NoCaseKey,WorldItemList> sEntry : this.mWorldsItems.entrySet()){
             sEntry.getValue().buildEqualItemList(pSender,false);
         }
@@ -314,7 +293,7 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
     }
 
     public static String getPreferListFile(String pFileName){
-        return ItemManager.NODE_PREFER_ITEMLIST+File.separator+pFileName+".yml";
+        return ItemManager.PREFER_ITEM_DIR+pFileName+".yml";
     }
 
 }
