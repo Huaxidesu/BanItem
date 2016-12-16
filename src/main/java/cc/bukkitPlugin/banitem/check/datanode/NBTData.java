@@ -50,7 +50,7 @@ public class NBTData extends BanData implements Comparable<NBTData>{
 
     @Override
     public String toString(){
-        return new StringBuilder(SEC_NBT_LABEL).append(':').append(this.mNBTLabel).append('|').append(SEC_NBT_VALUE).append(':').append(this.mNBTValue.getRawValue()).toString();
+        return new StringBuilder(SEC_NBT_LABEL).append(':').append(this.mNBTLabel).append('|').append(SEC_NBT_VALUE).append(':').append(this.mNBTValue==null?"":this.mNBTValue.getRawValue()).toString();
     }
 
     @Override
