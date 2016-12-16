@@ -41,7 +41,7 @@ public class CommandReload extends TCommandReload<BanItem,CommandExc>{
             list.add(CFG.help_color+this.C("HelpReloadPlugin"));
         }
         if(hasCmdPermission(pSender,"config")){
-            list.add(tUsagePrefix+" reload config");
+            list.add(tUsagePrefix+"config");
             list.add(CFG.help_color+this.C("HelpReloadConfig"));
         }
         if(hasCmdPermission(pSender,"lang")){
