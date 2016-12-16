@@ -46,7 +46,7 @@ public class CommandAdd extends AParamCommand{
 
         if(tCmdParam.mNBTValue!=null){
             if(tCmdParam.mNBTValue.toLowerCase().startsWith(ExpressNBTValue.mHeadMark)){
-                if(!ExpressNBTValue.isValidExpress(tCmdParam.mNBTValue,pSender,true))
+                if(!ExpressNBTValue.isValidExpress(tCmdParam.mNBTValue.substring(ExpressNBTValue.mHeadMark.length()),pSender,true))
                     return true;
                 tCmdParam.mNBTObjValue=new ExpressNBTValue(tCmdParam.mNBTValue.substring(ExpressNBTValue.mHeadMark.length()),false);
             }else{
