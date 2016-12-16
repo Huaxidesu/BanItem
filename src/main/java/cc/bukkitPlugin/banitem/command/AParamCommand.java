@@ -155,7 +155,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
             tCmdParam.mItem=tCmdParam.mCurrentItem.getType();
         }
         // 物品子id默认值
-        if(pNeedItem&&tCmdParam.mDamage==null){
+        if(pNeedDamage&&tCmdParam.mDamage==null){
             if(tCmdParam.mCurrentItem==null){
                 if(tCmdParam.mCurrentPlayer==null)
                     return tCmdParam.buildError("&c后台设置物品子id参数[i,item]");
