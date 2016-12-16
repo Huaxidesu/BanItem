@@ -125,7 +125,7 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
                             if(nbtValue==null)
                                 continue;
                             if(sData.match(NBTUtil.getNBTBaseValue(nbtValue))&&!sData.hasMatchedFlagsPermission(pPlayer,tItemData.mMaterial,sCheckDamage,pFlags)){
-                                CheckResult.find(sData);
+                                return CheckResult.find(sData);
                             }
                         }
                     }
