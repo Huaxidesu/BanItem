@@ -14,16 +14,9 @@ permissions:
     children:
       ${project.name}.bypass: true
       ${project.name}.cmdcomplete: true
-      ${project.name}.cmd.help: true
-      ${project.name}.cmd.item: true
-      ${project.name}.cmd.nbt: true
-      ${project.name}.cmd.nbtdump: true
-      ${project.name}.cmd.reload: true
-      ${project.name}.cmd.scan: true
-      ${project.name}.cmd.show: true
-      ${project.name}.cmd.viewparam: true
+      ${project.name}.cmd: true
   ${project.name}.bypass:
-    description: 不检查禁用和黑名单物品的权限
+    description: 跳过禁用物品检查的权限
     default: op
     children:
       # 破坏方块的权限
@@ -47,6 +40,18 @@ permissions:
   ${project.name}.cmdcomplete:
     description: 自动补全命令的权限
     default: op
+  ${project.name}.cmd:
+    description: 所有命令的权限
+    default: op
+    children:
+      ${project.name}.cmd.help: true
+      ${project.name}.cmd.item: true
+      ${project.name}.cmd.nbt: true
+      ${project.name}.cmd.nbtdump: true
+      ${project.name}.cmd.reload: true
+      ${project.name}.cmd.scan: true
+      ${project.name}.cmd.show: true
+      ${project.name}.cmd.viewparam: true
   ${project.name}.cmd.help:
     description: 获取插件帮助的权限
     default: op
