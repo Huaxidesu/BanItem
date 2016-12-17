@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 
-import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -12,6 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
+import cc.bukkitPlugin.util.CCBukkit;
 
 public class ParamDamage extends AParam{
 
@@ -43,8 +43,8 @@ public class ParamDamage extends AParam{
         String tLabel=params[0]+":";
         ItemStack itemInHand=null;
         if(pSender instanceof Player){
-            itemInHand=((Player)pSender).getItemInHand();
-            if(itemInHand!=null&&itemInHand.getType()!=Material.AIR)
+            itemInHand=CCBukkit.getItemInMainHand((Player)pSender);
+            if(!CCBukkit.isValidItem(itemInHand))
                 itemInHand=null;
         }
         if(params.length==2&&!params[1].isEmpty()){
