@@ -69,7 +69,7 @@ public class BlockListener extends APreventListener{
     }
 
     @EventHandler(priority=EventPriority.HIGHEST)
-    private void onPlayerPlaceBlock(BlockPlaceEvent pEvent){
+    public void onPlayerPlaceBlock(BlockPlaceEvent pEvent){
         Block tBlock=pEvent.getBlock();
         if(!CCBukkit.isValidBlock(tBlock))
             return;
