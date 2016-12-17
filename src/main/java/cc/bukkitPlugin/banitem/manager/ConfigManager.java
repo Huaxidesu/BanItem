@@ -8,6 +8,7 @@ import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
+import cc.bukkitPlugin.banitem.check.datanode.BanData;
 import cc.bukkitPlugin.banitem.check.itemlist.ItemHandler;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.util.Function;
@@ -56,6 +57,7 @@ public class ConfigManager extends AConfigManager<BanItem>{
             this.mConfig.setComments(ItemManager.NODE_INHERT_SETTING,tComment.toString().split("\n"));
         }
 
+        this.mConfig.addDefault("BanItem.DefaultReason",BanData.getDefaultData().mReason,"新增禁用物品时,默认的禁用理由");
         this.mConfig.addDefault("BanItem.DefaultConfiscateOption",true,"新增禁用物品时,没收选项的默认值");
         this.mConfig.addDefaultComments("BanItem","BanItem插件主配置");
         this.mConfig.addDefault("BanItem.CheckInvWhenPlayerJoin",true,"当玩家登录的时候,检查登录的玩家背包里是否有禁用的物品(检查inv权限)");
@@ -93,6 +95,11 @@ public class ConfigManager extends AConfigManager<BanItem>{
         CFG.help_color=this.mConfig.getString("Color.Help",CFG.help_color);
         CFG.cmd_color=this.mConfig.getString("Color.Command",CFG.cmd_color);
         CFG.cfg_color=this.mConfig.getString("Color.CfgWord",CFG.cfg_color);
+        
+        //BanItem.DefaultReason
+        BanData tData=BanData.getDefaultData();
+        tData.mReason=this.mConfig.getString("BanItem.DefaultReason",tData.mReason);
+        tData.mConfiscate=this.mConfig.getBoolean("BanItem.DefaultConfiscateOption",tData.mConfiscate);
 
         Log.info(pSender,C("MsgConfigReloaded"));
 
