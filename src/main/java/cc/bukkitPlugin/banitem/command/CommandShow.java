@@ -10,7 +10,7 @@ import cc.bukkitPlugin.banitem.check.datanode.BanData;
 import cc.bukkitPlugin.banitem.check.datanode.DamageData;
 import cc.bukkitPlugin.banitem.check.datanode.ItemData;
 import cc.bukkitPlugin.banitem.check.datanode.NBTData;
-import cc.bukkitPlugin.banitem.check.itemlist.ItemHandler;
+import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
 import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
@@ -40,8 +40,8 @@ public class CommandShow extends AParamCommand{
         if(tCmdParam.mBuildError)
             return send(pSender,tCmdParam.mBuildErrorMsg);
 
-        ItemHandler tWorldTypeItem=this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld);
-        ItemData tItemData=tWorldTypeItem.getItemData(tCmdParam.mItem);
+        WorldItemList tWorldTypeItem=this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld);
+        ItemData tItemData=tWorldTypeItem.mItems.get(tCmdParam.mItem);
         if(tItemData==null)
             return send(pSender,"世界 "+tWorldTypeItem.getNamedWorld()+" 中未发现物品["+tCmdParam.mItem.name()+"("+tCmdParam.mItem.getId()+")"+"]的配置");
 
