@@ -1,2 +1,2 @@
 #BanItem
-####Minecraft 1.7.2-1.9.4 bukkit,spigot,KCauldron插件
+####Minecraft 1.7.2-1.11 bukkit,spigot,KCauldron插件
