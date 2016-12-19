@@ -55,6 +55,11 @@ public class CommandAdd extends AParamCommand{
                     return true;
             }
         }
+        if(tCmdParam.mNBTLabel!=null&&tCmdParam.mDamage==null){
+            if(tCmdParam.mCurrentItem!=null)
+                tCmdParam.mDamage=Integer.valueOf(tCmdParam.mCurrentItem.getDurability());
+            else tCmdParam.mDamage=-1;
+        }
 
         this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld).add(pSender,tCmdParam);
         return true;

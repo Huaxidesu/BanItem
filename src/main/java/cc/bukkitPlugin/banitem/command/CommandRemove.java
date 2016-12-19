@@ -36,6 +36,12 @@ public class CommandRemove extends AParamCommand{
         if(tCmdParam.mBuildError)
             return send(pSender,tCmdParam.mBuildErrorMsg);
         
+        if(tCmdParam.mNBTLabel!=null&&tCmdParam.mDamage==null){
+            if(tCmdParam.mCurrentItem!=null)
+                tCmdParam.mDamage=Integer.valueOf(tCmdParam.mCurrentItem.getDurability());
+            else tCmdParam.mDamage=-1;
+        }
+        
         this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld).remove(pSender,tCmdParam);
         return true;
     }
