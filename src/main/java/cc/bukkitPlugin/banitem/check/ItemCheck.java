@@ -34,10 +34,10 @@ import cc.bukkitPlugin.util.Log;
 import cc.bukkitPlugin.util.StringUtil;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
 import cc.bukkitPlugin.util.nbt.NBTUtil;
-import cc.bukkitPlugin.util.plugin.INeedConfig;
 import cc.bukkitPlugin.util.plugin.manager.AManager;
+import cc.bukkitPlugin.util.plugin.manager.fileManager.IConfigModel;
 
-public class ItemCheck extends AManager<BanItem> implements INeedConfig{
+public class ItemCheck extends AManager<BanItem> implements IConfigModel{
 
     private static final HashSet<String> mIdKeys=new HashSet<>(Function.asList(new String[]{"id","type"}));
     private static final HashSet<String> mDamageKeys=new HashSet<>(Function.asList(new String[]{"damage","meta"}));
@@ -69,14 +69,19 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
 
     public ItemCheck(BanItem pPlugin){
         super(pPlugin);
-        this.mPlugin.registerConfigModel(this);
+        this.mPlugin.getConfigManager().registerConfigModel(this);
     }
 
     @Override
-    public void setConfig(CommandSender pSender){
-        CommentedYamlConfig tConfig=this.mPlugin.getConfigManager().getConfig();
-        this.mRemoveItemFromNBT=tConfig.getBoolean("BanItem.RemoveItemFromNBT",this.mRemoveItemFromNBT);
-        this.mCheckBanItemInBlockNBT=tConfig.getBoolean("BanItem.CheckBanItemInBlockNBT",true);
+    public void addDefaults(CommentedYamlConfig pConfig){
+        pConfig.addDefault("BanItem.RemoveItemFromNBT",false,"是否从NBT中移除设置了没收的物品");
+        pConfig.addDefault("BanItem.CheckBanItemInBlockNBT",true,"是否在方块的NBT中搜索禁用物品(检查inv权限)");
+    }
+
+    @Override
+    public void setConfig(CommandSender pSender,CommentedYamlConfig pConfig){
+        this.mRemoveItemFromNBT=pConfig.getBoolean("BanItem.RemoveItemFromNBT",this.mRemoveItemFromNBT);
+        this.mCheckBanItemInBlockNBT=pConfig.getBoolean("BanItem.CheckBanItemInBlockNBT",true);
 
         Log.info(pSender,">从NBT中移除要没收的物品: "+this.mRemoveItemFromNBT);
         Log.info(pSender,">在方块NBT中检查禁用物品: "+this.mCheckBanItemInBlockNBT);
@@ -223,6 +228,47 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
             return CheckResult.notFind();
 
         return checkExist(pPlayer,pBlock.getType(),pBlock.getData(),BINMSUtil.getNBTTagCompound(pBlock),pWorldItems,pFlags);
+    }
+
+    public boolean isFullFlagAndConfiscateBlock(Block pBlock,ItemData pItemData){
+        if(pItemData==null)
+            return false;
+        if(pItemData.mDamages.isEmpty())
+            return pItemData.isConfiscate()&&pItemData.getFlagValue()==Flag.getFullFlagValue();
+
+        Object tNBTTag=null;
+        boolean tGetNBT=false;
+        for(int sCheckDamage : new int[]{-1,pBlock.getData()}){
+            DamageData tDamageData=pItemData.mDamages.get(sCheckDamage);
+            if(tDamageData!=null){
+                if(tDamageData.mTypeNBT.isEmpty()){
+                    if(tDamageData.isConfiscate()&&tDamageData.getFlagValue()==Flag.getFullFlagValue()){
+                        return true;
+                    }
+                }else{
+                    if(!tGetNBT){
+                        tGetNBT=true;
+                        tNBTTag=BINMSUtil.getNBTTagCompound(pBlock);
+                    }
+
+                    Map<String,Object> tNBTContents=NBTUtil.getNBTTagMapFromTag(tNBTTag);
+                    if(tNBTContents==null||tNBTContents.isEmpty())
+                        continue;
+
+                    for(NBTData sData : tDamageData.mTypeNBT.keySet()){
+                        if(sData.isConfiscate()&&sData.getFlagValue()==Flag.getFullFlagValue()){
+                            Object nbtValue=tNBTContents.get(sData.mNBTLabel);
+                            if(nbtValue==null)
+                                continue;
+                            if(sData.match(NBTUtil.getNBTBaseValue(nbtValue))){
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -447,5 +493,4 @@ public class ItemCheck extends AManager<BanItem> implements INeedConfig{
         }
         return CheckResult.notFind();
     }
-
 }
