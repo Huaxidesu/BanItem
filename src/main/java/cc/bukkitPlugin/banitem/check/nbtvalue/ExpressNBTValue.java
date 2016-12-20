@@ -45,7 +45,7 @@ public class ExpressNBTValue extends ANBTValue{
         if(this.mHasParam&&pTest){
             this.mHasParam=ExpressNBTValue.isValidExpress(this.mValue,null,false);
             if(!this.mHasParam){
-                Log.severe("将["+this.mValue+"]作为普通字符串进行比较");
+                Log.severe("JavaScript解析错误,将["+this.mValue+"]作为普通字符串进行比较");
             }
         }
     }
@@ -122,12 +122,8 @@ public class ExpressNBTValue extends ANBTValue{
     }
 
     private static void sendMsg(CommandSender pSender,String pMsg,boolean pNotify){
-        if(pSender==null)
-            pSender=Bukkit.getConsoleSender();
         if(pNotify){
             Log.send(pSender,pMsg);
-        }else{
-            Log.debug(pMsg);
         }
     }
 
