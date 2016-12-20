@@ -270,6 +270,8 @@ public class BanData implements Cloneable{
      * @return              是否有权限
      */
     public boolean hasMatchedFlagsPermission(Player pPlayer,Material pMate,Integer pDamage,Flag...pFlags){
+        if(pPlayer==null)
+            return false;
         if(Function.isNotEmpty(pFlags)){
             PermissionMan tMan=BanItem.getInstance().getManager(PermissionMan.class);
             for(Flag sFlag : pFlags){
@@ -304,5 +306,5 @@ public class BanData implements Cloneable{
         pData.mReason=this.mReason;
         pData.mFlags=this.mFlags==null?null:new HashSet<>(this.mFlags);
     }
-    
+
 }
