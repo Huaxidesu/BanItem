@@ -148,6 +148,7 @@ public class ItemHandler extends AFileManager<BanItem>{
         }else{
             tItemData.writeBaseInfo(tCfgResult.mModifiedData);
         }
+        CommentedSection tSection=this.mConfig.getOrCreateSection(tItemData.mMaterial.name());
         // 子id
         if(pCmdParam.mDamage==null){
             if(!mSimpleItem){
@@ -157,12 +158,23 @@ public class ItemHandler extends AFileManager<BanItem>{
                 tItemData.writeBaseInfo(tCfgResult.mModifiedData);
             }
         }else{
+            if(!mSimpleItem)
+                tItemData.writeBaseInfo(tCfgResult.mModifiedData);
             DamageData tDamageData=tItemData.mDamages.get(pCmdParam.mDamage);
             DamageData tEditDData=new DamageData(pCmdParam.mDamage);
             tCfgResult.mModifiedData.mDamages.put(tEditDData.mValue,tEditDData);
             if(tDamageData==null){ // 查找damage插入位置
                 tDamageData=new DamageData(pCmdParam.mDamage);
                 createDamageSec=true;
+                if(creatItemSec)
+                    tItemData.save(null,tSection);
+
+                if(mSimpleItem){
+                    tSection.set(ItemData.mDamageSectionPrefix+pCmdParam.mDamage,pCmdParam.mItemName);
+                }else{
+                    CommentedSection tDamageSec=tSection.getOrCreateSection(ItemData.mDamageSectionPrefix+pCmdParam.mDamage);
+                    tDamageSec.set(ItemData.SEC_NAME,pCmdParam.mItemName);
+                }
             }
 
             if(!mSimpleItem){
@@ -200,7 +212,7 @@ public class ItemHandler extends AFileManager<BanItem>{
                 this.mItems.put(tItemData.mMaterial,tItemData);
 
             // 保存配置
-            tItemData.save(pSender,this.mConfig.getOrCreateSection(pCmdParam.mItem.name()));
+            tItemData.save(pSender,tSection);
             this.saveConfig(pSender,false);
             this.onItemListChange(pSender);
             Log.send(pSender,"以下物品配置已经添加到 "+this.mNamedWorld+"世界 的"+this.mItemType+"中");

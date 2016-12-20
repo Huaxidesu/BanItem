@@ -125,9 +125,9 @@ public class ItemData extends BanData{
         for(DamageData sData : this.mDamages.values()){
             String tDamageKey=ItemData.mDamageSectionPrefix+sData.mValue;
             tOldKeys.remove(tDamageKey);
-            CommentedSection tSec=pSection.getOrCreateSection(tDamageKey);
 
             if(!this.isSimpleNode()){
+                CommentedSection tSec=pSection.getOrCreateSection(tDamageKey);
                 if(!tSec.contains(SEC_NAME))
                     tSec.set(SEC_NAME,tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue)));
 
@@ -136,12 +136,18 @@ public class ItemData extends BanData{
                     continue;
                 }
             }else{
-                if(!tSec.contains(SEC_NAME))
+                CommentedValue tValue=pSection.removeCommentedValue(tDamageKey);
+                if(tValue==null){
                     pSection.set(tDamageKey,tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue)));
+                }else{
+                    pSection.set(tDamageKey,tValue);
+                    if(tValue.hasComments())
+                        pSection.setComments(tDamageKey,tValue.getComments());
+                }
             }
         }
         for(String sOldKey : tOldKeys){
-            if(sOldKey.startsWith("damage@")){
+            if(sOldKey.startsWith(mDamageSectionPrefix)){
                 pSection.remove(sOldKey);
             }
         }
@@ -192,12 +198,11 @@ public class ItemData extends BanData{
     public void setSimple(boolean pSimpleNode){
         this.mSimpleNode=pSimpleNode;
     }
-    
 
     @Override
     public void writeBaseInfo(BanData pData){
         pData.mConfiscate=isConfiscate();
         pData.mReason=getReason();
-        pData.mFlags=this.mFlags==null?null:new HashSet<>(getFlags());
+        pData.mFlags=new HashSet<>(getFlags());
     }
 }
