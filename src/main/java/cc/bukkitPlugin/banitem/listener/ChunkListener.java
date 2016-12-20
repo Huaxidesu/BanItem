@@ -113,6 +113,7 @@ public class ChunkListener extends AListener<BanItem> implements IConfigModel,IN
     public ChunkListener(BanItem pPlugin){
         super(pPlugin);
 
+        this.mPlugin.registerCloseModel(this);
         this.mPlugin.getConfigManager().registerConfigModel(this);
     }
 
