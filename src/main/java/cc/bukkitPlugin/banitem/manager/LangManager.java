@@ -20,9 +20,9 @@ public class LangManager extends TLangManager<BanItem>{
         }
         this.checkUpdate();
         this.addDefaults();
-        boolean result=this.saveConfig(null);
+        this.reloadModles();
         Log.info(pSender,C("MsgLangReloaded"));
-        return result;
+        return this.saveConfig(null);
     }
 
     @Override
