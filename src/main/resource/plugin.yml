@@ -51,7 +51,7 @@ permissions:
       ${project.name}.cmd.reload: true
       ${project.name}.cmd.scan: true
       ${project.name}.cmd.show: true
-      ${project.name}.cmd.viewparam: true
+      ${project.name}.cmd.param: true
   ${project.name}.cmd.help:
     description: 获取插件帮助的权限
     default: op
