@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>cc.bukkitPlugin</groupId>
     <artifactId>banitem</artifactId>
-    <version>3.0.03</version>
+    <version>3.0.1</version>
     <name>BanItem</name>
     <description>一个禁用物品的插件</description>
     <build>
@@ -86,7 +86,7 @@
         <dependency>
             <groupId>cc.bukkitPlugin</groupId>
             <artifactId>util</artifactId>
-            <version>1.0.2-SNAPSHOT</version>
+            <version>1.0.3-SNAPSHOT</version>
         </dependency>
     </dependencies>
 </project>
