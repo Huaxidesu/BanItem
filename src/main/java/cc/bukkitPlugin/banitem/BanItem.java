@@ -4,6 +4,7 @@ import cc.bukkitPlugin.banitem.api.invGettor.InvGettorManager;
 import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.banitem.command.CommandExc;
 import cc.bukkitPlugin.banitem.listener.BlockListener;
+import cc.bukkitPlugin.banitem.listener.ChunkListener;
 import cc.bukkitPlugin.banitem.listener.PlayerListener;
 import cc.bukkitPlugin.banitem.manager.ConfigManager;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
@@ -35,6 +36,7 @@ public class BanItem extends ABukkitPlugin<BanItem>{
         //注册监听器
         this.mPL=new PlayerListener(this);
         this.mBL=new BlockListener(this);
+        new ChunkListener(this);
         //绑定命令管理器
         this.mCmdExc=new CommandExc(this);
         //初始化管理器并载入配置
