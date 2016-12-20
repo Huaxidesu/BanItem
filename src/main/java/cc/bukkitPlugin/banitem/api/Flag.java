@@ -22,6 +22,8 @@ public enum Flag{
     /**在NBT中左右键*/
     USEINNBT("useinnbt");
     
+    private static int mFullFlagValue;
+    
     private final String mDisName;
     
     private Flag(String pDisName){
@@ -32,6 +34,16 @@ public enum Flag{
         return this.mDisName;
     }
 
+    public static int getFullFlagValue(){
+        if(Flag.mFullFlagValue==0){
+            Flag.mFullFlagValue=1;
+            for(Flag sFlag : Flag.values()){
+                Flag.mFullFlagValue|=1<<sFlag.ordinal();
+            }
+        }
+        return Flag.mFullFlagValue;
+    }
+    
     public static boolean isFullFlag(Collection<Flag> pFlags){
         if(pFlags==null||pFlags.size()!=Flag.values().length)
             return false;
