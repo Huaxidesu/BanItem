@@ -18,14 +18,15 @@ import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.util.Function;
 import cc.bukkitPlugin.util.Log;
 import cc.bukkitPlugin.util.config.CommentedSection;
+import cc.bukkitPlugin.util.config.CommentedValue;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
-import cc.bukkitPlugin.util.plugin.INeedConfig;
 import cc.bukkitPlugin.util.plugin.INeedReload;
 import cc.bukkitPlugin.util.plugin.manager.AManager;
 import cc.bukkitPlugin.util.plugin.manager.fileManager.AConfigManager;
 import cc.bukkitPlugin.util.plugin.manager.fileManager.AFileManager;
+import cc.bukkitPlugin.util.plugin.manager.fileManager.IConfigModel;
 
-public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedReload{
+public class ItemManager extends AManager<BanItem> implements IConfigModel,INeedReload{
 
     /**各个世界物品文件位置,末尾带{@link File#separator}*/
     public static final String WORLD_ITEM_DIR="WorldItem"+File.separator;
@@ -44,8 +45,9 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
 
     public ItemManager(BanItem pPlugin){
         super(pPlugin);
-        this.mPlugin.registerConfigModel(this);
+
         this.mPlugin.registerReloadModel(this);
+        this.mPlugin.getConfigManager().registerConfigModel(this);
 
         this.mDefaultItemList=new WorldItemList(this,ItemHandler.mDefaultWorld);
         this.mNBTItemList=new NBTItemList(this);
@@ -60,12 +62,37 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
         return tItemData!=null&&tItemData.shouldCheck(pDamage);
     }
 
-    /**
-     * 外部调用此
-     */
     @Override
-    public void setConfig(CommandSender pSender){
-        CommentedSection tInhertSection=this.mPlugin.getConfigManager().getConfig().getOrCreateSection(NODE_INHERT_SETTING);
+    public void addDefaults(CommentedYamlConfig pConfig){
+        CommentedValue tValue=pConfig.getCommentedValue(ItemManager.NODE_INHERT_SETTING);
+        if(tValue==null||!tValue.hasComments()){
+            StringBuilder tComment=new StringBuilder("BanItem世界物品继承列表,格式和例子: ").append('\n');
+            tComment.append("InhertItemList:\n");
+            tComment.append("  world:\n");
+            tComment.append("    "+WorldItemList.NODE_INHERT+":\n");
+            tComment.append("    # 继承自全局世界配置\n");
+            tComment.append("    - "+ItemHandler.mDefaultWorld.getRawKey()).append('\n');
+            tComment.append("    # 此处设置自定义物品列表,物品配置读取自BanItem"+File.separator+ItemManager.PREFER_ITEM_DIR+"***.yml下\n");
+            tComment.append("    # 什么是自定义物品列表? 例如你把ic2 mod里ban掉的物品整理出来放到了ic2.yml中,那么换周目的时候,只要把ic2.yml放到"+ItemManager.PREFER_ITEM_DIR+",这样新周目ic2的物品就不需要重新去ban了\n");
+            tComment.append("    "+WorldItemList.NODE_PREFER+":\n");
+            tComment.append("    - ic2\n");
+            tComment.append("  # 你也可以为全局世界配置继承设置和自定义物品列表设置\n");
+            tComment.append("  "+ItemHandler.mDefaultWorld.getRawKey()+":\n");
+            tComment.append("    # 例如全局世界设置自定义列表thaumcraft的配置,那么继承了默认世界或者未配置继承设置的世界都会继承自定义列表thaumcraft的配置\n");
+            tComment.append("    "+WorldItemList.NODE_PREFER+":\n");
+            tComment.append("    - thaumcraft\n");
+            tComment.append("  main:\n");
+            tComment.append("    "+WorldItemList.NODE_INHERT+":\n");
+            tComment.append("    - world\n");
+            tComment.append("只有在此配置中配置过的世界,命令中的w,world参数才能生效\n");
+            tComment.append("每个世界自己的列表在 BanItem"+File.separator+ItemManager.WORLD_ITEM_DIR+"世界名 下\n");
+            pConfig.setComments(ItemManager.NODE_INHERT_SETTING,tComment.toString().split("\n"));
+        }
+    }
+
+    @Override
+    public void setConfig(CommandSender pSender,CommentedYamlConfig pConfig){
+        CommentedSection tInhertSection=pConfig.getOrCreateSection(NODE_INHERT_SETTING);
         HashMap<NoCaseKey,CommentedSection> tWorldSection=new HashMap<>();
         HashMap<NoCaseKey,WorldItemList> tWorldsItems=new HashMap<>();
 
@@ -114,7 +141,7 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
         }else tLoadDir.mkdirs();
         this.mPreferItemList.clear();
         this.mPreferItemList.putAll(tPreferList);
-        
+
         // 检查自定义物品列表是否存在
         for(WorldItemList sWorldList : this.mWorldsItems.values()){
             for(NoCaseKey sKey : sWorldList.mPreferItemList){
@@ -291,5 +318,4 @@ public class ItemManager extends AManager<BanItem> implements INeedConfig,INeedR
     public static String getPreferListFile(String pFileName){
         return ItemManager.PREFER_ITEM_DIR+pFileName+".yml";
     }
-
 }

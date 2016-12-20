@@ -4,6 +4,7 @@ import java.util.ArrayList;
 
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -18,11 +19,15 @@ import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.util.CCBukkit;
 import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.util.config.CommentedYamlConfig;
+import cc.bukkitPlugin.util.plugin.manager.fileManager.IConfigModel;
 
-public class BlockListener extends APreventListener{
+public class BlockListener extends APreventListener implements IConfigModel{
 
     //private boolean mCheckBlockAroundWhenPlace=false;
     private static ArrayList<Vector> mAroundLoc=new ArrayList<>();
+
+    private boolean mCheckBlockAroundWhenPlace=false;
 
     static{
         mAroundLoc.add(new Vector(0,0,1));
@@ -38,6 +43,19 @@ public class BlockListener extends APreventListener{
      */
     public BlockListener(BanItem pPlugin){
         super(pPlugin);
+
+        this.mPlugin.getConfigManager().registerConfigModel(this);
+    }
+
+    @Override
+    public void addDefaults(CommentedYamlConfig pConfig){
+        pConfig.addDefault("BanItem.CheckBlockAroundWhenPlace",this.mCheckBlockAroundWhenPlace,"是否在玩家放置方块时检查方块周围是否是或者有包含禁用物品的方块(检查inv权限)");
+    }
+
+    @Override
+    public void setConfig(CommandSender pSender,CommentedYamlConfig pConfig){
+        this.mCheckBlockAroundWhenPlace=pConfig.getBoolean("BanItem.CheckBlockAroundWhenPlace",this.mCheckBlockAroundWhenPlace);
+        Log.info(pSender,">放置方块时检查周围方块: "+this.mCheckBlockAroundWhenPlace);
     }
 
     @EventHandler(priority=EventPriority.HIGHEST)
@@ -85,7 +103,7 @@ public class BlockListener extends APreventListener{
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
             return;
         }
-        if(this.mPlugin.getConfigManager().isCheckBlockAroundWhenPlace()){ //检查方块周围
+        if(this.mCheckBlockAroundWhenPlace){ //检查方块周围
             for(Vector sDirect : BlockListener.mAroundLoc){
                 Block tAroundBlock=tWorld.getBlockAt(tBlock.getLocation().add(sDirect));
                 if(!CCBukkit.isValidBlock(tAroundBlock))
@@ -110,5 +128,4 @@ public class BlockListener extends APreventListener{
             }
         }
     }
-
 }

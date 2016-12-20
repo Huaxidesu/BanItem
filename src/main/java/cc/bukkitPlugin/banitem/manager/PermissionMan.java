@@ -10,26 +10,32 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.Flag;
 import cc.bukkitPlugin.util.CCBukkit;
 import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.plugin.INeedConfig;
+import cc.bukkitPlugin.util.config.CommentedYamlConfig;
 import cc.bukkitPlugin.util.plugin.manager.AManager;
+import cc.bukkitPlugin.util.plugin.manager.fileManager.IConfigModel;
 
-public class PermissionMan extends AManager<BanItem> implements INeedConfig{
+public class PermissionMan extends AManager<BanItem> implements IConfigModel{
 
     private boolean mCheckItemId=false;
     private boolean mCheckItemDamage=false;
 
     public PermissionMan(BanItem pPlugin){
         super(pPlugin);
-        this.mPlugin.registerConfigModel(this);
+        this.mPlugin.getConfigManager().registerConfigModel(this);
     }
 
     @Override
-    public void setConfig(CommandSender pSender){
-        ConfigManager tConfig=this.mPlugin.getConfigManager();
-        this.mCheckItemId=tConfig.isCheckItemId();
-        this.mCheckItemDamage=tConfig.isCheckItemDamage();
+    public void addDefaults(CommentedYamlConfig pConfig){
+        pConfig.addDefault("Permission.CheckItemId",this.mCheckItemId,"是否启用物品ID权限支持","未启用之前只有BanItem.bypass.use这样是最细的权限","启用之后可以更细分到BanItem.bypass.use.54的权限");
+        pConfig.addDefault("Permission.CheckItemDamage",this.mCheckItemDamage,"是否启用物品子ID权限支持,必须先启用CheckItemId","启用之后可以更细分到BanItem.bypass.use.54@1的权限");
+    }
+
+    @Override
+    public void setConfig(CommandSender pSender,CommentedYamlConfig pConfig){
+        this.mCheckItemId=pConfig.getBoolean("Permission.CheckItemId",this.mCheckItemId);
+        this.mCheckItemDamage=pConfig.getBoolean("Permission.CheckItemDamage",this.mCheckItemDamage);
         Log.info(pSender,">是否启用物品ID权限: "+this.mCheckItemId);
-        Log .info(pSender,">是否启用物品子ID权限: "+this.mCheckItemDamage);
+        Log.info(pSender,">是否启用物品子ID权限: "+this.mCheckItemDamage);
     }
 
     /**
@@ -126,5 +132,4 @@ public class PermissionMan extends AManager<BanItem> implements INeedConfig{
 
         return true;
     }
-
 }

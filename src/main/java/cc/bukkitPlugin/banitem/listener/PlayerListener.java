@@ -29,9 +29,9 @@ import cc.bukkitPlugin.util.CCBukkit;
 import cc.bukkitPlugin.util.ClassUtil;
 import cc.bukkitPlugin.util.Log;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
-import cc.bukkitPlugin.util.plugin.INeedConfig;
+import cc.bukkitPlugin.util.plugin.manager.fileManager.IConfigModel;
 
-public class PlayerListener extends APreventListener implements INeedConfig{
+public class PlayerListener extends APreventListener implements IConfigModel{
 
     private final static boolean mHasBothHand;
 
@@ -48,15 +48,22 @@ public class PlayerListener extends APreventListener implements INeedConfig{
      */
     public PlayerListener(BanItem pPlugin){
         super(pPlugin);
-        this.mPlugin.registerConfigModel(this);
+
+        this.mPlugin.getConfigManager().registerConfigModel(this);
     }
 
     @Override
-    public void setConfig(CommandSender pSender){
-        CommentedYamlConfig tConfig=this.mPlugin.getConfigManager().getConfig();
-        this.mCheckInvWhenJoin=tConfig.getBoolean("BanItem.CheckInvWhenPlayerJoin",true);
-        this.mCheckWhenSwitchSlot=tConfig.getBoolean("BanItem.CheckWhenPlayerSwitchItem",true);
-        this.mCheckInvDelay=tConfig.getInt("BanItem.CheckInvDelayTicks",50);
+    public void addDefaults(CommentedYamlConfig pConfig){
+        pConfig.addDefault("BanItem.CheckInvWhenPlayerJoin",this.mCheckInvWhenJoin,"当玩家登录的时候,检查登录的玩家背包里是否有禁用的物品(检查inv权限)");
+        pConfig.addDefault("BanItem.CheckWhenPlayerSwitchItem",this.mCheckWhenSwitchSlot,"是否在玩家切换手中物品的时候检禁用物品(检查hold,inv权限)");
+        pConfig.addDefault("BanItem.CheckInvDelayTicks",this.mCheckInvDelay,"玩家登陆多少Ticks后检查背包","太小可能会在没收东西时造成客户端崩溃");
+    }
+
+    @Override
+    public void setConfig(CommandSender pSender,CommentedYamlConfig pConfig){
+        this.mCheckInvWhenJoin=pConfig.getBoolean("BanItem.CheckInvWhenPlayerJoin",true);
+        this.mCheckWhenSwitchSlot=pConfig.getBoolean("BanItem.CheckWhenPlayerSwitchItem",true);
+        this.mCheckInvDelay=pConfig.getInt("BanItem.CheckInvDelayTicks",50);
         if(this.mCheckInvDelay<0){
             this.mCheckInvDelay=0;
         }
@@ -345,5 +352,4 @@ public class PlayerListener extends APreventListener implements INeedConfig{
             }
         },this.mCheckInvDelay);
     }
-
 }
