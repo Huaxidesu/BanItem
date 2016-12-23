@@ -21,6 +21,7 @@ import cc.bukkitPlugin.util.config.CommentedSection;
 import cc.bukkitPlugin.util.config.CommentedValue;
 import cc.bukkitPlugin.util.config.CommentedYamlConfig;
 import cc.bukkitPlugin.util.plugin.INeedReload;
+import cc.bukkitPlugin.util.plugin.Status;
 import cc.bukkitPlugin.util.plugin.manager.AManager;
 import cc.bukkitPlugin.util.plugin.manager.fileManager.AConfigManager;
 import cc.bukkitPlugin.util.plugin.manager.fileManager.AFileManager;
@@ -149,7 +150,9 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
                     Log.warn(pSender,"世界 "+sWorldList.getNamedWorld()+" 配置的自定义物品列表 "+sKey+" 不存在");
             }
         }
-        this.buildEqualItemList(pSender);
+        if(!BanItem.mStatusStack.contains(Status.Reload_Plugin)){
+            this.buildEqualItemList(pSender);
+        }
     }
 
     /**
