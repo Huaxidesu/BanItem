@@ -182,6 +182,7 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
                 if(tConfig.loadFromFile(tLoadFile)){
                     tEntry.getValue().clear();
                     tEntry.getValue().putAll(this.loadItemFromConfig(tConfig,false));
+                    Log.info(pSender,"自定义列表 "+tEntry.getKey().getRawKey()+" 共载入 "+tEntry.getValue().size()+"个禁用物品配置");
                 }
             }else{
                 tIt.remove();
