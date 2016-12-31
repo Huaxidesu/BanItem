@@ -84,7 +84,7 @@ public class WorldItemList extends ItemHandler{
             Log.severe(pSender,"世界 "+this.mNamedWorld+" 的禁用物品配置加载失败");
             return false;
         }
-        Log.info(pSender,"世界 "+this.mNamedWorld+" 共载入"+this.mItems.size()+"个禁用物品配置");
+        Log.info(pSender,"世界 "+this.mNamedWorld+" 共载入 "+this.mItems.size()+" 个禁用物品配置");
         return true;
     }
 
