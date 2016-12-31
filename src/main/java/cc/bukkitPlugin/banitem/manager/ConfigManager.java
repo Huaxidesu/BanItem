@@ -57,6 +57,7 @@ public class ConfigManager extends AConfigManager<BanItem>{
         BanData tData=BanData.getDefaultData();
         tData.mReason=this.mConfig.getString("BanItem.DefaultReason",tData.mReason);
         tData.mConfiscate=this.mConfig.getBoolean("BanItem.DefaultConfiscateOption",tData.mConfiscate);
+        this.loadBlockMaterials(pSender);;
 
         this.reloadModles(pSender);
         Log.info(pSender,C("MsgConfigReloaded"));
