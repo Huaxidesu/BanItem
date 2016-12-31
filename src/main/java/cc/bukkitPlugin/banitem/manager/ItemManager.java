@@ -182,7 +182,7 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
                 if(tConfig.loadFromFile(tLoadFile)){
                     tEntry.getValue().clear();
                     tEntry.getValue().putAll(this.loadItemFromConfig(tConfig,false));
-                    Log.info(pSender,"自定义列表 "+tEntry.getKey().getRawKey()+" 共载入 "+tEntry.getValue().size()+"个禁用物品配置");
+                    Log.info(pSender,"自定义列表 "+tEntry.getKey().getRawKey()+" 共载入 "+tEntry.getValue().size()+" 个禁用物品配置");
                 }
             }else{
                 tIt.remove();
@@ -199,6 +199,7 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
     protected void buildEqualItemList(CommandSender pSender){
         for(Map.Entry<NoCaseKey,WorldItemList> sEntry : this.mWorldsItems.entrySet()){
             sEntry.getValue().buildEqualItemList(pSender,false);
+            Log.info(pSender,"世界 "+sEntry.getValue().getNamedWorld()+" 最终禁用物品配置数量为 "+sEntry.getValue().mBuildItems.size()+" 个");
         }
     }
 
