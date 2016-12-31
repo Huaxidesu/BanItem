@@ -364,6 +364,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                 ((CCInventory)sInv).onOpEnd();
             }
         }
+        Log.info(pSender,"检查了玩家 "+pPlayer.getName()+" 的 "+tCheckInvs.size()+" 个背包");
         if(checkedCount!=0||confiscateCount!=0){
             Log.send(pSender,"发现禁用物品 "+checkedCount+" 件,没收了 "+confiscateCount+" 件");
         }else{
