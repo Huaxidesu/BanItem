@@ -51,6 +51,7 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
         this.mPlugin.getConfigManager().registerConfigModel(this);
 
         this.mDefaultItemList=new WorldItemList(this,ItemHandler.mDefaultWorld);
+        this.mWorldsItems.put(this.mDefaultItemList.getWorld(),this.mDefaultItemList);
         this.mNBTItemList=new NBTItemList(this);
     }
 
