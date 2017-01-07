@@ -36,6 +36,9 @@ public class CommandRemove extends AParamCommand{
         if(tCmdParam.mBuildError)
             return send(pSender,tCmdParam.mBuildErrorMsg);
         
+        if(tCmdParam.mCurrentItem!=null&&tCmdParam.mDamage==null)
+            tCmdParam.mDamage=Integer.valueOf(tCmdParam.mCurrentItem.getDurability());
+        
         if(tCmdParam.mNBTLabel!=null&&tCmdParam.mDamage==null){
             if(tCmdParam.mCurrentItem!=null)
                 tCmdParam.mDamage=Integer.valueOf(tCmdParam.mCurrentItem.getDurability());

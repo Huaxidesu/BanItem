@@ -43,6 +43,8 @@ public class CommandAdd extends AParamCommand{
         AnalyseResult tCmdParam=buildParam(pSender,pArgs,true,false);
         if(tCmdParam.mBuildError)
             return send(pSender,tCmdParam.mBuildErrorMsg);
+        if(tCmdParam.mCurrentItem!=null&&tCmdParam.mDamage==null)
+            tCmdParam.mDamage=Integer.valueOf(tCmdParam.mCurrentItem.getDurability());
 
         if(tCmdParam.mNBTValue!=null){
             if(tCmdParam.mNBTValue.toLowerCase().startsWith(ExpressNBTValue.mHeadMark)){
