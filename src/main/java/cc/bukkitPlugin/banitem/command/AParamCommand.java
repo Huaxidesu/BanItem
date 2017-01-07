@@ -127,7 +127,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
      * @param pNeedDamage       是否需要填充物品子id值
      * @return                  参数分析结果,非null
      */
-    protected AnalyseResult buildbuildParam(CommandSender pSender,String[] pArgs,boolean pNeedItem,boolean pNeedDamage){
+    protected AnalyseResult buildParam(CommandSender pSender,String[] pArgs,boolean pNeedItem,boolean pNeedDamage){
         AnalyseResult tCmdParam=new AnalyseResult();
         if(pArgs.length>this.mBaseArgLength){
             if(this.mBaseArgLength>0)
@@ -158,7 +158,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
         if(pNeedDamage&&tCmdParam.mDamage==null){
             if(tCmdParam.mCurrentItem==null){
                 if(tCmdParam.mCurrentPlayer==null)
-                    return tCmdParam.buildError("&c后台设置物品子id参数[i,item]");
+                    return tCmdParam.buildError("&c后台需要设置物品子id参数[i,item]");
                 else return tCmdParam.buildError("&c未设置子id参数[d,damage],且手上没有拿着东西");
             }
             tCmdParam.mDamage=tCmdParam.mCurrentItem.getDurability()+0;
