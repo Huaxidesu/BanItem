@@ -31,7 +31,7 @@ public class CommandNBT extends AParamCommand{
 
     @Override
     public boolean execute(CommandSender pSender,String pLabel,String[] pArgs){
-        if(pArgs.length==1&&pArgs[0].equalsIgnoreCase("help"))
+        if(pArgs.length==0&&pArgs[0].equalsIgnoreCase("help"))
             return help(pSender,pLabel);
 
         String tSubLabel=pArgs[0].toLowerCase();
