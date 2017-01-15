@@ -9,6 +9,8 @@ public enum Flag{
     BREAK("break"),
     /**背包物品,包括点击,craft*/
     CRAFT("craft"),
+    /**物品丢弃权限*/
+    DROP("drop"),
     /**手持物品切换*/
     HOLD("hold"),
     /**交互权限*/
