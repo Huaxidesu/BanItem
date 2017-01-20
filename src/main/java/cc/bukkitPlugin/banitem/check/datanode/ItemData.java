@@ -10,6 +10,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.inventory.ItemStack;
 
 import cc.bukkitPlugin.banitem.BanItem;
+import cc.bukkitPlugin.banitem.api.Flag;
 import cc.bukkitPlugin.util.LocalLanguage;
 import cc.bukkitPlugin.util.Log;
 import cc.bukkitPlugin.util.config.CommentedSection;
@@ -51,7 +52,6 @@ public class ItemData extends BanData{
         if(!this.isSimpleNode()){
             this.setReason(getReason());
             this.setConfiscate(isConfiscate());
-            this.setFlags(getFlags());
         }
     }
 
@@ -85,6 +85,9 @@ public class ItemData extends BanData{
         if(!this.isSimpleNode()){
             super.load(pSender,pSection);
             applyDefault();
+            if(this.getFlagValue()==Flag.getFullFlagValue()){
+                pSection.remove(SEC_Flag);  // 移除全权限节点
+            }
         }
 
         this.mDamages.clear();
@@ -116,6 +119,9 @@ public class ItemData extends BanData{
         if(!this.isSimpleNode()){
             applyDefault();
             super.save(pSender,pSection);
+            if(this.getFlagValue()==Flag.getFullFlagValue()){
+                pSection.remove(SEC_Flag);  // 移除全权限节点
+            }
         }
 
         LocalLanguage<?> tLanMan=LocalLanguage.getInstance(BanItem.getInstance());
@@ -203,6 +209,6 @@ public class ItemData extends BanData{
     public void writeBaseInfo(BanData pData){
         pData.mConfiscate=isConfiscate();
         pData.mReason=getReason();
-        pData.mFlags=new HashSet<>(getFlags());
+        pData.mFlags=this.mFlags==null?null:new HashSet<>(this.mFlags);
     }
 }
