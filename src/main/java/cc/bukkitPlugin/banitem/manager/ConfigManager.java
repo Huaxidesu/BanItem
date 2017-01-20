@@ -25,7 +25,7 @@ public class ConfigManager extends AConfigManager<BanItem>{
     public void addDefaults(){
         super.addDefaults();
 
-        this.mConfig.addDefault("BanItem.DefaultReason",BanData.getDefaultData().mReason,"新增禁用物品时,默认的禁用理由");
+        this.mConfig.addDefault("BanItem.DefaultReason",BanData.mDefaultReason,"新增禁用物品时,默认的禁用理由");
         this.mConfig.addDefault("BanItem.DefaultConfiscateOption",true,"新增禁用物品时,没收选项的默认值");
         this.mConfig.addDefaultComments("BanItem","BanItem插件主配置");
         this.mConfig.addDefault("BanItem.BlocksNotSetToAir",Function.asList(new String[]{Material.BEDROCK.name()}),"在进行方块检查时,不没收的地上方块,不支持子id","例如,ban了基岩,并且设置了没收","但是这样会导致在玩家右键基岩时,基岩方块会直接消失","所以只要把基岩方块的名字或者数字id添加到此处即可");
@@ -54,9 +54,8 @@ public class ConfigManager extends AConfigManager<BanItem>{
         CFG.cmd_color=this.mConfig.getString("Color.Command",CFG.cmd_color);
         CFG.cfg_color=this.mConfig.getString("Color.CfgWord",CFG.cfg_color);
         //BanItem.DefaultReason
-        BanData tData=BanData.getDefaultData();
-        tData.mReason=this.mConfig.getString("BanItem.DefaultReason",tData.mReason);
-        tData.mConfiscate=this.mConfig.getBoolean("BanItem.DefaultConfiscateOption",tData.mConfiscate);
+        BanData.mDefaultReason=this.mConfig.getString("BanItem.DefaultReason",BanData.mDefaultReason);
+        BanData.mDefaultConfiscate=this.mConfig.getBoolean("BanItem.DefaultConfiscateOption",BanData.mDefaultConfiscate);
         this.loadBlockMaterials(pSender);;
 
         this.reloadModles(pSender);
