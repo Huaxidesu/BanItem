@@ -38,12 +38,17 @@ public class WorldItemList extends ItemHandler{
     public HashMap<Material,ItemData> mBuildItems=new HashMap<>();
 
     public WorldItemList(ItemManager pItemMan,NoCaseKey pWorld){
-        super(pItemMan,pWorld,WorldItemList.getFile(pWorld),"1.0");
+        super(pItemMan,pWorld,WorldItemList.getFile(pWorld),ItemManager.mBanItemFileVersion);
 
         this.mItemType="禁用物品";
         this.mSimpleItem=false;
     }
 
+    @Override
+    protected boolean checkUpdate(){
+        return this.mItemMan.checkUpdate(this);
+    }
+    
     public void setConfig(CommandSender pSender,CommentedSection pSection){
         this.mInhert.clear();
         this.mBuildInhert.clear();
