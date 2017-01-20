@@ -3,15 +3,17 @@ package cc.bukkitPlugin.banitem.manager;
 import java.io.File;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Map;
 
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.BanItem;
+import cc.bukkitPlugin.banitem.api.Flag;
+import cc.bukkitPlugin.banitem.check.datanode.BanData;
 import cc.bukkitPlugin.banitem.check.datanode.ItemData;
 import cc.bukkitPlugin.banitem.check.itemlist.ItemHandler;
+import cc.bukkitPlugin.banitem.check.itemlist.ModelItemList;
 import cc.bukkitPlugin.banitem.check.itemlist.NBTItemList;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
@@ -34,13 +36,15 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
     /**偏好物品文件位置,末尾带{@link File#separator}*/
     public static final String PREFER_ITEM_DIR="PreferItemList"+File.separator;;
     public static final String NODE_INHERT_SETTING="InhertItemList";
+    /**禁用物品配置版本*/
+    public static final String mBanItemFileVersion="1.1";
 
     /**默认的世界配置*/
     public final WorldItemList mDefaultItemList;
     /**NBT物品配置*/
     public final NBTItemList mNBTItemList;
     /**自定义的Mod物品列表,key为去掉后缀的文件名,value为该文件的配置*/
-    private final HashMap<NoCaseKey,HashMap<Material,ItemData>> mPreferItemList=new HashMap<>();
+    private final HashMap<NoCaseKey,ModelItemList> mPreferItemList=new HashMap<>();
     /**对应世界的禁用物品*/
     public final HashMap<NoCaseKey,WorldItemList> mWorldsItems=new HashMap<>();
 
@@ -55,10 +59,12 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
         this.mNBTItemList=new NBTItemList(this);
     }
 
+    /**获取要在NBT中检索物品的物品列表*/
     public NBTItemList getNBTItemList(){
         return this.mNBTItemList;
     }
 
+    /**是否要在该物品的NBT中检索物品*/
     public boolean shouldCheckNBT(Material pMate,int pDamage){
         ItemData tItemData=this.getNBTItemList().getItemData(pMate);
         return tItemData!=null&&tItemData.shouldCheck(pDamage);
@@ -123,7 +129,7 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
         }
 
         // 读入自定义物品列表
-        HashMap<NoCaseKey,HashMap<Material,ItemData>> tPreferList=new HashMap<>();
+        HashMap<NoCaseKey,ModelItemList> tPreferList=new HashMap<>();
         File tLoadDir=new File(this.mPlugin.getDataFolder(),ItemManager.PREFER_ITEM_DIR+File.separator);
         if(tLoadDir.isDirectory()){
             File[] tFileList=tLoadDir.listFiles();
@@ -133,9 +139,9 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
                         continue;
                     String tListName=sFile.getName().substring(0,sFile.getName().length()-4);
                     NoCaseKey tKey=NoCaseKey.create(tListName);
-                    HashMap<Material,ItemData> tExistValue=this.mPreferItemList.remove(tKey);
+                    ModelItemList tExistValue=this.mPreferItemList.remove(tKey);
                     if(tExistValue==null){
-                        tExistValue=new HashMap<>();
+                        tExistValue=new ModelItemList(this,tListName);
                     }
                     tPreferList.put(tKey,tExistValue);
                 }
@@ -156,6 +162,34 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
         }
     }
 
+    public boolean checkUpdate(ItemHandler pItemHander){
+        String tVersion=pItemHander.getVersion();
+        boolean tUpdate=ItemManager.mBanItemFileVersion.compareTo(tVersion)!=0;
+        if(!tUpdate)
+            return false;
+        
+        if(tVersion.compareTo("1.0")==0){ //1.0-->1.1
+            tVersion="1.1";
+            CommentedYamlConfig tConfig=pItemHander.getConfig();
+            String tMulFlagsStr;
+            int oldFlagValue=Flag.getFlagValue(Flag.BREAK,Flag.CRAFT,Flag.HOLD,Flag.INTERACT,Flag.INV,Flag.PLACE,Flag.USE,Flag.USEINNBT);
+            for(String sKey : tConfig.getKeys(false)){
+                if(sKey.equals(AFileManager.SEC_CFG_VERSION))
+                    continue;
+                CommentedSection tItemSec=tConfig.getSection(sKey);
+                if(tItemSec!=null&&(tMulFlagsStr=tItemSec.getString(BanData.SEC_Flag))!=null){
+                    HashSet<Flag> tFlags=Flag.getMulFlags(tMulFlagsStr);
+                    int tFlagValue=Flag.getFlagValue(tFlags);
+                    if((tFlagValue&oldFlagValue)==tFlagValue){
+                        tItemSec.remove(BanData.SEC_Flag);
+                    }
+                }
+            }
+        }
+        pItemHander.updateVersion(tVersion);
+        return true;
+    }
+
     /**
      * 重载世界物品列表
      * @param pSender 命令发起者
@@ -173,21 +207,8 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
         }
 
         // 读入自定义物品列表
-        File tLoadDir=new File(this.mPlugin.getDataFolder(),ItemManager.PREFER_ITEM_DIR+File.separator);
-        CommentedYamlConfig tConfig=new CommentedYamlConfig();
-        Iterator<Map.Entry<NoCaseKey,HashMap<Material,ItemData>>> tIt=this.mPreferItemList.entrySet().iterator();
-        while(tIt.hasNext()){
-            Map.Entry<NoCaseKey,HashMap<Material,ItemData>> tEntry=tIt.next();
-            File tLoadFile=new File(tLoadDir,tEntry.getKey().getRawKey()+".yml");
-            if(tLoadFile.isFile()){
-                if(tConfig.loadFromFile(tLoadFile)){
-                    tEntry.getValue().clear();
-                    tEntry.getValue().putAll(this.loadItemFromConfig(tConfig,false));
-                    Log.info(pSender,"自定义列表 "+tEntry.getKey().getRawKey()+" 共载入 "+tEntry.getValue().size()+" 个禁用物品配置");
-                }
-            }else{
-                tIt.remove();
-            }
+        for(ModelItemList sModelItem : this.mPreferItemList.values()){
+            sModelItem.reloadConfig(pSender);
         }
 
         this.buildEqualItemList(pSender);
@@ -204,8 +225,10 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
         }
     }
 
+    /**获取自定义列表的物品*/
     public HashMap<Material,ItemData> getPreferListItem(NoCaseKey pListName){
-        return this.mPreferItemList.get(pListName);
+        ModelItemList tModelItem=this.mPreferItemList.get(pListName);
+        return tModelItem==null?null:tModelItem.mItems;
     }
 
     /**
@@ -257,7 +280,7 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
                 continue;
             Material tMate=ItemManager.getMaterial(sItemkey);
             if(tMate==null){
-                Log.warn("配置项物品 "+sItemkey+" 不存在,将会在下次保存时移除");
+                Log.warn("配置项物品 "+sItemkey+" 不存在");
                 continue;
             }
 
