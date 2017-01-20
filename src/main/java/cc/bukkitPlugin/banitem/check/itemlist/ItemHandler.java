@@ -65,8 +65,10 @@ public class ItemHandler extends AFileManager<BanItem>{
         if(!super.reloadConfig(pSender))
             return false;
 
+        this.checkUpdate();
         this.mItems.clear();
         this.mItems.putAll(this.mItemMan.loadItemFromConfig(this.mConfig,this.mSimpleItem));
+        this.saveConfig(pSender,false);
         return true;
     }
 
