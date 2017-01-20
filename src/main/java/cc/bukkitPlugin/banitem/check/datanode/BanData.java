@@ -26,7 +26,8 @@ public class BanData implements Cloneable{
     public static final String SEC_Flag="Flags";
 
     public static String mDefaultReason="该物品已经被禁用";
-    public static final Set<Flag> mDefaultFlags=new HashSet<>(Function.asList(Flag.values()));
+    public static boolean mDefaultConfiscate=true;
+    public static final Set<Flag> mDefaultFlags=Collections.unmodifiableSet(new HashSet<>(Function.asList(Flag.values())));
     /**默认样式*/
     private static BanData mRoot=new BanData(){
 
@@ -37,21 +38,17 @@ public class BanData implements Cloneable{
 
         @Override
         public boolean isConfiscate(){
-            return true;
+            return BanData.mDefaultConfiscate;
         }
 
         @Override
         public Set<Flag> getFlags(){
-            return Collections.unmodifiableSet(BanData.mDefaultFlags);
+            return BanData.mDefaultFlags;
         }
 
         @Override
         public int getFlagValue(){
-            if(Flag.values().length==0){
-                return 0;
-            }else{
-                return (int)Math.pow(2,Flag.values().length-1);
-            }
+            return Flag.getFullFlagValue();
         }
 
         @Override
@@ -76,14 +73,6 @@ public class BanData implements Cloneable{
         mRoot.mReason="该物品已经被禁用";
         mRoot.setFlags(Function.asList(Flag.values()));
         mRoot.mConfiscate=true;
-    }
-
-    /**
-     * 获取默认Ban数据,只用于设置配置的默认数据
-     */
-    @Deprecated
-    public static BanData getDefaultData(){
-        return BanData.mRoot;
     }
 
     @Override
