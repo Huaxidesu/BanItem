@@ -1,7 +1,9 @@
 package cc.bukkitPlugin.banitem.api;
 
 import java.util.Collection;
+import java.util.HashSet;
 
+import cc.bukkitPlugin.util.Function;
 import cc.bukkitPlugin.util.StringUtil;
 
 public enum Flag{
@@ -40,12 +42,24 @@ public enum Flag{
 
     public static int getFullFlagValue(){
         if(Flag.mFullFlagValue==0){
-            Flag.mFullFlagValue=1;
-            for(Flag sFlag : Flag.values()){
-                Flag.mFullFlagValue|=1<<sFlag.ordinal();
-            }
+            Flag.mFullFlagValue=Flag.getFlagValue(Flag.values());
         }
         return Flag.mFullFlagValue;
+    }
+    
+    /**根据提供的Flag值计算FlagValue*/
+    public static int getFlagValue(Flag...pFlags){
+        return Flag.getFlagValue(Function.asList(pFlags));
+    }
+    
+    public static int getFlagValue(Collection<Flag> pFlags){
+        int tFlagValue=0;
+        if(Function.isNotEmpty(pFlags)){
+            for(Flag sFlag : pFlags){
+                tFlagValue|=1<<sFlag.ordinal();
+            }
+        }
+        return tFlagValue;
     }
     
     public static boolean isFullFlag(Collection<Flag> pFlags){
@@ -60,6 +74,29 @@ public enum Flag{
         return true;
     }
     
+    /**
+     * 从字符串中读取多个Flag,每个Flag用逗号分隔
+     * <p>错误的Flag名,函数中不会报错</p>
+     * @param pMulFlagStr           多个Flag连接的字符串
+     * @return                      成功转换的Flag
+     */
+    public static HashSet<Flag> getMulFlags(String pMulFlagStr){
+        HashSet<Flag> tFlags=new HashSet<>();
+        if(!StringUtil.isBlank(pMulFlagStr)){
+            for(String sFlagStr : StringUtil.splitNoEmpty(pMulFlagStr,',')){
+                Flag tFlag=Flag.getFlag(sFlagStr.trim());
+                if(tFlag!=null){
+                    tFlags.add(tFlag);
+                }
+            }
+        }
+        return tFlags;
+    }
+    
+    /**
+     * 根据Flag名字获取Flag
+     * @return                      成功转换的Flag或null
+     */
     public static Flag getFlag(String pFlagName){
         if(StringUtil.isEmpty(pFlagName))
             return null;
