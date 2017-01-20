@@ -19,6 +19,8 @@ public enum Flag{
     INV("inv"),
     /**放置方块*/
     PLACE("place"),
+    /**捡起东西*/
+    PICKUP("pickup"),
     /**右键物品*/
     USE("use"),
     /**在NBT中左右键*/
