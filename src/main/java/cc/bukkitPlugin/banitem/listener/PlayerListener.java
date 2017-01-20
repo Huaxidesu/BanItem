@@ -170,13 +170,13 @@ public class PlayerListener extends APreventListener implements IConfigModel{
             return;
 
         Player tPlayer=pEvent.getPlayer();
-        if(this.getPermissionMan().hasHighPermission(tPlayer,Flag.INV))
+        if(this.getPermissionMan().hasHighPermission(tPlayer,Flag.INV,Flag.DROP))
             return;
 
         ItemCheck tItemCheck=this.getItemChecker();
         WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tPlayer.getWorld().getName()));
 
-        if((tCheckResult=tItemCheck.checkExist(tPlayer,tItem,tWorldItems,Flag.INV)).mFind){
+        if((tCheckResult=tItemCheck.checkExist(tPlayer,tItem,tWorldItems,Flag.INV,Flag.DROP)).mFind){
             pEvent.setCancelled(true);
             if(tCheckResult.mCheckedData.isConfiscate()){
                 pEvent.getItemDrop().setItemStack(null);
@@ -184,7 +184,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
             return;
         }
-        if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.INV)).mFind){
+        if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.INV,Flag.DROP)).mFind){
             pEvent.setCancelled(true);
             if(tCheckResult.mCheckedData.isConfiscate()){
                 if(tItemCheck.isRemoveItemFromNBT()){
