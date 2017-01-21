@@ -120,7 +120,7 @@ public class PermissionMan extends AManager<BanItem> implements IConfigModel{
                 }
                 // 耐久节点
                 if(!this.mCheckItemDamage||pDamage==null)
-                    return false;
+                    continue;
                 node=node+"@"+pDamage;
                 if(checked=pPlayer.hasPermission(node)){
                     break;
@@ -145,7 +145,7 @@ public class PermissionMan extends AManager<BanItem> implements IConfigModel{
             }
             // 耐久节点
             if(!this.mCheckItemDamage||pDamage==null)
-                return false;
+                continue;
             node=node+"@"+pDamage;
             if(pPlayer.hasPermission(node)){
                 return true;
