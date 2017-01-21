@@ -263,6 +263,8 @@ public class BanData implements Cloneable{
             return false;
         if(Function.isNotEmpty(pFlags)){
             PermissionMan tMan=BanItem.getInstance().getManager(PermissionMan.class);
+            if(tMan.hasAllLowPermission(pPlayer,pMate,pDamage))
+                return true;
             for(Flag sFlag : pFlags){
                 if((this.getFlagValue()&(1<<sFlag.ordinal()))!=0){
                     if(!tMan.hasHighPermission(pPlayer,sFlag)&&!tMan.hasLowPermission(pPlayer,pMate,pDamage,sFlag))

@@ -132,4 +132,25 @@ public class PermissionMan extends AManager<BanItem> implements IConfigModel{
 
         return true;
     }
+    
+    public boolean hasAllLowPermission(Player pPlayer,Material pType,Integer pDamage){
+     // 物品节点
+        if(!this.mCheckItemId)
+            return false;
+
+        for(String sTypeNames : new String[]{pType.name(),pType.getId()+""}){
+            String node=this.mPlugin.getName()+".bypass.*."+sTypeNames;
+            if(pPlayer.hasPermission(node)){
+                return true;
+            }
+            // 耐久节点
+            if(!this.mCheckItemDamage||pDamage==null)
+                return false;
+            node=node+"@"+pDamage;
+            if(pPlayer.hasPermission(node)){
+                return true;
+            }
+        }
+        return false;
+    }
 }
