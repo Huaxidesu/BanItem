@@ -280,6 +280,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
 
         if((tCheckResult=tItemCheck.checkExist(tPlayer,tItem,tWorldItems,Flag.INV,Flag.PICKUP)).mFind){
             pEvent.setCancelled(true);
+            pEvent.getItem().setPickupDelay(20);
             if(tCheckResult.mCheckedData.isConfiscate())
                 pEvent.getItem().remove();
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
@@ -287,6 +288,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
         }
         if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.INV,Flag.PICKUP)).mFind){
             pEvent.setCancelled(true);
+            pEvent.getItem().setPickupDelay(20);
             if(tCheckResult.mCheckedData.isConfiscate()){
                 if(tItemCheck.isRemoveItemFromNBT()){
                     pEvent.getItem().setItemStack(tCheckResult.mHandledItem);
