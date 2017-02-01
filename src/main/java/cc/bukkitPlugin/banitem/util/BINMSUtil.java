@@ -17,7 +17,7 @@ public class BINMSUtil extends NMSUtil{
     public static final Method method_NMSTileEntity_readFromNBT;
 
     static{
-      //Block writeToNBT>>banitem
+        //Block writeToNBT>>banitem
         Class<?> clazz_CraftWorld=ClassUtil.getCBTClass("CraftWorld");
         method_CraftWorld_getTileEntityAt=ClassUtil.getMethod(clazz_CraftWorld,"getTileEntityAt",new Class<?>[]{int.class,int.class,int.class});
         Class<?> clazz_TileEntity=method_CraftWorld_getTileEntityAt.getReturnType();
@@ -28,7 +28,7 @@ public class BINMSUtil extends NMSUtil{
         ArrayList<Method> tms=ClassUtil.getUnknowMethod(clazz_TileEntity,void.class,clazz_NBTTagCompound);
         ClassUtil.invokeMethod(tObj_TileEntityChest,tms.get(0),tObj_NBTTagCompound);
         int tPos=0;
-        if(tms.size()==1){  //1.9及以上
+        if(tms.size()==1){ //1.9及以上
             method_NMSTileEntity_readFromNBT=tms.get(0);
             tms=ClassUtil.getUnknowMethod(clazz_TileEntity,clazz_NBTTagCompound,clazz_NBTTagCompound);
             tPos=0;
@@ -39,7 +39,7 @@ public class BINMSUtil extends NMSUtil{
                 tPos++;
             }
             method_NMSTileEntity_writeToNBT=tms.get(tPos);
-        }else{  //1.8及以下
+        }else{ //1.8及以下
             if(NBTUtil.getNBTTagMapFromTag(tObj_NBTTagCompound).isEmpty())
                 tPos=0;
             else tPos=1;
@@ -76,8 +76,10 @@ public class BINMSUtil extends NMSUtil{
         if(pBlock==null)
             return null;
         Object craftWorld=pBlock.getWorld();
-        return ClassUtil.invokeMethod(craftWorld,BINMSUtil.method_CraftWorld_getTileEntityAt,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()
-        });
+        if(BINMSUtil.method_CraftWorld_getTileEntityAt.getDeclaringClass().isInstance(craftWorld)){
+            return ClassUtil.invokeMethod(craftWorld,BINMSUtil.method_CraftWorld_getTileEntityAt,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()});
+        }
+        return null;
     }
 
     /**
