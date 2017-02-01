@@ -23,7 +23,7 @@ public class NBTData extends BanData implements Comparable<NBTData>{
     @Override
     public NBTData clone(){
         NBTData tData=(NBTData)super.clone();
-        tData.mNBTValue=this.mNBTValue.clone();
+        tData.mNBTValue=this.mNBTValue==null?null:this.mNBTValue.clone();
         return tData;
     }
 
@@ -75,7 +75,9 @@ public class NBTData extends BanData implements Comparable<NBTData>{
         if(this.mNBTLabel!=null){
             super.save(pSender,pSection);
             pSection.set(SEC_NBT_LABEL,this.mNBTLabel);
-            pSection.set(SEC_NBT_VALUE,this.mNBTValue.getRawValue());
+            if(this.mNBTValue!=null){
+                pSection.set(SEC_NBT_VALUE,this.mNBTValue.getRawValue());
+            }
             return true;
         }else return false;
     }
