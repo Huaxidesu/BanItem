@@ -4,6 +4,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Map;
 
+import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 
 import cc.bukkitPlugin.util.ClassUtil;
@@ -51,7 +52,9 @@ public class BINMSUtil extends NMSUtil{
 
     /**
      * 获取方块的NBT的的值域Map
-     * @param pBlock 方块,可以为null
+     * 
+     * @param pBlock
+     *            方块,可以为null
      * @return 可能为null
      */
     public static Map<String,Object> getNBTTagMapFromBlock(Block pBlock){
@@ -60,7 +63,9 @@ public class BINMSUtil extends NMSUtil{
 
     /**
      * 获取Bukkit方块的NBT标签
-     * @param pBlock Bukkit方块实例
+     * 
+     * @param pBlock
+     *            Bukkit方块实例
      * @return NBTTagCompound实例或者null
      */
     public static Object getNBTTagCompound(Block pBlock){
@@ -69,7 +74,9 @@ public class BINMSUtil extends NMSUtil{
 
     /**
      * 获取指定位置方块的TileEntity
-     * @param pBlock 方块
+     * 
+     * @param pBlock
+     *            方块
      * @return TileEntity实例或null
      */
     public static Object getTileEntity(Block pBlock){
@@ -77,14 +84,24 @@ public class BINMSUtil extends NMSUtil{
             return null;
         Object craftWorld=pBlock.getWorld();
         if(BINMSUtil.method_CraftWorld_getTileEntityAt.getDeclaringClass().isInstance(craftWorld)){
-            return ClassUtil.invokeMethod(craftWorld,BINMSUtil.method_CraftWorld_getTileEntityAt,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()});
+            if(Bukkit.isPrimaryThread()){
+                return ClassUtil.invokeMethod(craftWorld,BINMSUtil.method_CraftWorld_getTileEntityAt,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()});
+            }else{
+                try{
+                    BINMSUtil.method_CraftWorld_getTileEntityAt.invoke(craftWorld,pBlock.getX(),pBlock.getY(),pBlock.getZ());
+                }catch(Throwable exp){
+                    // ignore
+                }
+            }
         }
         return null;
     }
 
     /**
      * 获取TileEntity实例的NBT信息
-     * @param pObj TileEntity实例
+     * 
+     * @param pObj
+     *            TileEntity实例
      * @return NBTTagCompound实例或null
      */
     public static Object getTileEntityNBT(Object pBlockTileEntity,boolean pRemoveIdPos){
