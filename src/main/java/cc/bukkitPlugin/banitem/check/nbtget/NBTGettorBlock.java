@@ -16,7 +16,7 @@ public class NBTGettorBlock extends ANBTGettor{
     public Object getNBT(){
         if(!this.mInitNBT){
             this.mInitNBT=true;
-            this.mNBT=BINMSUtil.getTileEntity(this.mBlock);
+            this.mNBT=BINMSUtil.getNBTTagCompound(this.mBlock);
         }
         return this.mNBT;
     }
