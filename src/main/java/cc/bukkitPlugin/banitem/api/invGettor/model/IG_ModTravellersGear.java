@@ -69,7 +69,7 @@ public class IG_ModTravellersGear implements IInvGettor{
             if(enityPlayer==null)
                 return null;
 
-            tInvs.add(new NMSContentInventory(this,pPlayer,(Object[])ClassUtil.invokeStaticMethod(this.method_TravellersGearAPI_getExtendedInventory,enityPlayer)));
+            tInvs.add(new NMSContentInventory(this,pPlayer,(Object[])ClassUtil.invokeMethod(null,this.method_TravellersGearAPI_getExtendedInventory,enityPlayer)));
         }catch(Throwable exp){
             Log.severe("获取玩家的旅行者装备背包时发生了错误",exp);
         }
@@ -90,7 +90,7 @@ public class IG_ModTravellersGear implements IInvGettor{
             if(enityPlayer==null)
                 return;
 
-            ClassUtil.invokeStaticMethod(this.method_TravellersGearAPI_setExtendedInventory,new Object[]{enityPlayer,pNMSItems});
+            ClassUtil.invokeMethod(null,this.method_TravellersGearAPI_setExtendedInventory,new Object[]{enityPlayer,pNMSItems});
 
         }catch(Throwable exp){
             Log.severe("设置玩家的旅行者装备背包的内容时发生了错误",exp);

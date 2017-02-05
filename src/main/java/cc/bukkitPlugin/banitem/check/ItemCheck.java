@@ -202,7 +202,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                 if(tCheckResult.mFind){
                     if(tCheckResult.mCheckedData.isConfiscate()&&this.isRemoveItemFromNBT()){
                         ClassUtil.setFieldValue(tNMSItem,BINMSUtil.field_NMSItemStack_tag,tNBTTag);
-                        tCheckResult.mHandledItem=(ItemStack)ClassUtil.invokeStaticMethod(BINMSUtil.method_CraftItemStack_asCraftMirror,tNMSItem);
+                        tCheckResult.mHandledItem=(ItemStack)ClassUtil.invokeMethod(null,BINMSUtil.method_CraftItemStack_asCraftMirror,tNMSItem);
                     }
                     return tCheckResult;
                 }
