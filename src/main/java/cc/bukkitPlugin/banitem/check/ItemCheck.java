@@ -23,6 +23,10 @@ import cc.bukkitPlugin.banitem.check.datanode.DamageData;
 import cc.bukkitPlugin.banitem.check.datanode.ItemData;
 import cc.bukkitPlugin.banitem.check.datanode.NBTData;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
+import cc.bukkitPlugin.banitem.check.nbtget.ANBTGettor;
+import cc.bukkitPlugin.banitem.check.nbtget.NBTGettorBlock;
+import cc.bukkitPlugin.banitem.check.nbtget.NBTGettorDirect;
+import cc.bukkitPlugin.banitem.check.nbtget.NBTGettorItem;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
 import cc.bukkitPlugin.banitem.util.BINMSUtil;
@@ -101,7 +105,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
         return this.mItemManager;
     }
 
-    private CheckResult checkItem(Player pPlayer,ItemData tItemData,Collection<Integer> pDamages,Flag[] pFlags,Object pNBTTag){
+    private CheckResult checkItem(Player pPlayer,ItemData tItemData,Collection<Integer> pDamages,Flag[] pFlags,ANBTGettor pNBTGettor){
         if(tItemData==null||Function.isEmpty(pDamages))
             return CheckResult.notFind();
 
@@ -120,7 +124,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                         return CheckResult.find(tDamageData);
                     }
                 }else{
-                    Map<String,Object> tNBTContents=NBTUtil.getNBTTagMapFromTag(pNBTTag);
+                    Map<String,Object> tNBTContents=NBTUtil.getNBTTagMapFromTag(pNBTGettor.getNBT());
                     if(tNBTContents==null||tNBTContents.isEmpty())
                         continue;
 
@@ -152,11 +156,8 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
      * @param pFlags            检查的权限
      * @return                  检查结果
      */
-    public CheckResult checkExist(Player pPlayer,Material pMate,int pDamage,Object pTag,WorldItemList pWorldItems,Flag...pFlags){
-        if(Function.isEmpty(pFlags))
-            return CheckResult.notFind();
-
-        return checkItem(pPlayer,pWorldItems.getItemData(pMate),Function.asList(new Integer[]{-1,pDamage}),pFlags,pTag);
+    public CheckResult checkExist(Player pPlayer,Material pMate,int pDamage,ANBTGettor pNBTGettor,WorldItemList pWorldItems,Flag...pFlags){
+        return checkItem(pPlayer,pWorldItems.getItemData(pMate),Function.asList(new Integer[]{-1,pDamage}),pFlags,pNBTGettor);
     }
 
     /**
@@ -175,7 +176,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
         if(!CCBukkit.isValidItem(pItem))
             return CheckResult.notFind();
 
-        return checkExist(pPlayer,pItem.getType(),pItem.getDurability(),NBTUtil.getNBTTagCompound(pItem),pWorldItems,pFlags);
+        return checkExist(pPlayer,pItem.getType(),pItem.getDurability(),new NBTGettorItem(pItem),pWorldItems,pFlags);
     }
 
     /**
@@ -227,7 +228,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
         if(!CCBukkit.isValidBlock(pBlock)||Function.isEmpty(pFlags))
             return CheckResult.notFind();
 
-        return checkExist(pPlayer,pBlock.getType(),pBlock.getData(),BINMSUtil.getNBTTagCompound(pBlock),pWorldItems,pFlags);
+        return checkExist(pPlayer,pBlock.getType(),pBlock.getData(),new NBTGettorBlock(pBlock),pWorldItems,pFlags);
     }
 
     public boolean isFullFlagAndConfiscateBlock(Block pBlock,ItemData pItemData){
@@ -459,8 +460,9 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
 
             if(!tFindMates.isEmpty()&&!tFindDamages.isEmpty()){ // 本层发现物品,检查是否为禁用物品,如果不是,尝试深度搜索
                 tFindDamages.add(-1);
+                NBTGettorDirect tNBTGettor=new NBTGettorDirect(tItemNBTTag);
                 for(ItemData sItemData : tFindMates){
-                    CheckResult tResult=checkItem(pPlayer,sItemData,tFindDamages,pFlags,tItemNBTTag);
+                    CheckResult tResult=checkItem(pPlayer,sItemData,tFindDamages,pFlags,tNBTGettor);
                     if(tResult.mFind){
                         tResult.mDeep=pDeep;
                         return tResult;
