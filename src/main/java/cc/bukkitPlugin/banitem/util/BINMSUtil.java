@@ -27,7 +27,7 @@ public class BINMSUtil extends NMSUtil{
         Object tObj_TileEntityChest=ClassUtil.getInstance(clazz_TileEntityChest);
         Object tObj_NBTTagCompound=ClassUtil.getInstance(clazz_NBTTagCompound);
         ArrayList<Method> tms=ClassUtil.getUnknowMethod(clazz_TileEntity,void.class,clazz_NBTTagCompound);
-        ClassUtil.invokeMethod(tObj_TileEntityChest,tms.get(0),tObj_NBTTagCompound);
+        ClassUtil.invokeMethod(tms.get(0),tObj_TileEntityChest,tObj_NBTTagCompound);
         int tPos=0;
         if(tms.size()==1){ //1.9及以上
             method_NMSTileEntity_readFromNBT=tms.get(0);
@@ -85,7 +85,7 @@ public class BINMSUtil extends NMSUtil{
         Object craftWorld=pBlock.getWorld();
         if(BINMSUtil.method_CraftWorld_getTileEntityAt.getDeclaringClass().isInstance(craftWorld)){
             if(Bukkit.isPrimaryThread()){
-                return ClassUtil.invokeMethod(craftWorld,BINMSUtil.method_CraftWorld_getTileEntityAt,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()});
+                return ClassUtil.invokeMethod(BINMSUtil.method_CraftWorld_getTileEntityAt,craftWorld,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()});
             }else{
                 try{
                     BINMSUtil.method_CraftWorld_getTileEntityAt.invoke(craftWorld,pBlock.getX(),pBlock.getY(),pBlock.getZ());
@@ -108,7 +108,7 @@ public class BINMSUtil extends NMSUtil{
         if(!method_CraftWorld_getTileEntityAt.getReturnType().isInstance(pBlockTileEntity))
             return null;
         Object tObj_NBTTagCompound=ClassUtil.getInstance(clazz_NBTTagCompound);
-        ClassUtil.invokeMethod(pBlockTileEntity,method_NMSTileEntity_writeToNBT,tObj_NBTTagCompound);
+        ClassUtil.invokeMethod(BINMSUtil.method_NMSTileEntity_writeToNBT,pBlockTileEntity,tObj_NBTTagCompound);
         if(pRemoveIdPos){
             Map<String,Object> tContent=NBTUtil.getNBTTagMapFromTag(tObj_NBTTagCompound);
             tContent.remove("x");

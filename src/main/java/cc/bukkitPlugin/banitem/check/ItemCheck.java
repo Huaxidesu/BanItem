@@ -203,7 +203,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                 if(tCheckResult.mFind){
                     if(tCheckResult.mCheckedData.isConfiscate()&&this.isRemoveItemFromNBT()){
                         ClassUtil.setFieldValue(tNMSItem,BINMSUtil.field_NMSItemStack_tag,tNBTTag);
-                        tCheckResult.mHandledItem=(ItemStack)ClassUtil.invokeMethod(null,BINMSUtil.method_CraftItemStack_asCraftMirror,tNMSItem);
+                        tCheckResult.mHandledItem=(ItemStack)ClassUtil.invokeMethod(BINMSUtil.method_CraftItemStack_asCraftMirror,null,tNMSItem);
                     }
                     return tCheckResult;
                 }
@@ -295,7 +295,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                 CheckResult tCheckResult=isListItemInNBT(pPlayer,tNBTTag,0,pWorldItems,pFlags);
                 if(tCheckResult.mFind){
                     if(tCheckResult.mCheckedData.isConfiscate()&&this.isRemoveItemFromNBT()){
-                        ClassUtil.invokeMethod(tNMSTileEntity,BINMSUtil.method_NMSTileEntity_readFromNBT,tNBTTag);
+                        ClassUtil.invokeMethod(BINMSUtil.method_NMSTileEntity_readFromNBT,tNMSTileEntity,tNBTTag);
                     }
                     return tCheckResult;
                 }

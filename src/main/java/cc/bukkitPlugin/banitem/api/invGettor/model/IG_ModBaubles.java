@@ -61,11 +61,11 @@ public class IG_ModBaubles implements IInvGettor{
             return null;
 
         try{
-            Object enityPlayer=ClassUtil.invokeMethod(pPlayer,NMSUtil.method_CraftPlayer_getHandle);
+            Object enityPlayer=ClassUtil.invokeMethod(NMSUtil.method_CraftPlayer_getHandle,pPlayer);
             if(enityPlayer==null)
                 return null;
 
-            Object tNMSInventory=ClassUtil.invokeMethod(null,method_BaublesApi_getBaubles,enityPlayer);
+            Object tNMSInventory=ClassUtil.invokeMethod(method_BaublesApi_getBaubles,null,enityPlayer);
             if(tNMSInventory==null)
                 return null;
             Inventory tInv=(Inventory)ClassUtil.getInstance(NMSUtil.clazz_CraftInventory,NMSUtil.clazz_IInventory,tNMSInventory);

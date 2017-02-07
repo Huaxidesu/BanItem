@@ -65,14 +65,14 @@ public class IG_ModTConstruct implements IInvGettor{
             return null;
 
         try{
-            Object enityPlayer=ClassUtil.invokeMethod(pPlayer,NMSUtil.method_CraftPlayer_getHandle);
+            Object enityPlayer=ClassUtil.invokeMethod(NMSUtil.method_CraftPlayer_getHandle,pPlayer);
             if(enityPlayer==null)
                 return null;
 
-            Object invWrapper=ClassUtil.invokeMethod(null,method_TConstructAPI_getInventoryWrapper,enityPlayer);
+            Object invWrapper=ClassUtil.invokeMethod(method_TConstructAPI_getInventoryWrapper,null,enityPlayer);
             HashSet<Object> NMSInvs=new HashSet<>();
-            NMSInvs.add(ClassUtil.invokeMethod(invWrapper,method_IPlayerExtendedInventoryWrapper_getKnapsackInventory,enityPlayer));
-            NMSInvs.add(ClassUtil.invokeMethod(invWrapper,method_IPlayerExtendedInventoryWrapper_getAccessoryInventory,enityPlayer));
+            NMSInvs.add(ClassUtil.invokeMethod(method_IPlayerExtendedInventoryWrapper_getKnapsackInventory,invWrapper,enityPlayer));
+            NMSInvs.add(ClassUtil.invokeMethod(method_IPlayerExtendedInventoryWrapper_getAccessoryInventory,invWrapper,enityPlayer));
             HashSet<Inventory> tInvs=new HashSet<>();
             for(Object sNMSInv : NMSInvs){
                 if(sNMSInv==null)
