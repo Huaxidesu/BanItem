@@ -55,7 +55,9 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
 
     /**
      * 根据字符串获取材料类型
-     * @param value 字符串
+     * 
+     * @param value
+     *            字符串
      * @return 肯定不为null
      */
     private static Material getMaterial(String value){
@@ -115,10 +117,11 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
             }
             return CheckResult.find(tItemData);
         }
+        HashSet<DamageData> tChecked=new HashSet<>();
         DamageData tDamageData;
         for(int sCheckDamage : pDamages){
-            tDamageData=tItemData.mDamages.get(sCheckDamage);
-            if(tDamageData!=null){
+            tDamageData=tItemData.getByDamage(sCheckDamage);
+            if(tDamageData!=null&&tChecked.add(tDamageData)){
                 if(tDamageData.mTypeNBT.isEmpty()){
                     if(!tDamageData.hasMatchedFlagsPermission(pPlayer,tItemData.mMaterial,sCheckDamage,pFlags)){
                         return CheckResult.find(tDamageData);
@@ -151,13 +154,17 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
      * 检查结果存放在{@link CheckResult#mFind}中<br>
      * 检查到的禁用配置存放在{@link CheckResult#mCheckedData}中<br>
      * </p>
-     * @param pItem             检查的物品,可以为null
-     * @param pWorldItems       禁用的物品列表
-     * @param pFlags            检查的权限
-     * @return                  检查结果
+     * 
+     * @param pItem
+     *            检查的物品,可以为null
+     * @param pWorldItems
+     *            禁用的物品列表
+     * @param pFlags
+     *            检查的权限
+     * @return 检查结果
      */
     public CheckResult checkExist(Player pPlayer,Material pMate,int pDamage,ANBTGettor pNBTGettor,WorldItemList pWorldItems,Flag...pFlags){
-        return checkItem(pPlayer,pWorldItems.getItemData(pMate),Function.asList(new Integer[]{-1,pDamage}),pFlags,pNBTGettor);
+        return checkItem(pPlayer,pWorldItems.getItemData(pMate),Function.asList(new Integer[]{pDamage}),pFlags,pNBTGettor);
     }
 
     /**
@@ -167,10 +174,14 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
      * 检查结果存放在{@link CheckResult#mFind}中<br>
      * 检查到的禁用配置存放在{@link CheckResult#mCheckedData}中<br>
      * </p>
-     * @param pItem             检查的物品,可以为null
-     * @param pWorldItems       禁用的物品列表
-     * @param pFlags            检查的权限
-     * @return                  检查结果
+     * 
+     * @param pItem
+     *            检查的物品,可以为null
+     * @param pWorldItems
+     *            禁用的物品列表
+     * @param pFlags
+     *            检查的权限
+     * @return 检查结果
      */
     public CheckResult checkExist(Player pPlayer,ItemStack pItem,WorldItemList pWorldItems,Flag...pFlags){
         if(!CCBukkit.isValidItem(pItem))
@@ -186,10 +197,14 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
      * 检查结果存放在{@link CheckResult#mFind}中<br>
      * 检查到的禁用配置存放在{@link CheckResult#mCheckedData}中<br>
      * </p>
-     * @param pItem             检查的物品,可以为null
-     * @param pWorldItems       禁用的物品列表
-     * @param pFlags            检查的权限
-     * @return                  检查结果
+     * 
+     * @param pItem
+     *            检查的物品,可以为null
+     * @param pWorldItems
+     *            禁用的物品列表
+     * @param pFlags
+     *            检查的权限
+     * @return 检查结果
      */
     public CheckResult checkExistInNBT(Player pPlayer,ItemStack pItem,WorldItemList pWorldItems,Flag...pFlags){
         if(!CCBukkit.isValidItem(pItem)||Function.isEmpty(pFlags))
@@ -219,10 +234,14 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
      * 检查结果存放在{@link CheckResult#mFind}中<br>
      * 检查到的禁用配置存放在{@link CheckResult#mCheckedData}中<br>
      * </p>
-     * @param pBlock            检查的方块,可以为null
-     * @param pWorldItems       禁用的物品列表
-     * @param pFlags            检查的权限
-     * @return                  检查结果
+     * 
+     * @param pBlock
+     *            检查的方块,可以为null
+     * @param pWorldItems
+     *            禁用的物品列表
+     * @param pFlags
+     *            检查的权限
+     * @return 检查结果
      */
     public CheckResult checkExist(Player pPlayer,Block pBlock,WorldItemList pWorldItems,Flag...pFlags){
         if(!CCBukkit.isValidBlock(pBlock)||Function.isEmpty(pFlags))
@@ -279,10 +298,14 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
      * 检查结果存放在{@link CheckResult#mFind}中<br>
      * 检查到的禁用配置存放在{@link CheckResult#mCheckedData}中<br>
      * </p>
-     * @param pBlock            检查的方块,可以为null
-     * @param pWorldItems       禁用的物品列表
-     * @param pFlags            检查的权限
-     * @return                  检查结果
+     * 
+     * @param pBlock
+     *            检查的方块,可以为null
+     * @param pWorldItems
+     *            禁用的物品列表
+     * @param pFlags
+     *            检查的权限
+     * @return 检查结果
      */
     public CheckResult checkExistInNBT(Player pPlayer,Block pBlock,WorldItemList pWorldItems,Flag...pFlags){
         if(!this.mCheckBanItemInBlockNBT||!CCBukkit.isValidBlock(pBlock)||Function.isEmpty(pFlags))
@@ -309,8 +332,11 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
      * <p>
      * 此函数会检查玩家是否有权跳过该检查
      * </p>
-     * @param pPlayer       被检查的玩家
-     * @param pSender       发送检查消息给谁,如果为null,发送给控制台
+     * 
+     * @param pPlayer
+     *            被检查的玩家
+     * @param pSender
+     *            发送检查消息给谁,如果为null,发送给控制台
      */
     synchronized public void checkPlayerInv(Player pPlayer,CommandSender pSender){
         if(pPlayer==null||!pPlayer.isOnline())
@@ -373,7 +399,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
         }
     }
 
-    /**是不是物品Id的NBT key*/
+    /** 是不是物品Id的NBT key */
     private boolean isKeyOfId(String pKey){
         if(StringUtil.isEmpty(pKey))
             return false;
@@ -397,11 +423,16 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
      * 检查类型存放在{@link CheckResult#mCheckedType}中
      * 禁用原因存放在{@link CheckResult#mReason}中
      * </p>
-     * @param pNBTTag           要检查的NBT,可以为null
-     * @param pDeep             当前检查的深度
-     * @param pWorldItems       检查的物品列表
-     * @param pFlags            检查的权限
-     * @return                  检查结果
+     * 
+     * @param pNBTTag
+     *            要检查的NBT,可以为null
+     * @param pDeep
+     *            当前检查的深度
+     * @param pWorldItems
+     *            检查的物品列表
+     * @param pFlags
+     *            检查的权限
+     * @return 检查结果
      */
     public CheckResult isListItemInNBT(Player pPlayer,Object pNBTTag,int pDeep,WorldItemList pWorldItems,Flag[] pFlags){
         if(pNBTTag==null)
@@ -410,13 +441,13 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
             Map<String,Object> tNBTContents=NBTUtil.getNBTTagMapFromTag(pNBTTag);
             if(tNBTContents==null||tNBTContents.isEmpty())
                 return CheckResult.notFind(); // 不存在NBT值
-            /**存储找到的物品的Damage值*/
+            /** 存储找到的物品的Damage值 */
             HashSet<Integer> tFindDamages=new HashSet<>();
-            /**存储找到的物品ID列表*/
+            /** 存储找到的物品ID列表 */
             HashSet<ItemData> tFindMates=new HashSet<>();
-            /**物品的NBT,用于首层NBT禁用特殊物品时使用*/
+            /** 物品的NBT,用于首层NBT禁用特殊物品时使用 */
             Object tItemNBTTag=null;
-            /**用于广度优先,如果横向搜索到则返回,否则加深*/
+            /** 用于广度优先,如果横向搜索到则返回,否则加深 */
             HashMap<String,Object> tContainerTags=new HashMap<>();
             for(Map.Entry<String,Object> sEntry : tNBTContents.entrySet()){
                 String tNBTLabel=sEntry.getKey();
@@ -459,7 +490,6 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
             }
 
             if(!tFindMates.isEmpty()&&!tFindDamages.isEmpty()){ // 本层发现物品,检查是否为禁用物品,如果不是,尝试深度搜索
-                tFindDamages.add(-1);
                 NBTGettorDirect tNBTGettor=new NBTGettorDirect(tItemNBTTag);
                 for(ItemData sItemData : tFindMates){
                     CheckResult tResult=checkItem(pPlayer,sItemData,tFindDamages,pFlags,tNBTGettor);
