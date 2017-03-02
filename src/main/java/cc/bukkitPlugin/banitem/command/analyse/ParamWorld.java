@@ -10,7 +10,9 @@ import org.bukkit.command.CommandSender;
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.check.itemlist.ItemHandler;
+import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
+import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.util.Function;
 
@@ -28,10 +30,16 @@ public class ParamWorld extends AParam{
             return pCmdParam.buildSuccess();
         }
         World tWorld=Bukkit.getWorld(pArg);
-        if(tWorld==null)
+        if(tWorld==null){
             return pCmdParam.buildError("世界 "+pArg+" 不存在");
+        }
         pCmdParam.mWorld=NoCaseKey.create(pArg);
-        return pCmdParam.buildSuccess();
+        WorldItemList tItemList=this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(pCmdParam.mWorld);
+        if(!tItemList.getWorld().equals(pCmdParam.mWorld)){
+            return pCmdParam.buildError("多世界继承中未配置世界 "+pArg+" ,因此 "+pArg+" 指定无效");
+        }else{
+            return pCmdParam.buildSuccess();
+        }
     }
 
     @Override
