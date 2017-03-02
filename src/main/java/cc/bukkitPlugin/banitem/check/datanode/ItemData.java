@@ -23,13 +23,15 @@ public class ItemData extends BanData{
     public static final String mDamageSectionPrefix="damage@";
 
     public final Material mMaterial;
-    /**所有被ban的子id,Empty代表所有*/
+    /** 所有被ban的子id,Empty代表所有 */
     public LinkedHashMap<Integer,DamageData> mDamages=new LinkedHashMap<>();
     private boolean mSimpleNode=false;
 
     /**
      * 构造一个材料子id集合,其中节点类型为复杂节点
-     * @param pMaterial 材料
+     * 
+     * @param pMaterial
+     *            材料
      */
     public ItemData(Material pMaterial){
         this(pMaterial,false);
@@ -37,12 +39,33 @@ public class ItemData extends BanData{
 
     /**
      * 构造一个材料子id集合
-     * @param pMaterial 材料
-     * @param pSimpleNode 是否是简单节点类型
+     * 
+     * @param pMaterial
+     *            材料
+     * @param pSimpleNode
+     *            是否是简单节点类型
      */
     public ItemData(Material pMaterial,boolean pSimpleNode){
         this.mMaterial=pMaterial;
         this.mSimpleNode=pSimpleNode;
+    }
+
+    /**
+     * 根据Damage获取DamageData
+     * <p>
+     * 如果对应的DamageData不存在,将返回-1对应的DamageData(存在的情况下)
+     * </p>
+     * 
+     * @param pDamage
+     *            damage
+     * @return DamageData或null
+     */
+    public DamageData getByDamage(int pDamage){
+        DamageData tData=this.mDamages.get(pDamage);
+        if(tData==null&&pDamage!=-1){
+            tData=this.mDamages.get(-1);
+        }
+        return tData;
     }
 
     /**
@@ -86,7 +109,7 @@ public class ItemData extends BanData{
             super.load(pSender,pSection);
             applyDefault();
             if(this.getFlagValue()==Flag.getFullFlagValue()){
-                pSection.remove(SEC_Flag);  // 移除全权限节点
+                pSection.remove(SEC_Flag); // 移除全权限节点
             }
         }
 
@@ -120,7 +143,7 @@ public class ItemData extends BanData{
             applyDefault();
             super.save(pSender,pSection);
             if(this.getFlagValue()==Flag.getFullFlagValue()){
-                pSection.remove(SEC_Flag);  // 移除全权限节点
+                pSection.remove(SEC_Flag); // 移除全权限节点
             }
         }
 
@@ -175,7 +198,9 @@ public class ItemData extends BanData{
      * <p>
      * 如果列表中存在同一个值的Damage,将会尝试合并他们<br />
      * </p>
-     * @param pDamage 要添加的Damage
+     * 
+     * @param pDamage
+     *            要添加的Damage
      */
     public void add(DamageData pDamage){
         if(pDamage==null)
@@ -195,12 +220,12 @@ public class ItemData extends BanData{
             this.add(sData);
     }
 
-    /**是否是简单物品类型*/
+    /** 是否是简单物品类型 */
     public boolean isSimpleNode(){
         return this.mSimpleNode;
     }
 
-    /**设置该节点为简单物品类型*/
+    /** 设置该节点为简单物品类型 */
     public void setSimple(boolean pSimpleNode){
         this.mSimpleNode=pSimpleNode;
     }
