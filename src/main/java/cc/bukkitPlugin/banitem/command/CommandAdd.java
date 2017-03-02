@@ -55,6 +55,7 @@ public class CommandAdd extends AParamCommand{
                 tCmdParam.mNBTObjValue=ANBTValue.createNBTValue(pSender,tCmdParam.mNBTValue);
                 if(tCmdParam.mNBTObjValue==null)
                     return true;
+                tCmdParam.mNBTValue=tCmdParam.mNBTObjValue.getRawValue();
             }
         }
         if(tCmdParam.mNBTLabel!=null&&tCmdParam.mDamage==null){

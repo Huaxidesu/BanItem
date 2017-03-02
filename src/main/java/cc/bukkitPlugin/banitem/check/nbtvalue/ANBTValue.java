@@ -12,7 +12,7 @@ public abstract class ANBTValue implements Cloneable{
 
     protected static final HashMap<String,Class<? extends ANBTValue>> mTypeNBT=new HashMap<>();
     protected static final HashMap<Class<? extends ANBTValue>,ANBTValue> mTypeInstance=new HashMap<>();
-    
+
     protected final String mValue;
 
     static{
@@ -21,12 +21,11 @@ public abstract class ANBTValue implements Cloneable{
         ANBTValue.register(RegNBTValue.class);
         ANBTValue.register(ExpressNBTValue.class);
     }
-    
-    
+
     protected ANBTValue(){
         this.mValue="";
     }
-    
+
     public ANBTValue(String pValue){
         if(pValue==null)
             throw new IllegalArgumentException("NBT值不能为null");
@@ -40,8 +39,11 @@ public abstract class ANBTValue implements Cloneable{
      * 空构造函数构造的实例只用于获取类信息<br>
      * &lt;init&gt;(String)构造函数用于生成NBT值实例
      * </p>
-     * @param pHeadMark     NBT值前缀
-     * @param tClazz        类
+     * 
+     * @param pHeadMark
+     *            NBT值前缀
+     * @param tClazz
+     *            类
      */
     public static void register(Class<? extends ANBTValue> tClazz){
         try{
@@ -52,22 +54,35 @@ public abstract class ANBTValue implements Cloneable{
             Log.severe(exp);
         }
     }
-    
+
+    /**
+     * 根据输入的NBT字符串构造对应类型的NBT
+     * 
+     * @param pSender
+     *            请求发起者
+     * @param pValue
+     *            NBT字符串
+     * @return 构造的NBT,如果失败返回null,并在函数内提示失败原因
+     */
     public static ANBTValue createNBTValue(CommandSender pSender,String pValue){
         String tLowCase=pValue.trim().toLowerCase();
+        Class<? extends ANBTValue> tTypeNBTClazz=null;
         for(Map.Entry<String,Class<? extends ANBTValue>> sEntry : ANBTValue.mTypeNBT.entrySet()){
             if(tLowCase.startsWith(sEntry.getKey())){
-                try{
-                    return ClassUtil.getInstance(sEntry.getValue(),String.class,pValue.substring(sEntry.getKey().length()));
-                }catch(Throwable exp){
-                    Log.severe(exp);
-                    return null;
-                }
+                tTypeNBTClazz=sEntry.getValue();
+                pValue=pValue.substring(sEntry.getKey().length());
             }
         }
-        Log.send(pSender,"§c未知类型的NBT值,NBT值必须为以下任一类型: ");
-        AllNBTValue.printAllANBTType(pSender,"  - ");
-        return null;
+        if(tTypeNBTClazz==null){
+            tTypeNBTClazz=SimpleNBTValue.class;
+            Log.send(pSender,"§c未知类型的NBT值,设置为默认类型");
+        }
+        try{
+            return ClassUtil.getInstance(tTypeNBTClazz,String.class,pValue);
+        }catch(Throwable exp){
+            Log.severe(exp);
+            return null;
+        }
     }
 
     public static void printAllANBTType(CommandSender pSender,String pPrefix){
@@ -75,7 +90,7 @@ public abstract class ANBTValue implements Cloneable{
             Log.send(pSender,pPrefix+sNBT.getDescription());
         }
     }
-    
+
     @Override
     public ANBTValue clone(){
         try{
@@ -88,7 +103,7 @@ public abstract class ANBTValue implements Cloneable{
     public String getRawValue(){
         return this.toString();
     }
-    
+
     @Override
     public boolean equals(Object pObject){
         if(pObject==null||pObject.getClass()!=this.getClass())
@@ -100,23 +115,25 @@ public abstract class ANBTValue implements Cloneable{
     public int hashCode(){
         return this.toString().hashCode();
     }
-    
+
     @Override
     public String toString(){
         return this.getHeadMark()+this.mValue;
     }
-    
+
     /**
      * 检查该值是否符合此NBT
-     * @param pValue 要检查的值
+     * 
+     * @param pValue
+     *            要检查的值
      */
     public abstract boolean isInRange(String pValue);
-    
+
     /**
      * 获取该NBT的标志头
      */
     public abstract String getHeadMark();
-    
+
     /**
      * 获取NBT类型的介绍
      */
