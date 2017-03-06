@@ -7,8 +7,8 @@ import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.api.Flag;
-import cc.bukkitPlugin.util.Function;
-import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.commons.Log;
+import cc.commons.util.CollUtil;
 
 public class ResultObj{
 
@@ -68,7 +68,7 @@ public class ResultObj{
             Log.send(pSender,pPrefix+"Confiscate: "+this.mConfiscate);
         if(this.mReason!=null)
             Log.send(pSender,pPrefix+"Reason: "+this.mReason);
-        if(Function.isNotEmpty(this.mFlags)){
+        if(CollUtil.isNotEmpty(this.mFlags)){
             StringBuilder tSB=new StringBuilder();
             for(Flag sFlag : this.mFlags)
                 tSB.append(',').append(sFlag.getName());

@@ -5,8 +5,8 @@ import org.bukkit.command.TabCompleter;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseMan;
-import cc.bukkitPlugin.util.plugin.command.TCommandExc;
-import cc.bukkitPlugin.util.plugin.command.TCommandHelp;
+import cc.bukkitPlugin.commons.plugin.command.TCommandExc;
+import cc.bukkitPlugin.commons.plugin.command.TCommandHelp;
 
 public class CommandExc extends TCommandExc<BanItem> implements CommandExecutor,TabCompleter{
 

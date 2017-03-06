@@ -5,8 +5,8 @@ import java.util.Map;
 
 import org.bukkit.command.CommandSender;
 
-import cc.bukkitPlugin.util.ClassUtil;
-import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.commons.Log;
+import cc.commons.util.ClassUtil;
 
 public abstract class ANBTValue implements Cloneable{
 

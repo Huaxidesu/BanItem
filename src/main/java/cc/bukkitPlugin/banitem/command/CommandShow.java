@@ -16,8 +16,8 @@ import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
 import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
 import cc.bukkitPlugin.banitem.command.analyse.ParamWorld;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
-import cc.bukkitPlugin.util.Function;
-import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.commons.Log;
+import cc.commons.util.CollUtil;
 
 public class CommandShow extends AParamCommand{
 
@@ -67,9 +67,14 @@ public class CommandShow extends AParamCommand{
             sendBaseInfo(pSender,sDamage,prefix+"    ");
 
             for(NBTData sData : sDamage.mTypeNBT.keySet()){
-                String tNLSuggest=tDamageSuggest+" nl:"+sData.mNBTLabel;
-                String tNVSuggest=tNLSuggest+(sData.mNBTValue==null?"":" nv:"+sData.mNBTValue.getRawValue());
+                String tWapper=sData.mNBTLabel.indexOf(' ')!=-1?"\"":"";
+                String tNLSuggest=tDamageSuggest+" nl:"+tWapper+sData.mNBTLabel+tWapper;
 
+                String tNVSuggest=tNLSuggest;
+                if(sData.mNBTValue!=null){
+                    tWapper=sData.mNBTValue.getRawValue().indexOf(' ')!=-1?"\"":"";
+                    tNVSuggest+=" nv:"+tWapper+sData.mNBTValue.getRawValue()+tWapper;
+                }
                 sendJsonInfo(pSender,jsonPrefix+"    ",sData.mSectionName+":",tNVSuggest);
                 sendBaseInfo(pSender,sData,prefix+"      ");
 
@@ -86,7 +91,7 @@ public class CommandShow extends AParamCommand{
             Log.send(pSender,pPrefix+BanData.SEC_CONFISCATE+": "+pData.mConfiscate);
         if(pData.mReason!=null)
             Log.send(pSender,pPrefix+BanData.SEC_REASON+": "+pData.mReason);
-        if(Function.isNotEmpty(pData.mFlags)){
+        if(CollUtil.isNotEmpty(pData.mFlags)){
             StringBuilder tSB=new StringBuilder();
             for(Flag sFlag : pData.mFlags)
                 tSB.append(',').append(sFlag.getName());

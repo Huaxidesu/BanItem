@@ -3,7 +3,7 @@ package cc.bukkitPlugin.banitem.check.itemlist;
 import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.manager.ItemManager;
-import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.commons.Log;
 
 public class ModelItemList extends ItemHandler{
 

@@ -14,7 +14,7 @@ import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
-import cc.bukkitPlugin.util.Function;
+import cc.commons.util.CollUtil;
 
 public class ParamWorld extends AParam{
 
@@ -45,7 +45,7 @@ public class ParamWorld extends AParam{
     @Override
     public ArrayList<String> tabComplete(CommandSender pSender,AParamCommand pCommand,String[] pArgs){
         String tLabel=this.mLabels[0]+':',tPart="";
-        if(Function.isNotEmpty(pArgs)){
+        if(CollUtil.isNotEmpty(pArgs)){
             String[] tParts=pArgs[pArgs.length-1].toLowerCase().split(":",2);
             if(tParts.length>=1)
                 tLabel=tParts[0]+':';

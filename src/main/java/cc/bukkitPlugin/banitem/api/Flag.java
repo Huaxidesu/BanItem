@@ -1,10 +1,11 @@
 package cc.bukkitPlugin.banitem.api;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 
-import cc.bukkitPlugin.util.Function;
-import cc.bukkitPlugin.util.StringUtil;
+import cc.commons.util.CollUtil;
+import cc.commons.util.StringUtil;
 
 public enum Flag{
     /**破坏方块*/
@@ -49,12 +50,12 @@ public enum Flag{
     
     /**根据提供的Flag值计算FlagValue*/
     public static int getFlagValue(Flag...pFlags){
-        return Flag.getFlagValue(Function.asList(pFlags));
+        return Flag.getFlagValue(Arrays.asList(pFlags));
     }
     
     public static int getFlagValue(Collection<Flag> pFlags){
         int tFlagValue=0;
-        if(Function.isNotEmpty(pFlags)){
+        if(CollUtil.isNotEmpty(pFlags)){
             for(Flag sFlag : pFlags){
                 tFlagValue|=1<<sFlag.ordinal();
             }

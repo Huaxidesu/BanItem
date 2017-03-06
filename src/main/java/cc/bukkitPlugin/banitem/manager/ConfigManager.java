@@ -1,5 +1,6 @@
 package cc.bukkitPlugin.banitem.manager;
 
+import java.util.Arrays;
 import java.util.HashSet;
 
 import org.bukkit.Material;
@@ -8,11 +9,10 @@ import org.bukkit.command.CommandSender;
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.check.datanode.BanData;
-import cc.bukkitPlugin.util.Function;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.plugin.manager.fileManager.AConfigManager;
+import cc.bukkitPlugin.commons.Log;
+import cc.bukkitPlugin.commons.plugin.manager.fileManager.TConfigManager;
 
-public class ConfigManager extends AConfigManager<BanItem>{
+public class ConfigManager extends TConfigManager<BanItem>{
 
     private boolean mDefaultConfiscateOption=true;
     public final HashSet<Material> mNoAirBlocks=new HashSet<>();
@@ -28,7 +28,7 @@ public class ConfigManager extends AConfigManager<BanItem>{
         this.mConfig.addDefault("BanItem.DefaultReason",BanData.mDefaultReason,"新增禁用物品时,默认的禁用理由");
         this.mConfig.addDefault("BanItem.DefaultConfiscateOption",true,"新增禁用物品时,没收选项的默认值");
         this.mConfig.addDefaultComments("BanItem","BanItem插件主配置");
-        this.mConfig.addDefault("BanItem.BlocksNotSetToAir",Function.asList(new String[]{Material.BEDROCK.name()}),"在进行方块检查时,不没收的地上方块,不支持子id","例如,ban了基岩,并且设置了没收","但是这样会导致在玩家右键基岩时,基岩方块会直接消失","所以只要把基岩方块的名字或者数字id添加到此处即可");
+        this.mConfig.addDefault("BanItem.BlocksNotSetToAir",Arrays.asList(new String[]{Material.BEDROCK.name()}),"在进行方块检查时,不没收的地上方块,不支持子id","例如,ban了基岩,并且设置了没收","但是这样会导致在玩家右键基岩时,基岩方块会直接消失","所以只要把基岩方块的名字或者数字id添加到此处即可");
         this.mConfig.addDefaultComments("Permission","权限节点配置");
 
         this.mConfig.addDefaultComments("Color","聊天窗口输出字体颜色设置","此配置可以活用,其实这就是消息的前缀");

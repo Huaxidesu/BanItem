@@ -10,8 +10,8 @@ import org.bukkit.entity.Player;
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.check.ItemCheck;
-import cc.bukkitPlugin.util.CCBukkit;
-import cc.bukkitPlugin.util.plugin.command.TACommandBase;
+import cc.bukkitPlugin.commons.plugin.command.TACommandBase;
+import cc.bukkitPlugin.commons.util.BukkitUtil;
 
 public class CommandScan extends TACommandBase<BanItem,CommandExc>{
 
@@ -26,7 +26,7 @@ public class CommandScan extends TACommandBase<BanItem,CommandExc>{
         
         ArrayList<Player> scanPlayers=new ArrayList<>();
         if(pArgs.length==0){
-            scanPlayers.addAll(Arrays.asList(CCBukkit.getOnlinePlayers()));
+            scanPlayers.addAll(Arrays.asList(BukkitUtil.getOnlinePlayers()));
         }else if(pArgs.length==1){
             Player tPlayer=Bukkit.getPlayer(pArgs[0]);
             if(tPlayer==null)
@@ -59,7 +59,7 @@ public class CommandScan extends TACommandBase<BanItem,CommandExc>{
     @Override
     public ArrayList<String> getTabSubCmd(CommandSender pSender,String pLabel,String[] pArgs){
         ArrayList<String> players=new ArrayList<>();
-        for(Player sPlayer : CCBukkit.getOnlinePlayers()){
+        for(Player sPlayer : BukkitUtil.getOnlinePlayers()){
             if(sPlayer==null)
                 continue;
             players.add(sPlayer.getName());

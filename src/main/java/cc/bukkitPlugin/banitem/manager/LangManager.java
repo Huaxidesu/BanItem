@@ -3,8 +3,8 @@ package cc.bukkitPlugin.banitem.manager;
 import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.BanItem;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.plugin.manager.fileManager.TLangManager;
+import cc.bukkitPlugin.commons.Log;
+import cc.bukkitPlugin.commons.plugin.manager.fileManager.TLangManager;
 
 public class LangManager extends TLangManager<BanItem>{
 

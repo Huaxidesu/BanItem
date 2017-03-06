@@ -15,8 +15,8 @@ import org.bukkit.util.BlockIterator;
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
-import cc.bukkitPlugin.banitem.util.BINMSUtil;
-import cc.bukkitPlugin.util.nbt.NBTUtil;
+import cc.bukkitPlugin.banitem.util.BINBTUtil;
+import cc.bukkitPlugin.commons.nmsutil.nbt.NBTUtil;
 
 public class ParamNBTValue extends AParam{
 
@@ -54,7 +54,7 @@ public class ParamNBTValue extends AParam{
             Player tPlayer=(Player)pSender;
             checkItem=tPlayer.getItemInHand();
             if(checkItem!=null&&checkItem.getType()!=Material.AIR){
-                tNBTContents=NBTUtil.getNBTTagMapFromItem(checkItem);
+                tNBTContents=NBTUtil.getNBTTagCompoundValueFromItem(checkItem);
             }else{
                 Block tblock=null;
                 Iterator<Block> itr=new BlockIterator(tPlayer,8);
@@ -63,7 +63,7 @@ public class ParamNBTValue extends AParam{
                     if(tblock!=null&&tblock.getType()!=Material.AIR)
                         break;
                 }
-                tNBTContents=BINMSUtil.getNBTTagMapFromBlock(tblock);
+                tNBTContents=BINBTUtil.getNBTTagMapFromBlock(tblock);
             }
         }
         if(tNBTContents==null||tNBTContents.isEmpty())
@@ -74,7 +74,7 @@ public class ParamNBTValue extends AParam{
 
         AnalyseResult tCmdParam=this.mAnalyor.buildParam(pSender,pCommand,pArgs,true);
         for(String sKey : tNBTContents.keySet()){
-            String sNBTStringValue=NBTUtil.getNBTBaseValue(tNBTContents.get(sKey));
+            String sNBTStringValue=NBTUtil.getNBTBaseValueWithoTypeSuffix(tNBTContents.get(sKey));
             if(tCmdParam.mNBTLabel!=null){//如果已经指定过NBT标签
                 if(!sKey.equals(tCmdParam.mNBTLabel))
                     continue;

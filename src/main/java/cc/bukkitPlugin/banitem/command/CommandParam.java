@@ -8,7 +8,7 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.analyse.AParam;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseMan;
-import cc.bukkitPlugin.util.plugin.command.TACommandBase;
+import cc.bukkitPlugin.commons.plugin.command.TACommandBase;
 
 public class CommandParam extends TACommandBase<BanItem,CommandExc>{
 

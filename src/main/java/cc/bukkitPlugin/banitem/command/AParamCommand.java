@@ -15,14 +15,15 @@ import cc.bukkitPlugin.banitem.command.analyse.AParam;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseMan;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
-import cc.bukkitPlugin.util.CCBukkit;
-import cc.bukkitPlugin.util.Function;
-import cc.bukkitPlugin.util.LocalLanguage;
-import cc.bukkitPlugin.util.plugin.command.TACommandBase;
-import cc.bukkitPlugin.util.tellraw.ClickEvent;
-import cc.bukkitPlugin.util.tellraw.Format;
-import cc.bukkitPlugin.util.tellraw.HoverEvent;
-import cc.bukkitPlugin.util.tellraw.Tellraw;
+import cc.bukkitPlugin.commons.local.LocalLanguage;
+import cc.bukkitPlugin.commons.plugin.command.TACommandBase;
+import cc.bukkitPlugin.commons.tellraw.ClickEvent;
+import cc.bukkitPlugin.commons.tellraw.Format;
+import cc.bukkitPlugin.commons.tellraw.HoverEvent;
+import cc.bukkitPlugin.commons.tellraw.Tellraw;
+import cc.bukkitPlugin.commons.util.BukkitUtil;
+import cc.commons.util.CollUtil;
+import cc.commons.util.StringUtil;
 
 /**
  * 一个使用参数的命令
@@ -30,13 +31,13 @@ import cc.bukkitPlugin.util.tellraw.Tellraw;
  */
 public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
 
-    /**所有该命令可用的参数模块*/
+    /** 所有该命令可用的参数模块 */
     private final HashSet<Class<? extends AParam>> mAllowModel=new HashSet<>();
-    /**参数列表,注意使用小写*/
+    /** 参数列表,注意使用小写 */
     private final ArrayList<String> mParams=new ArrayList<>();
-    /**参数分析器*/
+    /** 参数分析器 */
     protected AnalyseMan mAnalyseMan;
-    /**去掉参数形式的参数后的参数长度*/
+    /** 非解析形式参数的长度 */
     protected int mBaseArgLength=0;
 
     /**
@@ -44,7 +45,9 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
      * <p>
      * {@link #mBaseArgLength}将初始化为0
      * </p>
-     * @param pExector          命令执行器
+     * 
+     * @param pExector
+     *            命令执行器
      */
     public AParamCommand(CommandExc pExector){
         super(pExector);
@@ -53,8 +56,11 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
 
     /**
      * 构建一个使用参数输入的命令
-     * @param pExector          命令执行器
-     * @param pBaseArgLength    此命令去掉参数后的参数长度
+     * 
+     * @param pExector
+     *            命令执行器
+     * @param pBaseArgLength
+     *            此命令去掉参数后的参数长度
      */
     public AParamCommand(CommandExc pExector,int pBaseArgLength){
         super(pExector);
@@ -63,9 +69,13 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
 
     /**
      * 构建一个使用参数输入的命令
-     * @param pExector          命令执行器
-     * @param pBaseArgLength    此命令去掉参数后的参数长度
-     * @param pCmdLabel         命令的默认标签
+     * 
+     * @param pExector
+     *            命令执行器
+     * @param pBaseArgLength
+     *            此命令去掉参数后的参数长度
+     * @param pCmdLabel
+     *            命令的默认标签
      */
     public AParamCommand(CommandExc pExector,int pBaseArgLength,String pCmdLabel){
         super(pExector,pCmdLabel);
@@ -74,7 +84,9 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
 
     /**
      * 首次初始化时调用
-     * @param pBaseArgLength    此命令去掉参数后的参数长度
+     * 
+     * @param pBaseArgLength
+     *            此命令去掉参数后的参数长度
      */
     private void preInit(int pBaseArgLength){
         this.mBaseArgLength=pBaseArgLength;
@@ -83,8 +95,10 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
 
     /**
      * 为该命令注册一个参数模块
-     * @param pClazzParam       参数类
-     * @return                  是否成功
+     * 
+     * @param pClazzParam
+     *            参数类
+     * @return 是否成功
      */
     protected boolean registerParam(Class<? extends AParam> pClazzParam){
         if(!this.mAllowModel.add(pClazzParam))
@@ -99,7 +113,9 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
 
     /**
      * 在此命令中,此参数模块是否启用
-     * @param pClazzParam       参数模块类
+     * 
+     * @param pClazzParam
+     *            参数模块类
      */
     public boolean isParamAllow(Class<? extends AParam> pClazzParam){
         return this.mAllowModel.contains(pClazzParam);
@@ -109,7 +125,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
      * 获取该命令全部可用的带" : "的模块标签列表
      */
     public ArrayList<String> getAllowParam(){
-        return (ArrayList<String>)this.mParams.clone();
+        return new ArrayList<>(this.mParams);
     }
 
     /**
@@ -121,11 +137,16 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
      * 如果发送者是玩家,玩家会被存储到{@link AnalyseResult#mCurrentPlayer}中<br>
      * 如果发送者是玩家且当前手上有物品,物品会被存储到{@link AnalyseResult#mCurrentItem}中
      * </p>
-     * @param pSender           命令发送者
-     * @param pArgs             命令参数
-     * @param pNeedItem         是否需要填充物品值
-     * @param pNeedDamage       是否需要填充物品子id值
-     * @return                  参数分析结果,非null
+     * 
+     * @param pSender
+     *            命令发送者
+     * @param pArgs
+     *            命令参数
+     * @param pNeedItem
+     *            是否需要填充物品值
+     * @param pNeedDamage
+     *            是否需要填充物品子id值
+     * @return 参数分析结果,非null
      */
     protected AnalyseResult buildParam(CommandSender pSender,String[] pArgs,boolean pNeedItem,boolean pNeedDamage){
         AnalyseResult tCmdParam=new AnalyseResult();
@@ -139,8 +160,8 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
         // 获取手上的物品
         if(pSender instanceof Player){
             tCmdParam.mCurrentPlayer=Player.class.cast(pSender);
-            tCmdParam.mCurrentItem=CCBukkit.getItemInMainHand(tCmdParam.mCurrentPlayer);
-            if(!CCBukkit.isValidItem(tCmdParam.mCurrentItem))
+            tCmdParam.mCurrentItem=BukkitUtil.getItemInMainHand(tCmdParam.mCurrentPlayer);
+            if(!BukkitUtil.isValidItem(tCmdParam.mCurrentItem))
                 tCmdParam.mCurrentItem=null;
         }
 
@@ -191,7 +212,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
      */
     @Override
     public ArrayList<String> getTabSubCmd(CommandSender pSender,String pLabel,String[] pArgs){
-        if(Function.isEmpty(pArgs))
+        if(CollUtil.isEmpty(pArgs))
             return this.getAllowParam();
         String lastArg=pArgs[pArgs.length-1];
         if(lastArg.isEmpty())
@@ -200,13 +221,13 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
         if(pos!=-1){
             if(pos!=lastArg.length()-1) //如果" : "不在最后的位置,截去多余的
                 lastArg=lastArg.substring(0,pos+1);
-            if(Function.containsIgnoreCase(this.getAllowParam(),lastArg)){
+            if(StringUtil.containsIgnoreCase(this.getAllowParam(),lastArg)){
                 lastArg=lastArg.substring(0,lastArg.length()-1);
                 AParam tModel=this.mAnalyseMan.getParamModel(lastArg);
                 return tModel.tabComplete(pSender,this,pArgs);
             }
         }
-        return new ArrayList<String>(Function.getSamePrefixIgnoreCase(this.getAllowParam(),lastArg,true));
+        return new ArrayList<String>(StringUtil.getSamePrefixIgnoreCase(this.getAllowParam(),lastArg,true));
     }
 
     protected void sendJsonInfo(CommandSender pSender,String pPrefix,String pText,String pSuggest){

@@ -6,7 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.plugin.Plugin;
 
-import cc.bukkitPlugin.util.plugin.manager.apiManager.IModel;
+import cc.bukkitPlugin.commons.plugin.manager.apiManager.IModel;
 
 public interface IInvGettor extends IModel{
 

@@ -17,14 +17,13 @@ import cc.bukkitPlugin.banitem.api.Flag;
 import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
-import cc.bukkitPlugin.util.CCBukkit;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.config.CommentedYamlConfig;
-import cc.bukkitPlugin.util.plugin.manager.fileManager.IConfigModel;
+import cc.bukkitPlugin.commons.Log;
+import cc.bukkitPlugin.commons.plugin.manager.fileManager.IConfigModel;
+import cc.bukkitPlugin.commons.util.BukkitUtil;
+import cc.commons.commentedyaml.CommentedYamlConfig;
 
 public class BlockListener extends APreventListener implements IConfigModel{
 
-    //private boolean mCheckBlockAroundWhenPlace=false;
     private static ArrayList<Vector> mAroundLoc=new ArrayList<>();
 
     private boolean mCheckBlockAroundWhenPlace=false;
@@ -61,7 +60,7 @@ public class BlockListener extends APreventListener implements IConfigModel{
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onBlockBreak(BlockBreakEvent pEvent){
         Block tBlock=pEvent.getBlock();
-        if(!CCBukkit.isValidBlock(tBlock))
+        if(!BukkitUtil.isValidBlock(tBlock))
             return;
 
         Player tPlayer=pEvent.getPlayer();
@@ -89,7 +88,7 @@ public class BlockListener extends APreventListener implements IConfigModel{
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onPlayerPlaceBlock(BlockPlaceEvent pEvent){
         Block tBlock=pEvent.getBlock();
-        if(!CCBukkit.isValidBlock(tBlock))
+        if(!BukkitUtil.isValidBlock(tBlock))
             return;
 
         Player tPlayer=pEvent.getPlayer();
@@ -106,7 +105,7 @@ public class BlockListener extends APreventListener implements IConfigModel{
         if(this.mCheckBlockAroundWhenPlace){ //检查方块周围
             for(Vector sDirect : BlockListener.mAroundLoc){
                 Block tAroundBlock=tWorld.getBlockAt(tBlock.getLocation().add(sDirect));
-                if(!CCBukkit.isValidBlock(tAroundBlock))
+                if(!BukkitUtil.isValidBlock(tAroundBlock))
                     continue;
 
                 if((tCheckResult=tItemCheck.checkExist(tPlayer,tAroundBlock,tWorldItems,Flag.INV)).mFind){

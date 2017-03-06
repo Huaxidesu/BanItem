@@ -10,7 +10,7 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.invGettor.model.IG_ModBaubles;
 import cc.bukkitPlugin.banitem.api.invGettor.model.IG_ModTConstruct;
 import cc.bukkitPlugin.banitem.api.invGettor.model.IG_ModTravellersGear;
-import cc.bukkitPlugin.util.plugin.manager.apiManager.AAPIRegisterManager;
+import cc.bukkitPlugin.commons.plugin.manager.apiManager.AAPIRegisterManager;
 
 public class InvGettorManager extends AAPIRegisterManager<BanItem,IInvGettor>{
 

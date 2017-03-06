@@ -10,8 +10,8 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.api.Flag;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
-import cc.bukkitPlugin.util.Function;
-import cc.bukkitPlugin.util.StringUtil;
+import cc.commons.util.CollUtil;
+import cc.commons.util.StringUtil;
 
 
 public class ParamFlag extends AParam{
@@ -30,7 +30,7 @@ public class ParamFlag extends AParam{
             if(sRawFlag.isEmpty())
                 continue;
             if(sRawFlag.equals("*")||sRawFlag.equalsIgnoreCase("all")||sRawFlag.equalsIgnoreCase("any")){
-                tFlags.addAll(Function.asList(Flag.values()));
+                tFlags.addAll(Arrays.asList(Flag.values()));
                 break;
             }else{
                 Flag tFlag=Flag.getFlag(sRawFlag);
@@ -49,7 +49,7 @@ public class ParamFlag extends AParam{
     @Override
     public ArrayList<String> tabComplete(CommandSender pSender,AParamCommand pCommand,String[] pArgs){
         String tLabel=this.mLabels[0]+':',tPart="";
-        if(Function.isNotEmpty(pArgs)){
+        if(CollUtil.isNotEmpty(pArgs)){
             String[] tParts=pArgs[pArgs.length-1].toLowerCase().split(":",2);
             if(tParts.length>=1)
                 tLabel=tParts[0]+':';

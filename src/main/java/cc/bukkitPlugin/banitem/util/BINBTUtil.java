@@ -7,11 +7,11 @@ import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 
-import cc.bukkitPlugin.util.ClassUtil;
-import cc.bukkitPlugin.util.NMSUtil;
-import cc.bukkitPlugin.util.nbt.NBTUtil;
+import cc.bukkitPlugin.commons.nmsutil.NMSUtil;
+import cc.bukkitPlugin.commons.nmsutil.nbt.NBTUtil;
+import cc.commons.util.ClassUtil;
 
-public class BINMSUtil extends NMSUtil{
+public class BINBTUtil extends NBTUtil{
 
     public static final Method method_CraftWorld_getTileEntityAt;
     public static final Method method_NMSTileEntity_writeToNBT;
@@ -19,10 +19,10 @@ public class BINMSUtil extends NMSUtil{
 
     static{
         //Block writeToNBT>>banitem
-        Class<?> clazz_CraftWorld=ClassUtil.getCBTClass("CraftWorld");
+        Class<?> clazz_CraftWorld=NMSUtil.getCBTClass("CraftWorld");
         method_CraftWorld_getTileEntityAt=ClassUtil.getMethod(clazz_CraftWorld,"getTileEntityAt",new Class<?>[]{int.class,int.class,int.class});
         Class<?> clazz_TileEntity=method_CraftWorld_getTileEntityAt.getReturnType();
-        String packetPath=NMSUtil.getClassPrefix(clazz_TileEntity.getName());
+        String packetPath=ClassUtil.getClassPacket(clazz_TileEntity.getName());
         Class<?> clazz_TileEntityChest=ClassUtil.getClass(packetPath+"TileEntityChest");
         Object tObj_TileEntityChest=ClassUtil.getInstance(clazz_TileEntityChest);
         Object tObj_NBTTagCompound=ClassUtil.getInstance(clazz_NBTTagCompound);
@@ -41,7 +41,7 @@ public class BINMSUtil extends NMSUtil{
             }
             method_NMSTileEntity_writeToNBT=tms.get(tPos);
         }else{ //1.8及以下
-            if(NBTUtil.getNBTTagMapFromTag(tObj_NBTTagCompound).isEmpty())
+            if(NBTUtil.getNBTTagCompoundValue(tObj_NBTTagCompound).isEmpty())
                 tPos=0;
             else tPos=1;
             method_NMSTileEntity_readFromNBT=tms.get(tPos);
@@ -58,7 +58,7 @@ public class BINMSUtil extends NMSUtil{
      * @return 可能为null
      */
     public static Map<String,Object> getNBTTagMapFromBlock(Block pBlock){
-        return NBTUtil.getNBTTagMapFromTag(getNBTTagCompound(pBlock));
+        return NBTUtil.getNBTTagCompoundValue(getNBTTagCompound(pBlock));
     }
 
     /**
@@ -69,7 +69,7 @@ public class BINMSUtil extends NMSUtil{
      * @return NBTTagCompound实例或者null
      */
     public static Object getNBTTagCompound(Block pBlock){
-        return BINMSUtil.getTileEntityNBT(BINMSUtil.getTileEntity(pBlock),true);
+        return BINBTUtil.getTileEntityNBT(BINBTUtil.getTileEntity(pBlock),true);
     }
 
     /**
@@ -83,12 +83,12 @@ public class BINMSUtil extends NMSUtil{
         if(pBlock==null)
             return null;
         Object craftWorld=pBlock.getWorld();
-        if(BINMSUtil.method_CraftWorld_getTileEntityAt.getDeclaringClass().isInstance(craftWorld)){
+        if(BINBTUtil.method_CraftWorld_getTileEntityAt.getDeclaringClass().isInstance(craftWorld)){
             if(Bukkit.isPrimaryThread()){
-                return ClassUtil.invokeMethod(BINMSUtil.method_CraftWorld_getTileEntityAt,craftWorld,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()});
+                return ClassUtil.invokeMethod(BINBTUtil.method_CraftWorld_getTileEntityAt,craftWorld,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()});
             }else{
                 try{
-                    BINMSUtil.method_CraftWorld_getTileEntityAt.invoke(craftWorld,pBlock.getX(),pBlock.getY(),pBlock.getZ());
+                    BINBTUtil.method_CraftWorld_getTileEntityAt.invoke(craftWorld,pBlock.getX(),pBlock.getY(),pBlock.getZ());
                 }catch(Throwable exp){
                     // ignore
                 }
@@ -108,9 +108,9 @@ public class BINMSUtil extends NMSUtil{
         if(!method_CraftWorld_getTileEntityAt.getReturnType().isInstance(pBlockTileEntity))
             return null;
         Object tObj_NBTTagCompound=ClassUtil.getInstance(clazz_NBTTagCompound);
-        ClassUtil.invokeMethod(BINMSUtil.method_NMSTileEntity_writeToNBT,pBlockTileEntity,tObj_NBTTagCompound);
+        ClassUtil.invokeMethod(BINBTUtil.method_NMSTileEntity_writeToNBT,pBlockTileEntity,tObj_NBTTagCompound);
         if(pRemoveIdPos){
-            Map<String,Object> tContent=NBTUtil.getNBTTagMapFromTag(tObj_NBTTagCompound);
+            Map<String,Object> tContent=NBTUtil.getNBTTagCompoundValue(tObj_NBTTagCompound);
             tContent.remove("x");
             tContent.remove("y");
             tContent.remove("z");

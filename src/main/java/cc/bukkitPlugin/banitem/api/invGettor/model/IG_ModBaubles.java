@@ -10,9 +10,9 @@ import org.bukkit.plugin.Plugin;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.invGettor.IInvGettor;
-import cc.bukkitPlugin.util.ClassUtil;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.NMSUtil;
+import cc.bukkitPlugin.commons.Log;
+import cc.bukkitPlugin.commons.nmsutil.NMSUtil;
+import cc.commons.util.ClassUtil;
 
 public class IG_ModBaubles implements IInvGettor{
 
@@ -61,7 +61,7 @@ public class IG_ModBaubles implements IInvGettor{
             return null;
 
         try{
-            Object enityPlayer=ClassUtil.invokeMethod(NMSUtil.method_CraftPlayer_getHandle,pPlayer);
+            Object enityPlayer=NMSUtil.getNMSPlayer(pPlayer);
             if(enityPlayer==null)
                 return null;
 

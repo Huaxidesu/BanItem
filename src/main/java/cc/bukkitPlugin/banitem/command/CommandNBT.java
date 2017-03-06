@@ -12,9 +12,8 @@ import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
 import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
-import cc.bukkitPlugin.util.Function;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.tellraw.Tellraw;
+import cc.bukkitPlugin.commons.Log;
+import cc.bukkitPlugin.commons.tellraw.Tellraw;
 
 public class CommandNBT extends AParamCommand{
 
@@ -54,7 +53,7 @@ public class CommandNBT extends AParamCommand{
             if(tItemData==null)
                 return send(pSender,"&c未在NBT检查物品列表中发现物品 "+tCmdParam.mItem.name());
 
-            Tellraw tRawPrefix=Log.getMsgPrefixTellraw().addText(CFG.link_color+"  |");
+            Tellraw tRawPrefix=Tellraw.cHead(Log.getMsgPrefix()+" "+CFG.link_color+"  |");
             String tSuggest=this.mMainCmdLabel+" nbt remove i:"+tCmdParam.mItem.name();
             sendJsonInfo(pSender,tRawPrefix.clone(),tCmdParam.mItem.name()+"("+tCmdParam.mItem.getId()+")",tSuggest);
             for(DamageData sDData : tItemData.mDamages.values()){
@@ -88,7 +87,7 @@ public class CommandNBT extends AParamCommand{
     @Override
     public ArrayList<String> getTabSubCmd(CommandSender pSender,String pLabel,String[] pArgs){
         if(pArgs==null||pArgs.length<=1){
-            return Function.copy(new ArrayList<String>(),this.mSubCmd);
+            return new ArrayList<>(this.mSubCmd);
         }
         return super.getTabSubCmd(pSender,pLabel,pArgs);
     }

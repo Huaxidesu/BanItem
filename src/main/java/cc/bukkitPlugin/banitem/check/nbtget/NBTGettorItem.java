@@ -2,7 +2,7 @@ package cc.bukkitPlugin.banitem.check.nbtget;
 
 import org.bukkit.inventory.ItemStack;
 
-import cc.bukkitPlugin.util.nbt.NBTUtil;
+import cc.bukkitPlugin.commons.nmsutil.nbt.NBTUtil;
 
 public class NBTGettorItem extends ANBTGettor{
 
@@ -16,7 +16,7 @@ public class NBTGettorItem extends ANBTGettor{
     public Object getNBT(){
         if(!this.mInitNBT){
             this.mInitNBT=true;
-            this.mNBT=NBTUtil.getNBTTagCompound(this.mItem);
+            this.mNBT=NBTUtil.getItemNBT(this.mItem);
         }
         return this.mNBT;
     }

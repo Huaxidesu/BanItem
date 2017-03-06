@@ -10,7 +10,7 @@ import cc.bukkitPlugin.banitem.manager.ConfigManager;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.manager.LangManager;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
-import cc.bukkitPlugin.util.plugin.ABukkitPlugin;
+import cc.bukkitPlugin.commons.plugin.ABukkitPlugin;
 
 public class BanItem extends ABukkitPlugin<BanItem>{
 

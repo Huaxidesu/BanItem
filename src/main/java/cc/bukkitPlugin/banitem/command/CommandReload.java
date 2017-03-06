@@ -8,7 +8,7 @@ import org.bukkit.command.CommandSender;
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
-import cc.bukkitPlugin.util.plugin.command.TCommandReload;
+import cc.bukkitPlugin.commons.plugin.command.TCommandReload;
 
 public class CommandReload extends TCommandReload<BanItem,CommandExc>{
 

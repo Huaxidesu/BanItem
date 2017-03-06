@@ -11,7 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
-import cc.bukkitPlugin.util.CCBukkit;
+import cc.bukkitPlugin.commons.util.BukkitUtil;
 
 public class ParamDamage extends AParam{
 
@@ -43,8 +43,8 @@ public class ParamDamage extends AParam{
         String tLabel=params[0]+":";
         ItemStack itemInHand=null;
         if(pSender instanceof Player){
-            itemInHand=CCBukkit.getItemInMainHand((Player)pSender);
-            if(!CCBukkit.isValidItem(itemInHand))
+            itemInHand=BukkitUtil.getItemInMainHand((Player)pSender);
+            if(!BukkitUtil.isValidItem(itemInHand))
                 itemInHand=null;
         }
         if(params.length==2&&!params[1].isEmpty()){

@@ -8,11 +8,11 @@ import org.bukkit.inventory.ItemStack;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.Flag;
-import cc.bukkitPlugin.util.CCBukkit;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.config.CommentedYamlConfig;
-import cc.bukkitPlugin.util.plugin.manager.AManager;
-import cc.bukkitPlugin.util.plugin.manager.fileManager.IConfigModel;
+import cc.bukkitPlugin.commons.Log;
+import cc.bukkitPlugin.commons.plugin.manager.AManager;
+import cc.bukkitPlugin.commons.plugin.manager.fileManager.IConfigModel;
+import cc.bukkitPlugin.commons.util.BukkitUtil;
+import cc.commons.commentedyaml.CommentedYamlConfig;
 
 public class PermissionMan extends AManager<BanItem> implements IConfigModel{
 
@@ -47,7 +47,7 @@ public class PermissionMan extends AManager<BanItem> implements IConfigModel{
     public boolean hasPermission(Player pPlayer,Block pBlock,Flag...pFlags){
         if(pPlayer==null)
             return false;
-        if(CCBukkit.isValidBlock(pBlock))
+        if(BukkitUtil.isValidBlock(pBlock))
             return true;
 
         if(this.hasHighPermission(pPlayer,pFlags))
@@ -64,7 +64,7 @@ public class PermissionMan extends AManager<BanItem> implements IConfigModel{
     public boolean hasPermission(Player pPlayer,ItemStack pItem,Flag...pFlags){
         if(pPlayer==null)
             return false;
-        if(CCBukkit.isValidItem(pItem))
+        if(BukkitUtil.isValidItem(pItem))
             return true;
 
         if(this.hasHighPermission(pPlayer))

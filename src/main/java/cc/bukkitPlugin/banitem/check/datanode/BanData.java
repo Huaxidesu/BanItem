@@ -1,6 +1,7 @@
 package cc.bukkitPlugin.banitem.check.datanode;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -14,10 +15,10 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.Flag;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
 import cc.bukkitPlugin.banitem.util.ResultObj;
-import cc.bukkitPlugin.util.Function;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.StringUtil;
-import cc.bukkitPlugin.util.config.CommentedSection;
+import cc.bukkitPlugin.commons.Log;
+import cc.commons.commentedyaml.CommentedSection;
+import cc.commons.util.CollUtil;
+import cc.commons.util.StringUtil;
 
 public class BanData implements Cloneable{
 
@@ -27,7 +28,7 @@ public class BanData implements Cloneable{
 
     public static String mDefaultReason="该物品已经被禁用";
     public static boolean mDefaultConfiscate=true;
-    public static final Set<Flag> mDefaultFlags=Collections.unmodifiableSet(new HashSet<>(Function.asList(Flag.values())));
+    public static final Set<Flag> mDefaultFlags=Collections.unmodifiableSet(new HashSet<>(Arrays.asList(Flag.values())));
     /**默认样式*/
     private static BanData mRoot=new BanData(){
 
@@ -71,7 +72,7 @@ public class BanData implements Cloneable{
 
     static{
         mRoot.mReason="该物品已经被禁用";
-        mRoot.setFlags(Function.asList(Flag.values()));
+        mRoot.setFlags(Arrays.asList(Flag.values()));
         mRoot.mConfiscate=true;
     }
 
@@ -106,7 +107,7 @@ public class BanData implements Cloneable{
             if(sRawFlag.isEmpty())
                 continue;
             if(sRawFlag.equals("*")||sRawFlag.equalsIgnoreCase("all")||sRawFlag.equalsIgnoreCase("any")){
-                tFlags.addAll(Function.asList(Flag.values()));
+                tFlags.addAll(Arrays.asList(Flag.values()));
                 break;
             }else{
                 Flag tFlag=Flag.getFlag(sRawFlag);
@@ -132,7 +133,7 @@ public class BanData implements Cloneable{
         pSection.set(SEC_CONFISCATE,this.mConfiscate);
         pSection.set(SEC_REASON,this.mReason);
         StringBuilder flagStr=new StringBuilder();
-        if(Function.isNotEmpty(this.mFlags)){
+        if(CollUtil.isNotEmpty(this.mFlags)){
             for(Flag sFlag : this.mFlags){
                 flagStr.append(',').append(sFlag.getName());
             }
@@ -217,7 +218,7 @@ public class BanData implements Cloneable{
         if(this.mFlags!=null){
             this.mFlags.clear();
         }
-        if(Function.isNotEmpty(pFlags)){
+        if(CollUtil.isNotEmpty(pFlags)){
             for(Flag sFlag : pFlags){
                 this.addFlag(sFlag);
             }
@@ -230,7 +231,7 @@ public class BanData implements Cloneable{
 
     /**指定的Flag中是否存在至少一个Flag在该Damage中*/
     public boolean existAnyOneFlag(Flag...pFlags){
-        if(Function.isEmpty(pFlags))
+        if(CollUtil.isEmpty(pFlags))
             return false;
 
         int tFlagValue=0;
@@ -243,7 +244,7 @@ public class BanData implements Cloneable{
     /**指定的Flag中是否存在至少一个Flag在该Damage中*/
     public ArrayList<Flag> matchedFlags(Flag...pFlags){
         ArrayList<Flag> tMatchedFlags=new ArrayList<>();
-        if(Function.isNotEmpty(pFlags)){
+        if(CollUtil.isNotEmpty(pFlags)){
             int tmpFlagValue=this.getFlagValue();
             for(Flag sFlag : pFlags){
                 if((tmpFlagValue&(1<<sFlag.ordinal()))!=0)
@@ -261,7 +262,7 @@ public class BanData implements Cloneable{
     public boolean hasMatchedFlagsPermission(Player pPlayer,Material pMate,Integer pDamage,Flag...pFlags){
         if(pPlayer==null)
             return false;
-        if(Function.isNotEmpty(pFlags)){
+        if(CollUtil.isNotEmpty(pFlags)){
             PermissionMan tMan=BanItem.getInstance().getManager(PermissionMan.class);
             if(tMan.hasAllLowPermission(pPlayer,pMate,pDamage))
                 return true;

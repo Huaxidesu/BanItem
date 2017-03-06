@@ -2,7 +2,7 @@ package cc.bukkitPlugin.banitem.check.nbtget;
 
 import org.bukkit.block.Block;
 
-import cc.bukkitPlugin.banitem.util.BINMSUtil;
+import cc.bukkitPlugin.banitem.util.BINBTUtil;
 
 public class NBTGettorBlock extends ANBTGettor{
 
@@ -16,7 +16,7 @@ public class NBTGettorBlock extends ANBTGettor{
     public Object getNBT(){
         if(!this.mInitNBT){
             this.mInitNBT=true;
-            this.mNBT=BINMSUtil.getNBTTagCompound(this.mBlock);
+            this.mNBT=BINBTUtil.getNBTTagCompound(this.mBlock);
         }
         return this.mNBT;
     }

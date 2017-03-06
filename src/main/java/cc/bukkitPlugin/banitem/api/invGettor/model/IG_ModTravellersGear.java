@@ -13,10 +13,10 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.invGettor.AInvAdapter;
 import cc.bukkitPlugin.banitem.api.invGettor.CCInventory;
 import cc.bukkitPlugin.banitem.api.invGettor.IInvGettor;
-import cc.bukkitPlugin.util.CCBukkit;
-import cc.bukkitPlugin.util.ClassUtil;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.NMSUtil;
+import cc.bukkitPlugin.commons.Log;
+import cc.bukkitPlugin.commons.nmsutil.NMSUtil;
+import cc.bukkitPlugin.commons.util.BukkitUtil;
+import cc.commons.util.ClassUtil;
 
 public class IG_ModTravellersGear implements IInvGettor{
 
@@ -65,7 +65,7 @@ public class IG_ModTravellersGear implements IInvGettor{
             return null;
 
         try{
-            Object enityPlayer=ClassUtil.invokeMethod(NMSUtil.method_CraftPlayer_getHandle,pPlayer);
+            Object enityPlayer=NMSUtil.getNMSPlayer(pPlayer);
             if(enityPlayer==null)
                 return null;
 
@@ -86,7 +86,7 @@ public class IG_ModTravellersGear implements IInvGettor{
             return;
 
         try{
-            Object enityPlayer=ClassUtil.invokeMethod(NMSUtil.method_CraftPlayer_getHandle,pPlayer);
+            Object enityPlayer=NMSUtil.getNMSPlayer(pPlayer);
             if(enityPlayer==null)
                 return;
 
@@ -141,7 +141,7 @@ public class IG_ModTravellersGear implements IInvGettor{
         @Override
         public void setItem(int pPos,ItemStack pItem){
             pPos=pPos%this.mInvSize;
-            if(CCBukkit.isValidItem(pItem)){
+            if(BukkitUtil.isValidItem(pItem)){
                 this.mCBInvContent[pPos]=pItem.clone();
                 this.mNMSInvContent[pPos]=NMSUtil.getNMSItem(pItem);
             }else{

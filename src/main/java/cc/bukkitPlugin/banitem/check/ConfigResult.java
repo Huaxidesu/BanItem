@@ -11,8 +11,8 @@ import cc.bukkitPlugin.banitem.check.datanode.ItemData;
 import cc.bukkitPlugin.banitem.check.datanode.NBTData;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.banitem.util.ResultObj;
-import cc.bukkitPlugin.util.Function;
-import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.commons.Log;
+import cc.commons.util.CollUtil;
 
 public class ConfigResult{
 
@@ -47,13 +47,13 @@ public class ConfigResult{
         Log.send(pSender,pPrefix+this.mModifiedData.mMaterial.name()+"("+this.mModifiedData.mMaterial.getId()+")");
         this.sendBaseInfo(pSender,this.mModifiedData,pPrefix+"  ");
 
-        if(Function.isEmpty(this.mModifiedData.mDamages))
+        if(CollUtil.isEmpty(this.mModifiedData.mDamages))
             return;
         for(DamageData sDamage : this.mModifiedData.mDamages.values()){
             Log.send(pSender,pPrefix+"  damage@"+sDamage.mValue+":");
             sendBaseInfo(pSender,sDamage,pPrefix+"    ");
 
-            if(Function.isEmpty(sDamage.mTypeNBT))
+            if(CollUtil.isEmpty(sDamage.mTypeNBT))
                 continue;
             for(NBTData sData : sDamage.mTypeNBT.keySet()){
                 Log.send(pSender,pPrefix+"    "+sData.mSectionName+":");
@@ -73,7 +73,7 @@ public class ConfigResult{
             Log.send(pSender,pPrefix+BanData.SEC_CONFISCATE+": "+pData.mConfiscate);
         if(pData.mReason!=null)
             Log.send(pSender,pPrefix+BanData.SEC_REASON+": "+pData.mReason);
-        if(Function.isNotEmpty(pData.mFlags)){
+        if(CollUtil.isNotEmpty(pData.mFlags)){
             StringBuilder tSB=new StringBuilder();
             for(Flag sFlag : pData.mFlags)
                 tSB.append(',').append(sFlag.getName());

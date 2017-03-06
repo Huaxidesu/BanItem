@@ -25,11 +25,11 @@ import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
-import cc.bukkitPlugin.util.CCBukkit;
-import cc.bukkitPlugin.util.ClassUtil;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.config.CommentedYamlConfig;
-import cc.bukkitPlugin.util.plugin.manager.fileManager.IConfigModel;
+import cc.bukkitPlugin.commons.Log;
+import cc.bukkitPlugin.commons.plugin.manager.fileManager.IConfigModel;
+import cc.bukkitPlugin.commons.util.BukkitUtil;
+import cc.commons.commentedyaml.CommentedYamlConfig;
+import cc.commons.util.ClassUtil;
 
 public class PlayerListener extends APreventListener implements IConfigModel{
 
@@ -81,7 +81,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
         WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tPlayer.getWorld().getName()));
 
         ItemStack tItem=pEvent.getItem();
-        if(CCBukkit.isValidItem(tItem)){ // 检查事件物品
+        if(BukkitUtil.isValidItem(tItem)){ // 检查事件物品
             // 检查物品本身
             if((tCheckResult=tItemCheck.checkExist(tPlayer,tItem,tWorldItems,Flag.USE,Flag.INV)).mFind){
                 pEvent.setUseItemInHand(Event.Result.DENY);
@@ -114,7 +114,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
         }
 
         Block tBlock=pEvent.getClickedBlock();
-        if(CCBukkit.isValidBlock(tBlock)){
+        if(BukkitUtil.isValidBlock(tBlock)){
             // 检查事件方块
             if((tCheckResult=tItemCheck.checkExist(tPlayer,tBlock,tWorldItems,Flag.INTERACT)).mFind){
                 pEvent.setUseInteractedBlock(Event.Result.DENY);
@@ -166,7 +166,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onPlayerDropItem(PlayerDropItemEvent pEvent){
         ItemStack tItem=pEvent.getItemDrop().getItemStack();
-        if(!CCBukkit.isValidItem(tItem))
+        if(!BukkitUtil.isValidItem(tItem))
             return;
 
         Player tPlayer=pEvent.getPlayer();
@@ -201,7 +201,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onPlayerClickInv(InventoryClickEvent pEvent){
         ItemStack tInvItem=pEvent.getCurrentItem(),tCourseItem=pEvent.getCursor();
-        if(!CCBukkit.isValidItem(tInvItem)&&!CCBukkit.isValidItem(tCourseItem))
+        if(!BukkitUtil.isValidItem(tInvItem)&&!BukkitUtil.isValidItem(tCourseItem))
             return;
 
         Player tPlayer=(Player)pEvent.getWhoClicked();
@@ -212,7 +212,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
         ItemCheck tItemCheck=this.getItemChecker();
         WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tPlayer.getWorld().getName()));
 
-        if(CCBukkit.isValidItem(tInvItem)){
+        if(BukkitUtil.isValidItem(tInvItem)){
             Flag[] tCheckFlag;
             if(pEvent.getSlotType()==SlotType.RESULT){
                 tCheckFlag=new Flag[]{Flag.INV,Flag.CRAFT};
@@ -241,7 +241,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
             }
 
         }
-        if(CCBukkit.isValidItem(tCourseItem)){
+        if(BukkitUtil.isValidItem(tCourseItem)){
             if((tCheckResult=tItemCheck.checkExist(tPlayer,tCourseItem,tWorldItems,Flag.INV)).mFind){
                 pEvent.setCancelled(true);
                 if(tCheckResult.mCheckedData.isConfiscate()){
@@ -268,7 +268,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onPlayerPickupItem(PlayerPickupItemEvent pEvent){
         ItemStack tItem=pEvent.getItem().getItemStack();
-        if(!CCBukkit.isValidItem(tItem))
+        if(!BukkitUtil.isValidItem(tItem))
             return;
 
         Player tPlayer=pEvent.getPlayer();
@@ -308,7 +308,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
 
         Player tPlayer=pEvent.getPlayer();
         ItemStack tItem=tPlayer.getInventory().getItem(pEvent.getNewSlot());
-        if(!CCBukkit.isValidItem(tItem))
+        if(!BukkitUtil.isValidItem(tItem))
             return;
 
         PermissionMan tPermissionMan=this.getPermissionMan();

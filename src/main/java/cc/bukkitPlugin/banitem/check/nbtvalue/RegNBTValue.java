@@ -3,7 +3,7 @@ package cc.bukkitPlugin.banitem.check.nbtvalue;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
-import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.commons.Log;
 
 public class RegNBTValue extends ANBTValue{
 

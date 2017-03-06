@@ -11,10 +11,10 @@ import org.bukkit.inventory.ItemStack;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.Flag;
-import cc.bukkitPlugin.util.LocalLanguage;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.config.CommentedSection;
-import cc.bukkitPlugin.util.config.CommentedValue;
+import cc.bukkitPlugin.commons.Log;
+import cc.bukkitPlugin.commons.local.LocalLanguage;
+import cc.commons.commentedyaml.CommentedSection;
+import cc.commons.commentedyaml.CommentedValue;
 
 public class ItemData extends BanData{
 

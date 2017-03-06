@@ -10,7 +10,7 @@ import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
-import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.commons.Log;
 
 public class AnalyseMan{
 
@@ -32,8 +32,11 @@ public class AnalyseMan{
 
     /**
      * 注册一个参数处理模块
-     * @param pModel 模块实例
-     * @param pLabel 模块标签
+     * 
+     * @param pModel
+     *            模块实例
+     * @param pLabel
+     *            模块标签
      */
     protected void register(AParam pModel){
         AParam tModel=null;
@@ -51,7 +54,9 @@ public class AnalyseMan{
 
     /**
      * 根据参数模块标签(不包含冒号)获取参数模块实例
-     * @param pClazzParam 类
+     * 
+     * @param pClazzParam
+     *            类
      */
     public AParam getParamModel(String pLabel){
         pLabel=pLabel.toLowerCase();
@@ -60,7 +65,9 @@ public class AnalyseMan{
 
     /**
      * 根据参数模块类获取参数模块实例
-     * @param pClazzParam 类
+     * 
+     * @param pClazzParam
+     *            类
      */
     public AParam getParamModel(Class<? extends AParam> pClazzParam){
         for(AParam sModel : this.mModels.values())
@@ -94,8 +101,11 @@ public class AnalyseMan{
      * {@link AnalyseResult#mBuildError}存储参数分析时是否出错<br />
      * {@link AnalyseResult#mBuildErrorMsg}存储参数分析出错时的消息
      * </p>
-     * @param pSender 发送者
-     * @param pArgs 参数
+     * 
+     * @param pSender
+     *            发送者
+     * @param pArgs
+     *            参数
      */
     public AnalyseResult buildParam(CommandSender pSender,AParamCommand pCommand,String[] pArgs){
         return this.buildParam(pSender,pCommand,pArgs,false);
@@ -107,36 +117,53 @@ public class AnalyseMan{
      * {@link AnalyseResult#mBuildError}表示表示在建立时是否出错<br />
      * {@link AnalyseResult#mBuildErrorMsg}存储建立参数出错时的消息
      * </p>
-     * @param pSender 发送者
-     * @param pArgs 参数
-     * @param pIgnoreError 忽视错误
+     * 
+     * @param pSender
+     *            发送者
+     * @param pArgs
+     *            参数
+     * @param pIgnoreError
+     *            忽视错误
      */
     public AnalyseResult buildParam(CommandSender pSender,AParamCommand pCommand,String[] pArgs,boolean pIgnoreError){
         AnalyseResult tCmdParam=new AnalyseResult();
-        for(String sArg : pArgs){
-            if(sArg.isEmpty())
+        for(int i=0;i<pArgs.length;i++){
+            String tArg=pArgs[i];
+            if(tArg.isEmpty())
                 continue;
-            String[] subParam=sArg.split(":",2);
-            if(subParam.length<=1||subParam[1].isEmpty()){
+            String[] tSubParam=tArg.split(":",2);
+            if(tSubParam.length<=1||tSubParam[1].isEmpty()){
                 if(pIgnoreError)
                     continue;
-                if(subParam.length<=1){
-                    return tCmdParam.buildError("&c参数["+sArg+"]格式不正确");
+                if(tSubParam.length<=1){
+                    return tCmdParam.buildError("&c参数["+tArg+"]格式不正确");
                 }else{
-                    return tCmdParam.buildError("&c参数["+sArg+"]未填充值");
+                    return tCmdParam.buildError("&c参数["+tArg+"]未填充值");
                 }
             }
-            AParam tModel=this.getParamModel(subParam[0]);
+            AParam tModel=this.getParamModel(tSubParam[0]);
             if(!pIgnoreError&&tModel==null||!pCommand.isParamAllow(tModel.getClass())){
                 if(pIgnoreError)
                     continue;
-                return tCmdParam.buildError("&c未知的参数选项["+subParam[0]+"]");
+                return tCmdParam.buildError("&c未知的参数选项["+tSubParam[0]+"]");
             }
-            tCmdParam=tModel.handle(pSender,tCmdParam,subParam[1]);
+
+            //处理冒号包裹
+            if(tSubParam[1].startsWith("\"")){
+                while(++i<pArgs.length){
+                    tSubParam[1]+=" "+pArgs[i];
+                    if(pArgs[i].endsWith("\"")){
+                        tSubParam[1]=tSubParam[1].substring(1,tSubParam[1].length()-1);
+                        break;
+                    }
+                }
+            }
+
+            tCmdParam=tModel.handle(pSender,tCmdParam,tSubParam[1]);
             if(tCmdParam.mBuildError){
                 if(pIgnoreError)
                     continue;
-                return tCmdParam.buildError("&c参数["+sArg+"]错误: "+tCmdParam.mBuildErrorMsg);
+                return tCmdParam.buildError("&c参数["+tArg+"]错误: "+tCmdParam.mBuildErrorMsg);
             }
         }
         return tCmdParam.buildSuccess();

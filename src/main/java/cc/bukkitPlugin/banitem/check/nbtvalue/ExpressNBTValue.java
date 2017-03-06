@@ -10,7 +10,7 @@ import javax.script.ScriptException;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 
-import cc.bukkitPlugin.util.Log;
+import cc.bukkitPlugin.commons.Log;
 
 public class ExpressNBTValue extends ANBTValue{
 

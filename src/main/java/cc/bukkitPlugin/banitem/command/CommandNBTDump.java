@@ -7,7 +7,6 @@ import java.util.Iterator;
 import java.util.Map;
 
 import org.bukkit.ChatColor;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -16,17 +15,17 @@ import org.bukkit.util.BlockIterator;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
-import cc.bukkitPlugin.banitem.util.BINMSUtil;
-import cc.bukkitPlugin.util.CCBukkit;
-import cc.bukkitPlugin.util.Function;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.nbt.NBTUtil;
-import cc.bukkitPlugin.util.plugin.command.TACommandBase;
-import cc.bukkitPlugin.util.tellraw.ClickEvent;
-import cc.bukkitPlugin.util.tellraw.Color;
-import cc.bukkitPlugin.util.tellraw.Format;
-import cc.bukkitPlugin.util.tellraw.HoverEvent;
-import cc.bukkitPlugin.util.tellraw.Tellraw;
+import cc.bukkitPlugin.banitem.util.BINBTUtil;
+import cc.bukkitPlugin.commons.Log;
+import cc.bukkitPlugin.commons.nmsutil.nbt.NBTUtil;
+import cc.bukkitPlugin.commons.plugin.command.TACommandBase;
+import cc.bukkitPlugin.commons.tellraw.ClickEvent;
+import cc.bukkitPlugin.commons.tellraw.Color;
+import cc.bukkitPlugin.commons.tellraw.Format;
+import cc.bukkitPlugin.commons.tellraw.HoverEvent;
+import cc.bukkitPlugin.commons.tellraw.Tellraw;
+import cc.bukkitPlugin.commons.util.BukkitUtil;
+import cc.commons.util.CollUtil;
 
 public class CommandNBTDump extends TACommandBase<BanItem,CommandExc>{
 
@@ -53,26 +52,28 @@ public class CommandNBTDump extends TACommandBase<BanItem,CommandExc>{
 
         Map<String,Object> tContent;
         int tDamage=0;
-        ItemStack tItem=CCBukkit.getItemInMainHand(tPlayer);
-        if(CCBukkit.isValidItem(tItem)){
+        ItemStack tItem=BukkitUtil.getItemInMainHand(tPlayer);
+        if(BukkitUtil.isValidItem(tItem)){
             tDamage=tItem.getDurability();
-            tContent=NBTUtil.getNBTTagMapFromItem(tItem);
-            if(Function.isEmpty(tContent))
+            tContent=NBTUtil.getNBTTagCompoundValueFromItem(tItem);
+            if(CollUtil.isEmpty(tContent))
                 return send(pSender,"&c当前手上的物品没有NBT");
         }else{
-            Block tBlock=null;
-            Iterator<Block> itr=new BlockIterator(tPlayer,8);
-            while(itr.hasNext()){
-                tBlock=itr.next();
-                if(tBlock!=null&&tBlock.getType()!=Material.AIR)
+            Block tTargetBlock=null;
+            Iterator<Block> tItr=new BlockIterator(tPlayer,8);
+            while(tItr.hasNext()){
+                Block tBlock=tItr.next();
+                if(BukkitUtil.isValidBlock(tBlock)){
+                    tTargetBlock=tBlock;
                     break;
+                }
             }
-            if(!CCBukkit.isValidBlock(tBlock))
+            if(tTargetBlock==null)
                 return send(pSender,"&c你必须在距离为8内盯着任意方块");
-            tDamage=tBlock.getData();
-            tContent=BINMSUtil.getNBTTagMapFromBlock(tBlock);
-            if(Function.isEmpty(tContent))
-                return send(pSender,"&c当前注视着的方块没有NBT");
+            tDamage=tTargetBlock.getData();
+            tContent=BINBTUtil.getNBTTagMapFromBlock(tTargetBlock);
+            if(CollUtil.isEmpty(tContent))
+                return send(pSender,"&c当前注视着的方块没有NBT("+tTargetBlock.getX()+","+tTargetBlock.getY()+","+tTargetBlock.getZ()+")");
         }
 
         send(pSender,ChatColor.YELLOW+"================================");
@@ -88,17 +89,17 @@ public class CommandNBTDump extends TACommandBase<BanItem,CommandExc>{
             }
 
         });
-        Tellraw tPrefix=Log.getMsgPrefixTellraw().addText("    "+CFG.cfg_color).setLastJsonExtraAsMainStyle();
+        Tellraw tPrefix=Tellraw.cHead(Log.getMsgPrefix()+"     "+CFG.cfg_color);
         for(String sKey : keyList){
             Tellraw tPrefixCopy=tPrefix.clone();
             Object tValue=tContent.get(sKey);
             if(tValue==null)
                 continue;
-            if(BINMSUtil.clazz_NBTTagCompound.isInstance(tValue)||BINMSUtil.clazz_NBTTagList.isInstance(tValue)){
+            if(BINBTUtil.clazz_NBTTagCompound.isInstance(tValue)||BINBTUtil.clazz_NBTTagList.isInstance(tValue)){
                 Tellraw copy=new Tellraw(CFG.link_color+"复制",Color.blue);
                 copy.getChatStyle().setFormat(Format.underline);
                 copy.getChatStyle().setHoverEvent(HoverEvent.Action.show_text,"点击复制容器值到聊天栏");
-                copy.getChatStyle().setClickEvent(ClickEvent.Action.suggest_command,NBTUtil.getNBTBaseValue(tValue));
+                copy.getChatStyle().setClickEvent(ClickEvent.Action.suggest_command,NBTUtil.getNBTBaseValueWithoTypeSuffix(tValue));
                 tPrefixCopy.addExtra(copy);
                 tPrefixCopy.addText("  ");
                 Tellraw nbtLabel=new Tellraw(sKey,Color.dark_gray);
@@ -106,7 +107,7 @@ public class CommandNBTDump extends TACommandBase<BanItem,CommandExc>{
                 nbtLabel.getChatStyle().setHoverEvent(HoverEvent.Action.show_text,"该节点为容器");
                 tPrefixCopy.addExtra(nbtLabel);
             }else{
-                String strValue=NBTUtil.getNBTBaseValue(tValue);
+                String strValue=NBTUtil.getNBTBaseValueWithoTypeSuffix(tValue);
                 Tellraw copy=new Tellraw(CFG.link_color+"复制",Color.blue);
                 copy.getChatStyle().setFormat(Format.underline);
                 copy.getChatStyle().setHoverEvent(HoverEvent.Action.show_text,"点击复制命令到聊天栏");

@@ -15,8 +15,8 @@ import org.bukkit.util.BlockIterator;
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.command.AParamCommand;
-import cc.bukkitPlugin.banitem.util.BINMSUtil;
-import cc.bukkitPlugin.util.nbt.NBTUtil;
+import cc.bukkitPlugin.banitem.util.BINBTUtil;
+import cc.bukkitPlugin.commons.nmsutil.nbt.NBTUtil;
 
 public class ParamNBTLabel extends AParam{
 
@@ -54,7 +54,7 @@ public class ParamNBTLabel extends AParam{
             Player tPlayer=(Player)pSender;
             checkItem=tPlayer.getItemInHand();
             if(checkItem!=null&&checkItem.getType()!=Material.AIR){
-                tNBTContents=NBTUtil.getNBTTagMapFromItem(checkItem);
+                tNBTContents=NBTUtil.getNBTTagCompoundValueFromItem(checkItem);
             }else{
                 Block tblock=null;
                 Iterator<Block> itr=new BlockIterator(tPlayer,8);
@@ -63,7 +63,7 @@ public class ParamNBTLabel extends AParam{
                     if(tblock!=null&&tblock.getType()!=Material.AIR)
                         break;
                 }
-                tNBTContents=BINMSUtil.getNBTTagMapFromBlock(tblock);
+                tNBTContents=BINBTUtil.getNBTTagMapFromBlock(tblock);
             }
         }
         if(tNBTContents==null||tNBTContents.isEmpty())

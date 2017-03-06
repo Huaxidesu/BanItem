@@ -17,17 +17,17 @@ import cc.bukkitPlugin.banitem.check.itemlist.ModelItemList;
 import cc.bukkitPlugin.banitem.check.itemlist.NBTItemList;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
-import cc.bukkitPlugin.util.Function;
-import cc.bukkitPlugin.util.Log;
-import cc.bukkitPlugin.util.config.CommentedSection;
-import cc.bukkitPlugin.util.config.CommentedValue;
-import cc.bukkitPlugin.util.config.CommentedYamlConfig;
-import cc.bukkitPlugin.util.plugin.INeedReload;
-import cc.bukkitPlugin.util.plugin.Status;
-import cc.bukkitPlugin.util.plugin.manager.AManager;
-import cc.bukkitPlugin.util.plugin.manager.fileManager.AConfigManager;
-import cc.bukkitPlugin.util.plugin.manager.fileManager.AFileManager;
-import cc.bukkitPlugin.util.plugin.manager.fileManager.IConfigModel;
+import cc.bukkitPlugin.commons.Log;
+import cc.bukkitPlugin.commons.plugin.INeedReload;
+import cc.bukkitPlugin.commons.plugin.Status;
+import cc.bukkitPlugin.commons.plugin.manager.AManager;
+import cc.bukkitPlugin.commons.plugin.manager.fileManager.TConfigManager;
+import cc.bukkitPlugin.commons.plugin.manager.fileManager.AFileManager;
+import cc.bukkitPlugin.commons.plugin.manager.fileManager.IConfigModel;
+import cc.commons.commentedyaml.CommentedSection;
+import cc.commons.commentedyaml.CommentedValue;
+import cc.commons.commentedyaml.CommentedYamlConfig;
+import cc.commons.util.CollUtil;
 
 public class ItemManager extends AManager<BanItem> implements IConfigModel,INeedReload{
 
@@ -133,7 +133,7 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
         File tLoadDir=new File(this.mPlugin.getDataFolder(),ItemManager.PREFER_ITEM_DIR+File.separator);
         if(tLoadDir.isDirectory()){
             File[] tFileList=tLoadDir.listFiles();
-            if(!Function.isEmpty(tFileList)){
+            if(!CollUtil.isEmpty(tFileList)){
                 for(File sFile : tFileList){
                     if(!sFile.getName().toLowerCase().endsWith(".yml"))
                         continue;
@@ -305,7 +305,7 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
      */
     public void saveItemToConfig(CommentedYamlConfig pConfig,HashMap<Material,ItemData> pItems){
         HashSet<String> tOldKeys=new HashSet<>(pConfig.values().keySet());
-        tOldKeys.remove(AConfigManager.SEC_CFG_VERSION);
+        tOldKeys.remove(TConfigManager.SEC_CFG_VERSION);
         for(Map.Entry<Material,ItemData> sEntry : pItems.entrySet()){
             String tSecName=sEntry.getKey().name();
             tOldKeys.remove(tSecName);

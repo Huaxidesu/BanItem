@@ -9,8 +9,8 @@ import java.util.Map;
 
 import org.bukkit.command.CommandSender;
 
-import cc.bukkitPlugin.util.config.CommentedSection;
-import cc.bukkitPlugin.util.config.CommentedValue;
+import cc.commons.commentedyaml.CommentedSection;
+import cc.commons.commentedyaml.CommentedValue;
 
 public class DamageData extends BanData{
 
@@ -95,18 +95,8 @@ public class DamageData extends BanData{
     }
 
     @Override
-    public boolean equals(Object pObj){
-        return pObj!=null&&pObj.getClass().equals(DamageData.class)&&this.hashCode()==pObj.hashCode();
-    }
-
-    @Override
-    public int hashCode(){
-        return this.toString().hashCode();
-    }
-
-    @Override
     public String toString(){
-        return new StringBuilder(this.mValue).append('|').append(super.toString()).toString();
+        return new StringBuilder(this.mValue+"").append('|').append(super.toString()).toString();
     }
 
     public ArrayList<NBTData> find(String pNBTLabel){
