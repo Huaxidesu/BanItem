@@ -57,7 +57,8 @@ public class ChunkListener extends AListener<BanItem> implements IConfigModel,IN
             long tTime=System.currentTimeMillis();
             for(int sPosY=0;sPosY<mChunk.getWorld().getMaxHeight();sPosY++)
                 for(int sIndex=0;sIndex<256;sIndex++){
-                    if(this.mCancel) break;
+                    if(this.mCancel)
+                        break;
                     Block tBlock=this.mChunk.getBlock(sIndex/16,sPosY,sIndex%16);
                     int tTypeId=tBlock.getTypeId();
                     if(tTypeId!=0&&!this.mListener.mSkipMates.contains(tTypeId)){
@@ -71,17 +72,17 @@ public class ChunkListener extends AListener<BanItem> implements IConfigModel,IN
             this.mListener.removeCheckChunk(this.mChunk);
         }
     }
-    
+
     public static class SetBlockTask implements Runnable{
 
         protected Block mBlock;
         protected Material mNewType;
-        
+
         public SetBlockTask(Block pBlock,Material pNewType){
             this.mBlock=pBlock;
             this.mNewType=pNewType;
         }
-        
+
         @Override
         public void run(){
             this.mBlock.setType(this.mNewType);
@@ -90,20 +91,20 @@ public class ChunkListener extends AListener<BanItem> implements IConfigModel,IN
 
     protected static ArrayList<String> mDefaultSkipMates=new ArrayList<>();
 
-    /**是否在区块加载时检查方块*/
+    /** 是否在区块加载时检查方块 */
     protected boolean mEnableCheck=false;
-    /**是否在区块卸载时中止对此区块的检查*/
+    /** 是否在区块卸载时中止对此区块的检查 */
     protected boolean mStopOnUnoad=true;
-    /**跳过检查的方块*/
+    /** 跳过检查的方块 */
     protected TreeSet<Integer> mSkipMates=new TreeSet<>();
-    /**正在检查的区块*/
+    /** 正在检查的区块 */
     protected Map<Long,ChunkCheckTask> mDoingTasks=Collections.synchronizedMap(new LinkedHashMap<Long,ChunkCheckTask>());
-    /**检查线程池*/
+    /** 检查线程池 */
     protected ExecutorService mThreadPool=Executors.newFixedThreadPool(10);
 
     protected ItemCheck mCheckMan;
     protected ItemManager mItemMan;
-    
+
     static{
         for(int i=1;i<=20;i++){
             ChunkListener.mDefaultSkipMates.add(Material.getMaterial(i).name());
@@ -156,14 +157,14 @@ public class ChunkListener extends AListener<BanItem> implements IConfigModel,IN
         }
         return this.mCheckMan;
     }
-    
+
     public ItemManager getItemManager(){
         if(this.mItemMan==null){
             this.mItemMan=this.mPlugin.getManager(ItemManager.class);
         }
         return this.mItemMan;
     }
-    
+
     private static long getChunkKey(Chunk pChunk){
         long tKey=pChunk.getX();
         return (tKey<<32)+pChunk.getZ();
@@ -183,7 +184,9 @@ public class ChunkListener extends AListener<BanItem> implements IConfigModel,IN
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent pEvent){
-        this.addCheckChunk(pEvent.getChunk());
+        if(this.mEnableCheck){
+            this.addCheckChunk(pEvent.getChunk());
+        }
     }
 
     @EventHandler
