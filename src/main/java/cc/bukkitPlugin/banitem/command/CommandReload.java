@@ -1,7 +1,6 @@
 package cc.bukkitPlugin.banitem.command;
 
 import java.util.ArrayList;
-import java.util.List;
 
 import org.bukkit.command.CommandSender;
 
@@ -54,8 +53,4 @@ public class CommandReload extends TCommandReload<BanItem,CommandExc>{
         }
         return list;
     }
-
-    @Override
-    protected void onSubCmdHelpWrite(CommandSender pSender,String pLabel,List<String> pHelps,String pSubCmd){}
-
 }

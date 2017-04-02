@@ -29,7 +29,7 @@ import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.plugin.manager.fileManager.IConfigModel;
 import cc.bukkitPlugin.commons.util.BukkitUtil;
 import cc.commons.commentedyaml.CommentedYamlConfig;
-import cc.commons.util.ClassUtil;
+import cc.commons.util.reflect.MethodUtil;
 
 public class PlayerListener extends APreventListener implements IConfigModel{
 
@@ -40,7 +40,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
     private int mCheckInvDelay=50;
 
     static{
-        mHasBothHand=ClassUtil.isMethodExist(PlayerInventory.class,"getItemInMainHand");
+        mHasBothHand=MethodUtil.isMethodExist(PlayerInventory.class,"getItemInMainHand",true);
     }
 
     /**

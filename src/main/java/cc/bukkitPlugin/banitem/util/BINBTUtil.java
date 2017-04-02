@@ -9,7 +9,8 @@ import org.bukkit.block.Block;
 
 import cc.bukkitPlugin.commons.nmsutil.NMSUtil;
 import cc.bukkitPlugin.commons.nmsutil.nbt.NBTUtil;
-import cc.commons.util.ClassUtil;
+import cc.commons.util.reflect.ClassUtil;
+import cc.commons.util.reflect.MethodUtil;
 
 public class BINBTUtil extends NBTUtil{
 
@@ -20,21 +21,21 @@ public class BINBTUtil extends NBTUtil{
     static{
         //Block writeToNBT>>banitem
         Class<?> clazz_CraftWorld=NMSUtil.getCBTClass("CraftWorld");
-        method_CraftWorld_getTileEntityAt=ClassUtil.getMethod(clazz_CraftWorld,"getTileEntityAt",new Class<?>[]{int.class,int.class,int.class});
+        method_CraftWorld_getTileEntityAt=MethodUtil.getMethod(clazz_CraftWorld,"getTileEntityAt",new Class<?>[]{int.class,int.class,int.class},true);
         Class<?> clazz_TileEntity=method_CraftWorld_getTileEntityAt.getReturnType();
         String packetPath=ClassUtil.getClassPacket(clazz_TileEntity.getName());
         Class<?> clazz_TileEntityChest=ClassUtil.getClass(packetPath+"TileEntityChest");
-        Object tObj_TileEntityChest=ClassUtil.getInstance(clazz_TileEntityChest);
-        Object tObj_NBTTagCompound=ClassUtil.getInstance(clazz_NBTTagCompound);
-        ArrayList<Method> tms=ClassUtil.getUnknowMethod(clazz_TileEntity,void.class,clazz_NBTTagCompound);
-        ClassUtil.invokeMethod(tms.get(0),tObj_TileEntityChest,tObj_NBTTagCompound);
+        Object tObj_TileEntityChest=ClassUtil.newInstance(clazz_TileEntityChest);
+        Object tObj_NBTTagCompound=ClassUtil.newInstance(clazz_NBTTagCompound);
+        ArrayList<Method> tms=MethodUtil.getUnknowMethod(clazz_TileEntity,void.class,clazz_NBTTagCompound,true);
+        MethodUtil.invokeMethod(tms.get(0),tObj_TileEntityChest,tObj_NBTTagCompound);
         int tPos=0;
         if(tms.size()==1){ //1.9及以上
             method_NMSTileEntity_readFromNBT=tms.get(0);
-            tms=ClassUtil.getUnknowMethod(clazz_TileEntity,clazz_NBTTagCompound,clazz_NBTTagCompound);
+            tms=MethodUtil.getUnknowMethod(clazz_TileEntity,clazz_NBTTagCompound,clazz_NBTTagCompound,true);
             tPos=0;
             for(Method sMethod : tms){
-                if(ClassUtil.isMethodExist(clazz_TileEntityChest,sMethod)){
+                if(MethodUtil.isMethodExist(clazz_TileEntityChest,sMethod,true)){
                     break;
                 }
                 tPos++;
@@ -85,7 +86,7 @@ public class BINBTUtil extends NBTUtil{
         Object craftWorld=pBlock.getWorld();
         if(BINBTUtil.method_CraftWorld_getTileEntityAt.getDeclaringClass().isInstance(craftWorld)){
             if(Bukkit.isPrimaryThread()){
-                return ClassUtil.invokeMethod(BINBTUtil.method_CraftWorld_getTileEntityAt,craftWorld,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()});
+                return MethodUtil.invokeMethod(BINBTUtil.method_CraftWorld_getTileEntityAt,craftWorld,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()});
             }else{
                 try{
                     BINBTUtil.method_CraftWorld_getTileEntityAt.invoke(craftWorld,pBlock.getX(),pBlock.getY(),pBlock.getZ());
@@ -107,8 +108,8 @@ public class BINBTUtil extends NBTUtil{
     public static Object getTileEntityNBT(Object pBlockTileEntity,boolean pRemoveIdPos){
         if(!method_CraftWorld_getTileEntityAt.getReturnType().isInstance(pBlockTileEntity))
             return null;
-        Object tObj_NBTTagCompound=ClassUtil.getInstance(clazz_NBTTagCompound);
-        ClassUtil.invokeMethod(BINBTUtil.method_NMSTileEntity_writeToNBT,pBlockTileEntity,tObj_NBTTagCompound);
+        Object tObj_NBTTagCompound=ClassUtil.newInstance(clazz_NBTTagCompound);
+        MethodUtil.invokeMethod(BINBTUtil.method_NMSTileEntity_writeToNBT,pBlockTileEntity,tObj_NBTTagCompound);
         if(pRemoveIdPos){
             Map<String,Object> tContent=NBTUtil.getNBTTagCompoundValue(tObj_NBTTagCompound);
             tContent.remove("x");

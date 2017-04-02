@@ -38,9 +38,9 @@ import cc.bukkitPlugin.commons.plugin.manager.AManager;
 import cc.bukkitPlugin.commons.plugin.manager.fileManager.IConfigModel;
 import cc.bukkitPlugin.commons.util.BukkitUtil;
 import cc.commons.commentedyaml.CommentedYamlConfig;
-import cc.commons.util.ClassUtil;
 import cc.commons.util.CollUtil;
 import cc.commons.util.StringUtil;
+import cc.commons.util.reflect.MethodUtil;
 
 public class ItemCheck extends AManager<BanItem> implements IConfigModel{
 
@@ -322,7 +322,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                 CheckResult tCheckResult=isListItemInNBT(pPlayer,tNBTTag,0,pWorldItems,pFlags);
                 if(tCheckResult.mFind){
                     if(tCheckResult.mCheckedData.isConfiscate()&&this.isRemoveItemFromNBT()){
-                        ClassUtil.invokeMethod(BINBTUtil.method_NMSTileEntity_readFromNBT,tNMSTileEntity,tNBTTag);
+                        MethodUtil.invokeMethod(BINBTUtil.method_NMSTileEntity_readFromNBT,tNMSTileEntity,tNBTTag);
                     }
                     return tCheckResult;
                 }
@@ -441,7 +441,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
     public CheckResult isListItemInNBT(Player pPlayer,Object pNBTTag,int pDeep,WorldItemList pWorldItems,Flag[] pFlags){
         if(pNBTTag==null)
             return CheckResult.notFind();
-        if(BINBTUtil.clazz_NBTTagCompound.isInstance(pNBTTag)){
+        if(BINBTUtil.isNBTTagCompound(pNBTTag)){
             Map<String,Object> tNBTContents=NBTUtil.getNBTTagCompoundValue(pNBTTag);
             if(tNBTContents==null||tNBTContents.isEmpty())
                 return CheckResult.notFind(); // 不存在NBT值
@@ -456,26 +456,26 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
             for(Map.Entry<String,Object> sEntry : tNBTContents.entrySet()){
                 String tNBTLabel=sEntry.getKey();
                 Object tNBTValue=sEntry.getValue();
-                if(BINBTUtil.clazz_NBTTagCompound.isInstance(tNBTValue)){
+                if(BINBTUtil.isNBTTagCompound(tNBTValue)){
                     tContainerTags.put(tNBTLabel,tNBTValue);
                     if(tNBTLabel.equalsIgnoreCase("tag"))
                         tItemNBTTag=tNBTValue;
-                }else if(BINBTUtil.clazz_NBTTagList.isInstance(tNBTValue)){
+                }else if(BINBTUtil.isNBTTagList(tNBTValue)){
                     tContainerTags.put(tNBTLabel,tNBTValue);
-                }else if(BINBTUtil.clazz_NBTTagString.isInstance(tNBTValue)&&this.isKeyOfId(tNBTLabel)){
-                    String typeStr=(String)ClassUtil.getFieldValue(tNBTValue,BINBTUtil.field_NBTTagString_value);
+                }else if(BINBTUtil.isNBTTagString(tNBTValue)&&this.isKeyOfId(tNBTLabel)){
+                    String typeStr=BINBTUtil.getNBTTagStringValue(tNBTValue);
                     Material tMate=ItemCheck.getMaterial(typeStr);
                     if(tMate!=Material.AIR){
                         ItemData tdDamageList=pWorldItems.mBuildItems.get(tMate);
                         if(tdDamageList!=null)
                             tFindMates.add(tdDamageList);
                     }
-                }else if(BINBTUtil.clazz_NBTTagShort.isInstance(tNBTValue)||BINBTUtil.clazz_NBTTagInt.isInstance(tNBTValue)){
+                }else if(BINBTUtil.isNBTTagShort(tNBTValue)||BINBTUtil.isNBTTagInt(tNBTValue)){
                     int tdamage;
-                    if(BINBTUtil.clazz_NBTTagShort.isInstance(tNBTValue)){
-                        tdamage=(short)ClassUtil.getFieldValue(tNBTValue,BINBTUtil.field_NBTTagShort_value);
+                    if(BINBTUtil.isNBTTagShort(tNBTValue)){
+                        tdamage=BINBTUtil.getNBTTagShortValue(tNBTValue);
                     }else{
-                        tdamage=(int)ClassUtil.getFieldValue(tNBTValue,BINBTUtil.field_NBTTagInt_value);
+                        tdamage=BINBTUtil.getNBTTagIntValue(tNBTValue);
                     }
 
                     if(this.isKeyOfId(tNBTLabel)){
@@ -512,12 +512,12 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                 }
             }
             return CheckResult.notFind();
-        }else if(BINBTUtil.clazz_NBTTagList.isInstance(pNBTTag)){
+        }else if(BINBTUtil.isNBTTagList(pNBTTag)){
             List<Object> tNBTValues=NBTUtil.getNBTTagListValue(pNBTTag);
             if(tNBTValues==null||tNBTValues.isEmpty())
                 return CheckResult.notFind();
             for(Object sNBTObj : tNBTValues){
-                if(BINBTUtil.clazz_NBTTagCompound.isInstance(sNBTObj)||BINBTUtil.clazz_NBTTagList.isInstance(sNBTObj)){
+                if(BINBTUtil.isNBTTagCompound(sNBTObj)||BINBTUtil.isNBTTagList(sNBTObj)){
                     CheckResult tResult=isListItemInNBT(pPlayer,sNBTObj,pDeep+1,pWorldItems,pFlags);
                     if(tResult.mFind){
                         if(this.isRemoveItemFromNBT()&&pDeep+1==tResult.mDeep) //如果是直接下层找到,且移除物品

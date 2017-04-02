@@ -6,7 +6,7 @@ import java.util.Map;
 import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.commons.Log;
-import cc.commons.util.ClassUtil;
+import cc.commons.util.reflect.ClassUtil;
 
 public abstract class ANBTValue implements Cloneable{
 
@@ -78,7 +78,7 @@ public abstract class ANBTValue implements Cloneable{
             Log.send(pSender,"§c未知类型的NBT值,设置为默认类型");
         }
         try{
-            return ClassUtil.getInstance(tTypeNBTClazz,String.class,pValue);
+            return ClassUtil.newInstance(tTypeNBTClazz,String.class,pValue);
         }catch(Throwable exp){
             Log.severe(exp);
             return null;

@@ -12,7 +12,8 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.invGettor.IInvGettor;
 import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.nmsutil.NMSUtil;
-import cc.commons.util.ClassUtil;
+import cc.commons.util.reflect.ClassUtil;
+import cc.commons.util.reflect.MethodUtil;
 
 public class IG_ModTConstruct implements IInvGettor{
 
@@ -69,15 +70,15 @@ public class IG_ModTConstruct implements IInvGettor{
             if(enityPlayer==null)
                 return null;
 
-            Object invWrapper=ClassUtil.invokeMethod(method_TConstructAPI_getInventoryWrapper,null,enityPlayer);
+            Object invWrapper=MethodUtil.invokeMethod(method_TConstructAPI_getInventoryWrapper,null,enityPlayer);
             HashSet<Object> NMSInvs=new HashSet<>();
-            NMSInvs.add(ClassUtil.invokeMethod(method_IPlayerExtendedInventoryWrapper_getKnapsackInventory,invWrapper,enityPlayer));
-            NMSInvs.add(ClassUtil.invokeMethod(method_IPlayerExtendedInventoryWrapper_getAccessoryInventory,invWrapper,enityPlayer));
+            NMSInvs.add(MethodUtil.invokeMethod(method_IPlayerExtendedInventoryWrapper_getKnapsackInventory,invWrapper,enityPlayer));
+            NMSInvs.add(MethodUtil.invokeMethod(method_IPlayerExtendedInventoryWrapper_getAccessoryInventory,invWrapper,enityPlayer));
             HashSet<Inventory> tInvs=new HashSet<>();
             for(Object sNMSInv : NMSInvs){
                 if(sNMSInv==null)
                     continue;
-                Inventory tInv=(Inventory)ClassUtil.getInstance(NMSUtil.clazz_CraftInventory,NMSUtil.clazz_IInventory,sNMSInv);
+                Inventory tInv=(Inventory)ClassUtil.newInstance(NMSUtil.clazz_CraftInventory,NMSUtil.clazz_IInventory,sNMSInv);
                 if(tInv!=null)
                     tInvs.add(tInv);
             }

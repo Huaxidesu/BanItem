@@ -12,7 +12,8 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.invGettor.IInvGettor;
 import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.nmsutil.NMSUtil;
-import cc.commons.util.ClassUtil;
+import cc.commons.util.reflect.ClassUtil;
+import cc.commons.util.reflect.MethodUtil;
 
 public class IG_ModBaubles implements IInvGettor{
 
@@ -65,10 +66,10 @@ public class IG_ModBaubles implements IInvGettor{
             if(enityPlayer==null)
                 return null;
 
-            Object tNMSInventory=ClassUtil.invokeMethod(method_BaublesApi_getBaubles,null,enityPlayer);
+            Object tNMSInventory=MethodUtil.invokeMethod(method_BaublesApi_getBaubles,null,enityPlayer);
             if(tNMSInventory==null)
                 return null;
-            Inventory tInv=(Inventory)ClassUtil.getInstance(NMSUtil.clazz_CraftInventory,NMSUtil.clazz_IInventory,tNMSInventory);
+            Inventory tInv=(Inventory)ClassUtil.newInstance(NMSUtil.clazz_CraftInventory,NMSUtil.clazz_IInventory,tNMSInventory);
             if(tInv==null)
                 return null;
             HashSet<Inventory> tInvs=new HashSet<>();

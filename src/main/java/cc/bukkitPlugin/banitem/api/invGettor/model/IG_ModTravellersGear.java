@@ -16,7 +16,7 @@ import cc.bukkitPlugin.banitem.api.invGettor.IInvGettor;
 import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.nmsutil.NMSUtil;
 import cc.bukkitPlugin.commons.util.BukkitUtil;
-import cc.commons.util.ClassUtil;
+import cc.commons.util.reflect.MethodUtil;
 
 public class IG_ModTravellersGear implements IInvGettor{
 
@@ -32,8 +32,8 @@ public class IG_ModTravellersGear implements IInvGettor{
     public boolean init(){
         try{
             Class<?> tClazz=Class.forName("travellersgear.api.TravellersGearAPI");
-            this.method_TravellersGearAPI_getExtendedInventory=ClassUtil.getMethodIgnoreArg(tClazz,"getExtendedInventory").get(0);
-            this.method_TravellersGearAPI_setExtendedInventory=ClassUtil.getMethodIgnoreArg(tClazz,"setExtendedInventory").get(0);
+            this.method_TravellersGearAPI_getExtendedInventory=MethodUtil.getMethodIgnoreParam(tClazz,"getExtendedInventory",true).get(0);
+            this.method_TravellersGearAPI_setExtendedInventory=MethodUtil.getMethodIgnoreParam(tClazz,"setExtendedInventory",true).get(0);
         }catch(Throwable exp){
             if(!(exp instanceof ClassNotFoundException)){
                 Log.severe("初始化旅行者装备背包获取模块时发生了错误",exp);
@@ -69,7 +69,7 @@ public class IG_ModTravellersGear implements IInvGettor{
             if(enityPlayer==null)
                 return null;
 
-            tInvs.add(new NMSContentInventory(this,pPlayer,(Object[])ClassUtil.invokeMethod(this.method_TravellersGearAPI_getExtendedInventory,null,enityPlayer)));
+            tInvs.add(new NMSContentInventory(this,pPlayer,(Object[])MethodUtil.invokeMethod(this.method_TravellersGearAPI_getExtendedInventory,null,enityPlayer)));
         }catch(Throwable exp){
             Log.severe("获取玩家的旅行者装备背包时发生了错误",exp);
         }
@@ -90,7 +90,7 @@ public class IG_ModTravellersGear implements IInvGettor{
             if(enityPlayer==null)
                 return;
 
-            ClassUtil.invokeMethod(null,this.method_TravellersGearAPI_setExtendedInventory,new Object[]{enityPlayer,pNMSItems});
+            MethodUtil.invokeMethod(null,this.method_TravellersGearAPI_setExtendedInventory,new Object[]{enityPlayer,pNMSItems});
 
         }catch(Throwable exp){
             Log.severe("设置玩家的旅行者装备背包的内容时发生了错误",exp);
