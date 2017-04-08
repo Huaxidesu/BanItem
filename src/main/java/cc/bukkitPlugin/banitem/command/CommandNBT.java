@@ -39,7 +39,7 @@ public class CommandNBT extends AParamCommand{
         if(!hasCmdPermission(pSender,tSubLabel))
             return noPermission(pSender,this.mLastConstructPermisson);
 
-        AnalyseResult tCmdParam=buildParam(pSender,pArgs,true,false);
+        AnalyseResult tCmdParam=buildParam(pSender,pArgs,false);
         if(tCmdParam.mBuildError)
             return send(pSender,tCmdParam.mBuildErrorMsg);
 

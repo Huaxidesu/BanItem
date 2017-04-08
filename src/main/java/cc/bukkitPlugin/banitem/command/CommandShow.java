@@ -36,7 +36,7 @@ public class CommandShow extends AParamCommand{
         if(pArgs.length==1&&pArgs[0].equalsIgnoreCase("help"))
             return help(pSender,pLabel);
 
-        AnalyseResult tCmdParam=buildParam(pSender,pArgs,true,false);
+        AnalyseResult tCmdParam=buildParam(pSender,pArgs,false);
         if(tCmdParam.mBuildError)
             return send(pSender,tCmdParam.mBuildErrorMsg);
 
