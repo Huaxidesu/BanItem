@@ -212,7 +212,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
             return CheckResult.notFind();
 
         if(this.getItemManager().shouldCheckNBT(pItem.getType(),pItem.getDurability())){
-            Object tNMSItem=BINBTUtil.getNMSItem(pItem);
+            Object tNMSItem=NMSUtil.getNMSItem(pItem);
             Object tNBTTag;
             if(tNMSItem!=null&&(tNBTTag=BINBTUtil.getItemNBT_NMS(tNMSItem))!=null){
                 CheckResult tCheckResult=this.isListItemInNBT(pPlayer,tNBTTag,0,pWorldItems,pFlags);
