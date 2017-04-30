@@ -39,7 +39,7 @@ public class CommandScan extends TACommandBase<BanItem,CommandExc>{
         for(Player sPlayer : scanPlayers){
             if(sPlayer==null)
                 continue;
-            tcheckor.checkPlayerInv(sPlayer,pSender);
+            tcheckor.checkPlayerInv(sPlayer,pSender,true);
         }
         return true;
     }

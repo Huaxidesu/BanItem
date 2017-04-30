@@ -341,12 +341,15 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
      *            被检查的玩家
      * @param pSender
      *            发送检查消息给谁,如果为null,发送给控制台
+     * @param
      */
-    synchronized public void checkPlayerInv(Player pPlayer,CommandSender pSender){
+    public void checkPlayerInv(Player pPlayer,CommandSender pSender,boolean pNotify){
         if(pPlayer==null||!pPlayer.isOnline())
             return;
         if(this.getPermissionMan().hasHighPermission(pPlayer,Flag.INV)){
-            Log.send(pSender,"玩家 "+pPlayer.getName()+" 拥有免检查权限,跳过检查背包");
+            if(pNotify){
+                Log.send(pSender,"玩家 "+pPlayer.getName()+" 拥有免检查权限,跳过检查背包");
+            }
             return;
         }
 
@@ -395,11 +398,14 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                 ((CCInventory)sInv).onOpEnd();
             }
         }
-        Log.info(pSender,"检查了玩家 "+pPlayer.getName()+" 的 "+tCheckInvs.size()+" 个背包");
-        if(checkedCount!=0||confiscateCount!=0){
-            Log.send(pSender,"发现禁用物品 "+checkedCount+" 件,没收了 "+confiscateCount+" 件");
-        }else{
-            Log.send(pSender,"未发现任何禁用物品");
+
+        if(pNotify){
+            Log.info(pSender,"检查了玩家 "+pPlayer.getName()+" 的 "+tCheckInvs.size()+" 个背包");
+            if(checkedCount!=0||confiscateCount!=0){
+                Log.send(pSender,"发现禁用物品 "+checkedCount+" 件,没收了 "+confiscateCount+" 件");
+            }else{
+                Log.send(pSender,"未发现任何禁用物品");
+            }
         }
     }
 
