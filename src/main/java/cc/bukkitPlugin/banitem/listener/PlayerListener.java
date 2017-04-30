@@ -10,6 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType.SlotType;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
@@ -36,6 +37,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
     private final static boolean mHasBothHand;
 
     private boolean mCheckInvWhenJoin=true;
+    private boolean mCheckInvWhenChangeWorld=true;
     private boolean mCheckWhenSwitchSlot=true;
     private int mCheckInvDelay=50;
 
@@ -55,6 +57,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
     @Override
     public void addDefaults(CommentedYamlConfig pConfig){
         pConfig.addDefault("BanItem.CheckInvWhenPlayerJoin",this.mCheckInvWhenJoin,"当玩家登录的时候,检查登录的玩家背包里是否有禁用的物品(检查inv权限)");
+        pConfig.addDefault("BanItem.CheckInvWhenChangeWorld",this.mCheckInvWhenChangeWorld,"当玩家切换世界的时候,检查登录的玩家背包里是否有禁用的物品(检查inv权限)");
         pConfig.addDefault("BanItem.CheckWhenPlayerSwitchItem",this.mCheckWhenSwitchSlot,"是否在玩家切换手中物品的时候检禁用物品(检查hold,inv权限)");
         pConfig.addDefault("BanItem.CheckInvDelayTicks",this.mCheckInvDelay,"玩家登陆多少Ticks后检查背包","太小可能会在没收东西时造成客户端崩溃");
     }
@@ -62,12 +65,14 @@ public class PlayerListener extends APreventListener implements IConfigModel{
     @Override
     public void setConfig(CommandSender pSender,CommentedYamlConfig pConfig){
         this.mCheckInvWhenJoin=pConfig.getBoolean("BanItem.CheckInvWhenPlayerJoin",true);
+        this.mCheckInvWhenChangeWorld=pConfig.getBoolean("BanItem.CheckInvWhenChangeWorld",true);
         this.mCheckWhenSwitchSlot=pConfig.getBoolean("BanItem.CheckWhenPlayerSwitchItem",true);
         this.mCheckInvDelay=pConfig.getInt("BanItem.CheckInvDelayTicks",50);
         if(this.mCheckInvDelay<0){
             this.mCheckInvDelay=0;
         }
         Log.info(pSender,">玩家登陆时检查背包: "+this.mCheckInvWhenJoin);
+        Log.info(pSender,">玩家切换世界时检查背包: "+this.mCheckInvWhenChangeWorld);
         Log.info(pSender,">玩家切换物品时检查黑名单: "+this.mCheckWhenSwitchSlot);
     }
 
@@ -137,9 +142,13 @@ public class PlayerListener extends APreventListener implements IConfigModel{
 
     /**
      * 设置当前手上的物品(支持副手)
-     * @param pPlayer   玩家 
-     * @param pItem     要设置成的物品
-     * @param pEvent    事件
+     * 
+     * @param pPlayer
+     *            玩家
+     * @param pItem
+     *            要设置成的物品
+     * @param pEvent
+     *            事件
      */
     protected void setCurrentItem(Player pPlayer,ItemStack pItem,PlayerInteractEvent pEvent){
         if(pItem!=null&&(pItem.getType()==Material.AIR||pItem.getAmount()<=0)){
@@ -350,8 +359,16 @@ public class PlayerListener extends APreventListener implements IConfigModel{
 
             @Override
             public void run(){
-                PlayerListener.this.getItemChecker().checkPlayerInv(tPlayer,null);
+                PlayerListener.this.getItemChecker().checkPlayerInv(tPlayer,null,true);
             }
         },this.mCheckInvDelay);
     }
+
+    @EventHandler(priority=EventPriority.HIGHEST)
+    public void onPlayerChangeWorld(PlayerChangedWorldEvent pEvent){
+        if(!this.mCheckInvWhenChangeWorld)
+            return;
+        this.getItemChecker().checkPlayerInv(pEvent.getPlayer(),null,false);
+    }
+
 }
