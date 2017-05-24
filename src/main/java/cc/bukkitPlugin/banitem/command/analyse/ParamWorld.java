@@ -25,7 +25,7 @@ public class ParamWorld extends AParam{
 
     @Override
     public AnalyseResult handle(CommandSender pSender,AnalyseResult pCmdParam,String pArg){
-        if(pArg.equalsIgnoreCase(ItemHandler.mDefaultWorld.getRawKey())){
+        if(pArg.equalsIgnoreCase(ItemHandler.mDefaultWorld.getRawKey())||pArg.equals("*")){
             pCmdParam.mWorld=ItemHandler.mDefaultWorld;
             return pCmdParam.buildSuccess();
         }
