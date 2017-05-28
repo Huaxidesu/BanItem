@@ -31,6 +31,7 @@ public class IG_ModTConstruct implements IInvGettor{
     public boolean init(){
         Class<?> tInvAPI=null;
         try{
+            Class.forName("tconstruct.TConstruct");
             tInvAPI=Class.forName("tconstruct.api.TConstructAPI");
             this.method_TConstructAPI_getInventoryWrapper=tInvAPI.getMethod("getInventoryWrapper",NMSUtil.clazz_EntityPlayer);
             Class<?> wrapper=method_TConstructAPI_getInventoryWrapper.getReturnType();
@@ -48,7 +49,6 @@ public class IG_ModTConstruct implements IInvGettor{
     public String getName(){
         return "ModTConstruct";
     }
-    
 
     @Override
     public String getDescription(){

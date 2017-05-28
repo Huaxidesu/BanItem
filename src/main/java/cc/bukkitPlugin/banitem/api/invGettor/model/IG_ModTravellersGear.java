@@ -31,6 +31,7 @@ public class IG_ModTravellersGear implements IInvGettor{
     @Override
     public boolean init(){
         try{
+            Class.forName("travellersgear.TravellersGear");
             Class<?> tClazz=Class.forName("travellersgear.api.TravellersGearAPI");
             this.method_TravellersGearAPI_getExtendedInventory=MethodUtil.getMethodIgnoreParam(tClazz,"getExtendedInventory",true).get(0);
             this.method_TravellersGearAPI_setExtendedInventory=MethodUtil.getMethodIgnoreParam(tClazz,"setExtendedInventory",true).get(0);
@@ -78,8 +79,11 @@ public class IG_ModTravellersGear implements IInvGettor{
 
     /**
      * 设置玩家的旅行者装备的背包内容
-     * @param pPlayer   玩家
-     * @param pNMSItems NMS物品数组
+     * 
+     * @param pPlayer
+     *            玩家
+     * @param pNMSItems
+     *            NMS物品数组
      */
     public void setInventoryContent(Player pPlayer,Object[] pNMSItems){
         if(pPlayer==null)
