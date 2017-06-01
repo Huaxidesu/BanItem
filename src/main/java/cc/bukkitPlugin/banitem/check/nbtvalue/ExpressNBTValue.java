@@ -84,18 +84,18 @@ public class ExpressNBTValue extends ANBTValue{
         }
         // 测试数字计算结果是否正常
         sendMsg(pSender,"测试数字变量["+testNumb+"]的解析",pNotify);
-        numbValid=calc(pSender,tEngine,pExpress,testNumb,pNotify);
+        numbValid=resultBoolean(pSender,tEngine,pExpress,testNumb,pNotify);
         // 测试字符串计算结果是否正常
         ExpressNBTValue.sendMsg(pSender,"测试字符串变量["+testString+"]的解析",pNotify);
-        stringValid=calc(pSender,tEngine,pExpress,testString,pNotify);
+        stringValid=resultBoolean(pSender,tEngine,pExpress,testString,pNotify);
 
         if(!(numbValid||stringValid)){
-            Log.send(pSender,"错误的JS表达式["+pExpress+"],该表达式无法进行JS语法解析或解析结果不是Boolean类型");
+            Log.send(pSender,"§c错误的JS表达式["+pExpress+"],该表达式无法进行JS语法解析或解析结果不是Boolean类型");
         }
         return numbValid||stringValid;
     }
 
-    private static boolean calc(CommandSender pSender,ScriptEngine pEngine,String pExpress,String pValue,boolean pNotify){
+    private static boolean resultBoolean(CommandSender pSender,ScriptEngine pEngine,String pExpress,String pValue,boolean pNotify){
         try{
             pEngine.put(ExpressNBTValue.mPlaceHolder,pValue);
             Object tResult=pEngine.eval(pExpress);
@@ -104,7 +104,7 @@ public class ExpressNBTValue extends ANBTValue{
             }else{
                 ExpressNBTValue.sendMsg(pSender,"解析结果: "+tResult+"("+pExpress+")",pNotify);
             }
-            return (tResult!=null&&(tResult instanceof Boolean))?((Boolean)tResult).booleanValue():false;
+            return tResult instanceof Boolean;
         }catch(Throwable exp){
             ExpressNBTValue.sendMsg(pSender,"解析结果: §c无法解析脚本,脚本可能存在错误("+pExpress+")",pNotify);
             return false;
