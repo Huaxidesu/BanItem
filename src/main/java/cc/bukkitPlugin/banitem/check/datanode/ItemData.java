@@ -120,8 +120,15 @@ public class ItemData extends BanData{
 
             int tDamage=-1;
             try{
-                tDamage=Integer.parseInt(sEntry.getKey().split("@",2)[1]);
-            }catch(NumberFormatException|ArrayIndexOutOfBoundsException exp){
+                String tMetaStr=sEntry.getKey().split("@",2)[1].trim();
+                if(tMetaStr.equals("*")){
+                    tDamage=-1;
+                }else{
+                    tDamage=Integer.parseInt(tMetaStr);
+                }
+            }catch(ArrayIndexOutOfBoundsException ignore){
+                continue;
+            }catch(NumberFormatException exp){
                 Log.warn(pSender,"配置项 "+pSection.getCurrentPath()+"的damage名称 "+sEntry.getKey()+" 格式错误,应为 damage@数字");
                 continue;
             }
