@@ -14,17 +14,20 @@ import cc.bukkitPlugin.banitem.util.ResultObj;
 import cc.bukkitPlugin.commons.Log;
 import cc.commons.util.CollUtil;
 
+/**
+ * 编辑的物品配置结果
+ */
 public class ConfigResult{
 
-    /**是否查找到该配置*/
+    /** 是否查找到该配置 */
     public boolean mFind=true;
-    /**不匹配的原因*/
+    /** 不匹配的原因 */
     public String mUnFitReason="";
-    /**相关的配置*/
+    /** 相关的配置 */
     public ItemData mModifiedData;
-    /**在哪个世界,默认为null*/
+    /** 在哪个世界,默认为null */
     public NoCaseKey mWorld;
-    /**是否为简单物品*/
+    /** 是否为简单物品 */
     public boolean mIsSimpleItem;
 
     public ConfigResult(NoCaseKey pWorld,boolean pIsSimpleItem){
@@ -38,7 +41,9 @@ public class ConfigResult{
 
     /**
      * 将CmdParam中的内容以消息的形式发送给玩家
-     * @param pPrefix 消息前缀
+     * 
+     * @param pPrefix
+     *            消息前缀
      */
     public void sendInfo(CommandSender pSender,String pPrefix){
         if(this.mModifiedData==null)
@@ -58,9 +63,11 @@ public class ConfigResult{
             for(NBTData sData : sDamage.mTypeNBT.keySet()){
                 Log.send(pSender,pPrefix+"    "+sData.mSectionName+":");
                 sendBaseInfo(pSender,sData,pPrefix+"      ");
-                Log.send(pSender,pPrefix+"      "+NBTData.SEC_NBT_LABEL+": "+sData.mNBTLabel);
+                Log.send(pSender,pPrefix+"      "+NBTData.SEC_NBT_LABEL+": "+sData.getRawNBTLabel());
                 if(sData.mNBTValue!=null)
                     Log.send(pSender,pPrefix+"      "+NBTData.SEC_NBT_VALUE+": "+sData.mNBTValue.getRawValue());
+                if(sData.mDefNBTValue!=null)
+                    Log.send(pSender,pPrefix+"      "+NBTData.SEC_DEF_NBT_VALUE+": "+sData.mDefNBTValue);
             }
         }
     }

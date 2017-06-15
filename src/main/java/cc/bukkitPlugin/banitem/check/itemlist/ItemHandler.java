@@ -25,17 +25,17 @@ public class ItemHandler extends AFileManager<BanItem>{
 
     public static final NoCaseKey mDefaultWorld=NoCaseKey.create("/default/");
 
-    /**配置文件中的世界物品禁用列表*/
+    /** 配置文件中的世界物品禁用列表 */
     public final HashMap<Material,ItemData> mItems=new HashMap<>();
-    /**物品管理器*/
+    /** 物品管理器 */
     protected ItemManager mItemMan;
-    /**世界名字*/
+    /** 世界名字 */
     protected final String mNamedWorld;
-    /**世界名字*/
+    /** 世界名字 */
     protected final NoCaseKey mWorld;
-    /**是不是简单物品*/
+    /** 是不是简单物品 */
     protected boolean mSimpleItem=false;
-    /**物品类型名*/
+    /** 物品类型名 */
     protected String mItemType="";
 
     public ItemHandler(ItemManager pItemMan,NoCaseKey pWorld,String pFileName,String pVersion){
@@ -78,8 +78,10 @@ public class ItemHandler extends AFileManager<BanItem>{
 
     /**
      * 检查对应配置的物品是否在相应的列表中,函数中不会发送消息
-     * @param pCmdParam         相应的物品配置
-     * @return                  检查的结果,非null
+     * 
+     * @param pCmdParam
+     *            相应的物品配置
+     * @return 检查的结果,非null
      */
     public ConfigResult check(CommandSender pSender,AnalyseResult pCmdParam){
         ConfigResult tCfgResult=new ConfigResult(this.mWorld,this.mSimpleItem);
@@ -105,7 +107,7 @@ public class ItemHandler extends AFileManager<BanItem>{
         if(pCmdParam.mNBTLabel==null) // 不检查NBT约束
             return tCfgResult.setFind(true);
         NBTData tFoundNData=new NBTData(DamageData.mNBTSectionPrefix+"???");
-        tFoundNData.mNBTLabel=pCmdParam.mNBTLabel;
+        tFoundNData.setRawNBTLabel(pCmdParam.mNBTLabel);
         tFoundDData.mTypeNBT.put(tFoundNData,tFoundNData.mSectionName);
         ArrayList<NBTData> nbtValues=tDamageData.find(pCmdParam.mNBTLabel);
         if(nbtValues.isEmpty()) // 找不到对应的NBT标签
@@ -128,9 +130,12 @@ public class ItemHandler extends AFileManager<BanItem>{
 
     /**
      * 添加对应的物品到列表,如果已经存在,函数内会报错
-     * @param pSender           谁
-     * @param pCmdParam         物品配置
-     * @return                  null或添加的物品配置
+     * 
+     * @param pSender
+     *            谁
+     * @param pCmdParam
+     *            物品配置
+     * @return null或添加的物品配置
      */
     public ConfigResult add(CommandSender pSender,AnalyseResult pCmdParam){
         ConfigResult tCfgResult=this.check(pSender,pCmdParam);
@@ -193,9 +198,10 @@ public class ItemHandler extends AFileManager<BanItem>{
                     }
                     NBTData tData=new NBTData(tNewKey);
                     tData.readBaseInfo(pCmdParam);
-                    tData.mNBTLabel=pCmdParam.mNBTLabel;
+                    tData.setRawNBTLabel(pCmdParam.mNBTLabel);
                     if(pCmdParam.mNBTValue!=null){
                         tData.mNBTValue=pCmdParam.mNBTObjValue;
+                        tData.mDefNBTValue=pCmdParam.mDefNBTValue;
                         if(tData.mNBTValue==null)
                             hasError=true;
                     }
@@ -227,9 +233,12 @@ public class ItemHandler extends AFileManager<BanItem>{
 
     /**
      * 添加对应的物品到列表,如果已经存在,函数内会报错
-     * @param pSender           谁
-     * @param pCmdParam         物品配置
-     * @return                  null或者被移除的配置
+     * 
+     * @param pSender
+     *            谁
+     * @param pCmdParam
+     *            物品配置
+     * @return null或者被移除的配置
      */
     public ConfigResult remove(CommandSender pSender,AnalyseResult pCmdParam){
         ConfigResult tCfgResult=this.check(pSender,pCmdParam);
@@ -311,8 +320,10 @@ public class ItemHandler extends AFileManager<BanItem>{
 
     /**
      * 保存配置,不重写物品配置到配置管理器
-     * @param pSender           请求发起者
-     * @return                  文件保存是否成功
+     * 
+     * @param pSender
+     *            请求发起者
+     * @return 文件保存是否成功
      */
     @Override
     public boolean saveConfig(CommandSender pSender){
@@ -321,9 +332,12 @@ public class ItemHandler extends AFileManager<BanItem>{
 
     /**
      * 保存配置
-     * @param pSender           请求发起者
-     * @param pRewriteConfig    是否将物品配置重新写入配置管理器中
-     * @return                  文件保存是否成功
+     * 
+     * @param pSender
+     *            请求发起者
+     * @param pRewriteConfig
+     *            是否将物品配置重新写入配置管理器中
+     * @return 文件保存是否成功
      */
     public boolean saveConfig(CommandSender pSender,boolean pRewriteConfig){
         if(pRewriteConfig){

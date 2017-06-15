@@ -13,26 +13,29 @@ import cc.commons.util.CollUtil;
 public class ResultObj{
 
     public static final char LINE='>';
-    
-    /**要操作的物品*/
+
+    /** 要操作的物品 */
     public Material mItem=null;
-    /**要操作的物品的子id,默认为null代表全部*/
+    /** 要操作的物品的子id,默认为null代表全部 */
     public Integer mDamage=null;
-    /**Flag集合,默认为null*/
+    /** Flag集合,默认为null */
     public HashSet<Flag> mFlags=null;
-    /**是否没收,默认为null*/
+    /** 是否没收,默认为null */
     public Boolean mConfiscate=null;
-    /**NBT节点名*/
+    /** NBT节点名 */
     public String mNBTLabel=null;
-    /**NBT节点的值*/
+    /** NBT节点的值 */
     public String mNBTValue=null;
-    /**在哪个世界,默认为null*/
+    /** 默认的NBT节点的值 */
+    public String mDefNBTValue=null;
+    /** 在哪个世界,默认为null */
     public NoCaseKey mWorld=null;
-    /**物品被加入列表的原因*/
+    /** 物品被加入列表的原因 */
     public String mReason=null;
 
     /**
      * 将CmdParam中的内容以消息的形式发送给玩家
+     * 
      * @param pSender
      */
     public void sendInfo(CommandSender pSender){
@@ -41,7 +44,9 @@ public class ResultObj{
 
     /**
      * 将CmdParam中的内容以消息的形式发送给玩家
-     * @param pPrefix 消息前缀
+     * 
+     * @param pPrefix
+     *            消息前缀
      */
     public void sendInfo(CommandSender pSender,String pPrefix){
         if(mItem==null)

@@ -11,6 +11,7 @@ import cc.bukkitPlugin.banitem.check.datanode.DamageData;
 import cc.bukkitPlugin.banitem.check.datanode.ItemData;
 import cc.bukkitPlugin.banitem.check.datanode.NBTData;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
+import cc.bukkitPlugin.banitem.command.analyse.AnalyseMan;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
 import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
@@ -36,7 +37,7 @@ public class CommandShow extends AParamCommand{
         if(pArgs.length==1&&pArgs[0].equalsIgnoreCase("help"))
             return help(pSender,pLabel);
 
-        AnalyseResult tCmdParam=buildParam(pSender,pArgs,false);
+        AnalyseResult tCmdParam=buildParam(pSender,pArgs,true,false);
         if(tCmdParam.mBuildError)
             return send(pSender,tCmdParam.mBuildErrorMsg);
 
@@ -67,20 +68,21 @@ public class CommandShow extends AParamCommand{
             sendBaseInfo(pSender,sDamage,prefix+"    ");
 
             for(NBTData sData : sDamage.mTypeNBT.keySet()){
-                String tWapper=sData.mNBTLabel.indexOf(' ')!=-1?"\"":"";
-                String tNLSuggest=tDamageSuggest+" nl:"+tWapper+sData.mNBTLabel+tWapper;
+                String tNBTLabel=sData.getRawNBTLabel();
+                String tNLSuggest=tDamageSuggest+" nl:"+AnalyseMan.wrapIfExistSpace(tNBTLabel);
 
                 String tNVSuggest=tNLSuggest;
                 if(sData.mNBTValue!=null){
-                    tWapper=sData.mNBTValue.getRawValue().indexOf(' ')!=-1?"\"":"";
-                    tNVSuggest+=" nv:"+tWapper+sData.mNBTValue.getRawValue()+tWapper;
+                    tNVSuggest+=" nv:"+AnalyseMan.wrapIfExistSpace(sData.mNBTValue.getRawValue());
                 }
                 sendJsonInfo(pSender,jsonPrefix+"    ",sData.mSectionName+":",tNVSuggest);
                 sendBaseInfo(pSender,sData,prefix+"      ");
 
-                sendJsonInfo(pSender,jsonPrefix+"      "+NBTData.SEC_NBT_LABEL+": ",sData.mNBTLabel,tNLSuggest);
+                sendJsonInfo(pSender,jsonPrefix+"      "+NBTData.SEC_NBT_LABEL+": ",tNBTLabel,tNLSuggest);
                 if(sData.mNBTValue!=null)
                     send(pSender,prefix+"      "+NBTData.SEC_NBT_VALUE+": "+sData.mNBTValue.getRawValue());
+                if(sData.mNBTValue!=null)
+                    send(pSender,prefix+"      "+NBTData.SEC_DEF_NBT_VALUE+": "+sData.mDefNBTValue);
             }
         }
         return true;

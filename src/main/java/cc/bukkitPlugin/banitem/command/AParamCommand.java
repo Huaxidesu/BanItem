@@ -148,7 +148,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
      *            是否需要填充物品子id值
      * @return 参数分析结果,非null
      */
-    protected AnalyseResult buildParam(CommandSender pSender,String[] pArgs,boolean pNeedDamage){
+    protected AnalyseResult buildParam(CommandSender pSender,String[] pArgs,boolean pNeedItem,boolean pNeedDamage){
         AnalyseResult tCmdParam=new AnalyseResult();
         if(pArgs.length>this.mBaseArgLength){
             if(this.mBaseArgLength>0)
@@ -167,7 +167,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
 
         // --------有效性检查,以及默认值的填充--------
         // 物品类型默认值
-        if(tCmdParam.mItem==null){
+        if(pNeedItem&&tCmdParam.mItem==null){
             if(tCmdParam.mCurrentItem==null){
                 if(tCmdParam.mCurrentPlayer==null)
                     return tCmdParam.buildError("&c后台需要设置物品参数[i,item]");
@@ -197,8 +197,8 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
         LocalLanguage<?> tLanMan=LocalLanguage.getInstance(BanItem.getInstance());
         if(tCmdParam.mCurrentItem!=null&&isSameItem(tCmdParam)){
             tCmdParam.mItemName=tLanMan.getName(tCmdParam.mCurrentItem);
-        }else{
-            tCmdParam.mItemName=tLanMan.getName(new ItemStack(tCmdParam.mItem,1,(short)(tCmdParam.mDamage==null?0:Math.max(0,tCmdParam.mDamage.intValue()))));
+        }else if(tCmdParam.mItem!=null){
+            tCmdParam.mItemName=tLanMan.getName(new ItemStack(tCmdParam.mItem,1,(short)(tCmdParam.mDamage==null?0:Math.max(0,tCmdParam.mDamage))));
         }
 
         return tCmdParam;
@@ -207,7 +207,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
     private static boolean isSameItem(AnalyseResult pCmdParam){
         if(pCmdParam.mCurrentItem==null)
             return false;
-        return pCmdParam.mCurrentItem.getType()==pCmdParam.mItem&&pCmdParam.mCurrentItem.getDurability()==(pCmdParam.mDamage==null?0:pCmdParam.mDamage.shortValue());
+        return pCmdParam.mCurrentItem.getType()==pCmdParam.mItem&&pCmdParam.mCurrentItem.getDurability()==(pCmdParam.mDamage==null?0:pCmdParam.mDamage);
     }
 
     /**

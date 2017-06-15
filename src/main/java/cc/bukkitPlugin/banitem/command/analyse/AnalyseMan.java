@@ -26,6 +26,7 @@ public class AnalyseMan{
         this.register(new ParamItem(pPlugin,this));
         this.register(new ParamNBTLabel(pPlugin,this));
         this.register(new ParamNBTValue(pPlugin,this));
+        this.register(new ParamDefNBTValue(pPlugin,this));
         this.register(new ParamReason(pPlugin,this));
         this.register(new ParamWorld(pPlugin,this));
     }
@@ -195,6 +196,10 @@ public class AnalyseMan{
             params.add(entry.getKey()+":");
         }
         return params;
+    }
+
+    public static String wrapIfExistSpace(String pValue){
+        return pValue.indexOf(' ')==-1?pValue:"\""+pValue+"\"";
     }
 
 }

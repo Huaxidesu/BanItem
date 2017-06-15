@@ -10,6 +10,7 @@ import cc.bukkitPlugin.banitem.check.nbtvalue.ExpressNBTValue;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.command.analyse.ParamConfiscate;
 import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
+import cc.bukkitPlugin.banitem.command.analyse.ParamDefNBTValue;
 import cc.bukkitPlugin.banitem.command.analyse.ParamFlag;
 import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
 import cc.bukkitPlugin.banitem.command.analyse.ParamNBTLabel;
@@ -26,6 +27,7 @@ public class CommandAdd extends AParamCommand{
         this.registerParam(ParamItem.class);
         this.registerParam(ParamNBTLabel.class);
         this.registerParam(ParamNBTValue.class);
+        this.registerParam(ParamDefNBTValue.class);
         this.registerParam(ParamWorld.class);
 
         this.registerParam(ParamConfiscate.class);
@@ -40,7 +42,7 @@ public class CommandAdd extends AParamCommand{
         if(pArgs.length==1&&pArgs[0].equalsIgnoreCase("help"))
             return help(pSender,pLabel);
 
-        AnalyseResult tCmdParam=buildParam(pSender,pArgs,false);
+        AnalyseResult tCmdParam=buildParam(pSender,pArgs,true,false);
         if(tCmdParam.mBuildError)
             return send(pSender,tCmdParam.mBuildErrorMsg);
         if(tCmdParam.mCurrentItem!=null&&tCmdParam.mDamage==null)
@@ -62,6 +64,10 @@ public class CommandAdd extends AParamCommand{
             if(tCmdParam.mCurrentItem!=null)
                 tCmdParam.mDamage=Integer.valueOf(tCmdParam.mCurrentItem.getDurability());
             else tCmdParam.mDamage=-1;
+        }
+
+        if(tCmdParam.mConfiscate!=null&&tCmdParam.mConfiscate&&tCmdParam.mDefNBTValue!=null){
+            send(pSender,"&c注意,此配置设置了没收,因此默认NBT值配置会无效");
         }
 
         this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld).add(pSender,tCmdParam);

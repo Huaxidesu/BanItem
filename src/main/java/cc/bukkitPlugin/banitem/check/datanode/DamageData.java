@@ -16,7 +16,7 @@ public class DamageData extends BanData{
 
     public static final String mNBTSectionPrefix="nbt@";
 
-    /**子id*/
+    /** 子id */
     public final int mValue;
     /**
      * NBT物品设置,Empty代表所有<br>
@@ -26,7 +26,9 @@ public class DamageData extends BanData{
 
     /**
      * 构造一个简单Damage实例
-     * @param pDamage Damage的值
+     * 
+     * @param pDamage
+     *            Damage的值
      */
     public DamageData(int pDamage){
         this.mValue=Math.max(-1,pDamage);
@@ -102,7 +104,7 @@ public class DamageData extends BanData{
     public ArrayList<NBTData> find(String pNBTLabel){
         ArrayList<NBTData> tList=new ArrayList<>();
         for(NBTData sData : this.mTypeNBT.keySet()){
-            if(sData.mNBTLabel.equals(pNBTLabel))
+            if(sData.getRawNBTLabel().equals(pNBTLabel))
                 tList.add(sData);
         }
         return tList;
@@ -121,7 +123,7 @@ public class DamageData extends BanData{
         Iterator<Map.Entry<NBTData,String>> sIt=this.mTypeNBT.entrySet().iterator();
         while(sIt.hasNext()){
             NBTData tData=sIt.next().getKey();
-            if(tData.mNBTLabel.equals(pNBTLabel)){
+            if(tData.getRawNBTLabel().equals(pNBTLabel)){
                 sIt.remove();
                 tList.add(tData);
             }
