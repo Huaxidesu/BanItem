@@ -32,7 +32,7 @@ public class CommandParam extends TACommandBase<BanItem,CommandExc>{
         if(pArgs.length==1){
             AParam tModel=this.mAnalyseMan.getParamModel(pArgs[0]);
             if(tModel==null)
-                return send(pSender,"&c不存在使用["+pArgs[0]+"]标签的参数模块");
+                return send(pSender,"§c不存在使用["+pArgs[0]+"]标签的参数模块");
             else return send(pSender,tModel.getHelp());
         }else return errorArgsNumber(pSender,pArgs.length);
     }

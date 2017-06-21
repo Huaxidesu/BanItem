@@ -67,7 +67,7 @@ public class CommandAdd extends AParamCommand{
         }
 
         if(tCmdParam.mConfiscate!=null&&tCmdParam.mConfiscate&&tCmdParam.mDefNBTValue!=null){
-            send(pSender,"&c注意,此配置设置了没收,因此默认NBT值配置会无效");
+            send(pSender,"§c注意,此配置设置了没收,因此默认NBT值配置会无效");
         }
 
         this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld).add(pSender,tCmdParam);

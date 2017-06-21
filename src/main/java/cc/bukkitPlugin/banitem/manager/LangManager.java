@@ -28,10 +28,10 @@ public class LangManager extends TLangManager<BanItem>{
     @Override
     protected void addDefaults(){
         super.addDefaults();
-        this.mConfig.addDefault("MsgThisItemIsBaned","&c该物品已被封禁");
-        this.mConfig.addDefault("MsgThisItemIsBanedUseFlag","&c该物品已被限制使用权限");
-        this.mConfig.addDefault("MsgThisBlockIsBaned","&c该方块已被封禁,禁止交互");
-        this.mConfig.addDefault("MsgYouShouldHoldItemInHand","&c你的手上应该拿着东西");
+        this.mConfig.addDefault("MsgThisItemIsBaned","§c该物品已被封禁");
+        this.mConfig.addDefault("MsgThisItemIsBanedUseFlag","§c该物品已被限制使用权限");
+        this.mConfig.addDefault("MsgThisBlockIsBaned","§c该方块已被封禁,禁止交互");
+        this.mConfig.addDefault("MsgYouShouldHoldItemInHand","§c你的手上应该拿着东西");
         this.mConfig.addDefault("MsgAlreadyAddItemToBanList","已经添加物品%item%到封禁列表");
     }
 

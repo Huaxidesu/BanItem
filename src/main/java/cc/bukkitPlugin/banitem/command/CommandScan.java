@@ -30,11 +30,11 @@ public class CommandScan extends TACommandBase<BanItem,CommandExc>{
         }else if(pArgs.length==1){
             Player tPlayer=Bukkit.getPlayer(pArgs[0]);
             if(tPlayer==null)
-                return send(pSender,"&c玩家 "+pArgs[0]+" 未在线或不存在");
+                return send(pSender,"§c玩家 "+pArgs[0]+" 未在线或不存在");
             scanPlayers.add(tPlayer);
         }else return errorArgsNumber(pSender,pArgs.length);
         if(scanPlayers.size()==0)
-            return send(pSender,"&c当前没有任何玩家在线");
+            return send(pSender,"§c当前没有任何玩家在线");
         ItemCheck tcheckor=this.mPlugin.getManager(ItemCheck.class);
         for(Player sPlayer : scanPlayers){
             if(sPlayer==null)

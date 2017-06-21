@@ -59,7 +59,7 @@ public class CommandNBTDump extends AParamCommand{
             tDamage=tItem.getDurability();
             tNBTTag=NBTUtil.getItemNBT(tItem);
             if(NBTUtil.getNBTTagCompoundValue(tNBTTag).isEmpty())
-                return send(pSender,"&c当前手上的物品没有NBT");
+                return send(pSender,"§c当前手上的物品没有NBT");
         }else{
             Block tTargetBlock=null;
             Iterator<Block> tItr=new BlockIterator(tPlayer,8);
@@ -71,11 +71,11 @@ public class CommandNBTDump extends AParamCommand{
                 }
             }
             if(tTargetBlock==null)
-                return send(pSender,"&c你必须在距离为8内盯着任意方块");
+                return send(pSender,"§c你必须在距离为8内盯着任意方块");
             tDamage=tTargetBlock.getData();
             tNBTTag=BINBTUtil.getNBTTagCompound(tTargetBlock);
             if(NBTUtil.getNBTTagCompoundValue(tNBTTag).isEmpty())
-                return send(pSender,"&c当前注视着的方块没有NBT("+tTargetBlock.getX()+","+tTargetBlock.getY()+","+tTargetBlock.getZ()+")");
+                return send(pSender,"§c当前注视着的方块没有NBT("+tTargetBlock.getX()+","+tTargetBlock.getY()+","+tTargetBlock.getZ()+")");
         }
 
         String tPathStr=tCmdParam.mNBTLabel==null?"":tCmdParam.mNBTLabel;
@@ -85,9 +85,9 @@ public class CommandNBTDump extends AParamCommand{
             Object tTargetNBT=NBTData.getNBTValueForPath(tNBTTag,tPathParts,false);
             String tSeePath=tPathStr.replace(NBTData.PATH_SPLIT_REGX,"/");
             if(tTargetNBT==null){
-                return send(pSender,"&cNBT路径  "+tSeePath+" 下无NBT值");
+                return send(pSender,"§cNBT路径  "+tSeePath+" 下无NBT值");
             }else if(!BINBTUtil.isNBTTagCompound(tTargetNBT)){
-                return send(pSender,"&cNBT路径  "+tSeePath+" 下的NBT值类型不是容器类型,因此无法显示详细");
+                return send(pSender,"§cNBT路径  "+tSeePath+" 下的NBT值类型不是容器类型,因此无法显示详细");
             }
             tNBTTag=tTargetNBT;
         }

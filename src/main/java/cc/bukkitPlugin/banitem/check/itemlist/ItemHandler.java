@@ -140,8 +140,8 @@ public class ItemHandler extends AFileManager<BanItem>{
     public ConfigResult add(CommandSender pSender,AnalyseResult pCmdParam){
         ConfigResult tCfgResult=this.check(pSender,pCmdParam);
         if(tCfgResult.mFind){
-            Log.send(pSender,"&c以下配置项已经存在于 "+this.mNamedWorld+"世界 的"+this.mItemType+"配置中");
-            tCfgResult.sendInfo(pSender,"&c  "+ResultObj.LINE);
+            Log.send(pSender,"§c以下配置项已经存在于 "+this.mNamedWorld+"世界 的"+this.mItemType+"配置中");
+            tCfgResult.sendInfo(pSender,"§c  "+ResultObj.LINE);
             return null;
         }
         tCfgResult=new ConfigResult(this.mWorld,this.mSimpleItem);
@@ -243,8 +243,8 @@ public class ItemHandler extends AFileManager<BanItem>{
     public ConfigResult remove(CommandSender pSender,AnalyseResult pCmdParam){
         ConfigResult tCfgResult=this.check(pSender,pCmdParam);
         if(!tCfgResult.mFind){
-            Log.send(pSender,"&c未在 "+this.mNamedWorld+"世界 中找到以下"+this.mItemType+"物品配置项");
-            tCfgResult.sendInfo(pSender,"&c  "+ResultObj.LINE);
+            Log.send(pSender,"§c未在 "+this.mNamedWorld+"世界 中找到以下"+this.mItemType+"物品配置项");
+            tCfgResult.sendInfo(pSender,"§c  "+ResultObj.LINE);
             Log.send(pSender,tCfgResult.mUnFitReason);
             return null;
         }

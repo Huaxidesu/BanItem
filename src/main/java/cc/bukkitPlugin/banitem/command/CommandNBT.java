@@ -51,7 +51,7 @@ public class CommandNBT extends AParamCommand{
         }else if(tSubLabel.equalsIgnoreCase("show")){
             ItemData tItemData=tItems.getItemData(tCmdParam.mItem);
             if(tItemData==null)
-                return send(pSender,"&c未在NBT检查物品列表中发现物品 "+tCmdParam.mItem.name());
+                return send(pSender,"§c未在NBT检查物品列表中发现物品 "+tCmdParam.mItem.name());
 
             Tellraw tRawPrefix=Tellraw.cHead(Log.getMsgPrefix()+" "+CFG.link_color+"  |");
             String tSuggest=this.mMainCmdLabel+" nbt remove i:"+tCmdParam.mItem.name();

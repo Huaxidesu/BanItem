@@ -170,8 +170,8 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
         if(pNeedItem&&tCmdParam.mItem==null){
             if(tCmdParam.mCurrentItem==null){
                 if(tCmdParam.mCurrentPlayer==null)
-                    return tCmdParam.buildError("&c后台需要设置物品参数[i,item]");
-                else return tCmdParam.buildError("&c未设置物品参数[i,item],且手上没有拿着东西");
+                    return tCmdParam.buildError("§c后台需要设置物品参数[i,item]");
+                else return tCmdParam.buildError("§c未设置物品参数[i,item],且手上没有拿着东西");
             }
             tCmdParam.mItem=tCmdParam.mCurrentItem.getType();
         }
@@ -179,8 +179,8 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
         if(pNeedDamage&&tCmdParam.mDamage==null){
             if(tCmdParam.mCurrentItem==null){
                 if(tCmdParam.mCurrentPlayer==null)
-                    return tCmdParam.buildError("&c后台需要设置物品子id参数[i,item]");
-                else return tCmdParam.buildError("&c未设置子id参数[d,damage],且手上没有拿着东西");
+                    return tCmdParam.buildError("§c后台需要设置物品子id参数[i,item]");
+                else return tCmdParam.buildError("§c未设置子id参数[d,damage],且手上没有拿着东西");
             }
             tCmdParam.mDamage=tCmdParam.mCurrentItem.getDurability()+0;
         }
@@ -192,7 +192,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
         }
         // 物品NBT有效性检查
         if(tCmdParam.mNBTLabel==null&&tCmdParam.mNBTValue!=null)
-            return tCmdParam.buildError("&c由于未设置NBT标签参数[nl,nbtlabel],NBT值参数[nv,nbtvalue]设置无效");
+            return tCmdParam.buildError("§c由于未设置NBT标签参数[nl,nbtlabel],NBT值参数[nv,nbtvalue]设置无效");
         // 物品名字填充
         LocalLanguage<?> tLanMan=LocalLanguage.getInstance(BanItem.getInstance());
         if(tCmdParam.mCurrentItem!=null&&isSameItem(tCmdParam)){

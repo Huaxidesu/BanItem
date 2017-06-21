@@ -104,19 +104,19 @@ public class ConfigResult{
     }
 
     public ConfigResult noItemFound(Material pMaterial){
-        return this.setUnfitReason("&c配置中没有 "+pMaterial.name()+"("+pMaterial.getId()+") 这个物品");
+        return this.setUnfitReason("§c配置中没有 "+pMaterial.name()+"("+pMaterial.getId()+") 这个物品");
     }
 
     public ConfigResult noDamageFound(int pDamage){
-        return this.setUnfitReason("&c配置中没有 "+pDamage+" 这个子id");
+        return this.setUnfitReason("§c配置中没有 "+pDamage+" 这个子id");
     }
 
     public ConfigResult noNBTLabelFound(String pNBTLabel){
-        return this.setUnfitReason("&c配置中没有 "+pNBTLabel+" 这个NBT标签");
+        return this.setUnfitReason("§c配置中没有 "+pNBTLabel+" 这个NBT标签");
     }
 
     public ConfigResult noNBTValueFound(String pNBTLabel,String pNBTValue){
-        return this.setUnfitReason("&c配置中 "+pNBTLabel+" NBT标签没有 "+pNBTValue+" 这个NBT值");
+        return this.setUnfitReason("§c配置中 "+pNBTLabel+" NBT标签没有 "+pNBTValue+" 这个NBT值");
     }
 
 }

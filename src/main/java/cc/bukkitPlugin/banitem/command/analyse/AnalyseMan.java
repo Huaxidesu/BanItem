@@ -137,16 +137,16 @@ public class AnalyseMan{
                 if(pIgnoreError)
                     continue;
                 if(tSubParam.length<=1){
-                    return tCmdParam.buildError("&c参数["+tArg+"]格式不正确");
+                    return tCmdParam.buildError("§c参数["+tArg+"]格式不正确");
                 }else{
-                    return tCmdParam.buildError("&c参数["+tArg+"]未填充值");
+                    return tCmdParam.buildError("§c参数["+tArg+"]未填充值");
                 }
             }
             AParam tModel=this.getParamModel(tSubParam[0]);
             if(!pIgnoreError&&tModel==null||!pCommand.isParamAllow(tModel.getClass())){
                 if(pIgnoreError)
                     continue;
-                return tCmdParam.buildError("&c未知的参数选项["+tSubParam[0]+"]");
+                return tCmdParam.buildError("§c未知的参数选项["+tSubParam[0]+"]");
             }
 
             //处理冒号包裹
@@ -164,7 +164,7 @@ public class AnalyseMan{
             if(tCmdParam.mBuildError){
                 if(pIgnoreError)
                     continue;
-                return tCmdParam.buildError("&c参数["+tArg+"]错误: "+tCmdParam.mBuildErrorMsg);
+                return tCmdParam.buildError("§c参数["+tArg+"]错误: "+tCmdParam.mBuildErrorMsg);
             }
         }
         return tCmdParam.buildSuccess();
