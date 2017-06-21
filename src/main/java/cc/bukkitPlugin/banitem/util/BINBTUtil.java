@@ -69,12 +69,6 @@ public class BINBTUtil extends NBTUtil{
         mNBTTagValueFields.put(clazz_NBTTagIntArray,field_NBTTagIntArray_value);
     }
 
-    private static interface ITagValueConvert{
-
-        public Object convert(String pTagValueStr);
-
-    }
-
     /**
      * 获取方块的NBT的的值域Map
      * 
