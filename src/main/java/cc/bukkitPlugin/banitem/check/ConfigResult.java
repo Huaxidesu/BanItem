@@ -9,7 +9,6 @@ import cc.bukkitPlugin.banitem.check.datanode.BanData;
 import cc.bukkitPlugin.banitem.check.datanode.DamageData;
 import cc.bukkitPlugin.banitem.check.datanode.ItemData;
 import cc.bukkitPlugin.banitem.check.datanode.NBTData;
-import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.banitem.util.ResultObj;
 import cc.bukkitPlugin.commons.Log;
 import cc.commons.util.CollUtil;
@@ -25,13 +24,10 @@ public class ConfigResult{
     public String mUnFitReason="";
     /** 相关的配置 */
     public ItemData mModifiedData;
-    /** 在哪个世界,默认为null */
-    public NoCaseKey mWorld;
     /** 是否为简单物品 */
     public boolean mIsSimpleItem;
 
-    public ConfigResult(NoCaseKey pWorld,boolean pIsSimpleItem){
-        this.mWorld=pWorld;
+    public ConfigResult(boolean pIsSimpleItem){
         this.mIsSimpleItem=pIsSimpleItem;
     }
 
