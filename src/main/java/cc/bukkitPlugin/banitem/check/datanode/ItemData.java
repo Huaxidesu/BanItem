@@ -94,7 +94,7 @@ public class ItemData extends BanData{
                     tData.mix(sData);
                     sData=tData;
                 }
-                this.add(sData);
+                this.add(sData.clone());
             }
         }
     }
