@@ -23,10 +23,15 @@ public class ParamDamage extends AParam{
     @Override
     public AnalyseResult handle(CommandSender pSender,AnalyseResult pCmdParam,String pArg){
         int tDamage=0;
-        try{
-            tDamage=Short.parseShort(pArg);
-        }catch(NumberFormatException nfexp){
-            return pCmdParam.buildError("["+pArg+"]不是正确的Damage值");
+        pArg=pArg.trim();
+        if("*".equals(pArg)){
+            tDamage=-1;
+        }else{
+            try{
+                tDamage=Short.parseShort(pArg);
+            }catch(NumberFormatException nfexp){
+                return pCmdParam.buildError("["+pArg+"]不是正确的Damage值");
+            }
         }
         if(tDamage<-1)
             return pCmdParam.buildError("["+pArg+"]不是正确的Damage值");
