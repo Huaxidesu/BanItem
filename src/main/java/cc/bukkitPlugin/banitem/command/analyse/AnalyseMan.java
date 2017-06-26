@@ -29,6 +29,7 @@ public class AnalyseMan{
         this.register(new ParamDefNBTValue(pPlugin,this));
         this.register(new ParamReason(pPlugin,this));
         this.register(new ParamWorld(pPlugin,this));
+        this.register(new ParamPreferList(pPlugin,this));
     }
 
     /**

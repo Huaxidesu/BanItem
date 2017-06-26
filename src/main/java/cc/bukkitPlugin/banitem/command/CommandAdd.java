@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.CFG;
+import cc.bukkitPlugin.banitem.check.itemlist.ModelItemList;
 import cc.bukkitPlugin.banitem.check.nbtvalue.ANBTValue;
 import cc.bukkitPlugin.banitem.check.nbtvalue.ExpressNBTValue;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
@@ -15,6 +16,7 @@ import cc.bukkitPlugin.banitem.command.analyse.ParamFlag;
 import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
 import cc.bukkitPlugin.banitem.command.analyse.ParamNBTLabel;
 import cc.bukkitPlugin.banitem.command.analyse.ParamNBTValue;
+import cc.bukkitPlugin.banitem.command.analyse.ParamPreferList;
 import cc.bukkitPlugin.banitem.command.analyse.ParamReason;
 import cc.bukkitPlugin.banitem.command.analyse.ParamWorld;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
@@ -33,6 +35,7 @@ public class CommandAdd extends AParamCommand{
         this.registerParam(ParamConfiscate.class);
         this.registerParam(ParamFlag.class);
         this.registerParam(ParamReason.class);
+        this.registerParam(ParamPreferList.class);
     }
 
     @Override
@@ -66,11 +69,20 @@ public class CommandAdd extends AParamCommand{
             else tCmdParam.mDamage=-1;
         }
 
-        if(tCmdParam.mConfiscate!=null&&tCmdParam.mConfiscate&&tCmdParam.mDefNBTValue!=null){
-            send(pSender,"§c注意,此配置设置了没收,因此默认NBT值配置会无效");
+        if(tCmdParam.mConfiscate==null||(tCmdParam.mConfiscate&&tCmdParam.mDefNBTValue!=null)){
+            send(pSender,"§c注意,如果配置没收,默认NBT值配置会无效");
         }
 
-        this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld).add(pSender,tCmdParam);
+        ItemManager tItemMan=this.mPlugin.getManager(ItemManager.class);
+        if(tCmdParam.mPreferList!=null){
+            ModelItemList tPreferList=tItemMan.getPreferList(tCmdParam.mPreferList);
+            if(tPreferList==null){
+                return send(pSender,"§c自定义列表 "+tCmdParam.mPreferList+" 不存在");
+            }
+            tPreferList.add(pSender,tCmdParam);
+        }else{
+            tItemMan.getWorldTypeItem(tCmdParam.mWorld).add(pSender,tCmdParam);
+        }
         return true;
     }
 

@@ -5,11 +5,13 @@ import java.util.ArrayList;
 import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.CFG;
+import cc.bukkitPlugin.banitem.check.itemlist.ModelItemList;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
 import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
 import cc.bukkitPlugin.banitem.command.analyse.ParamNBTLabel;
 import cc.bukkitPlugin.banitem.command.analyse.ParamNBTValue;
+import cc.bukkitPlugin.banitem.command.analyse.ParamPreferList;
 import cc.bukkitPlugin.banitem.command.analyse.ParamWorld;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
 
@@ -17,12 +19,13 @@ public class CommandRemove extends AParamCommand{
 
     public CommandRemove(CommandExc pExector){
         super(pExector);
-        
+
         this.registerParam(ParamDamage.class);
         this.registerParam(ParamItem.class);
         this.registerParam(ParamNBTLabel.class);
         this.registerParam(ParamNBTValue.class);
         this.registerParam(ParamWorld.class);
+        this.registerParam(ParamPreferList.class);
     }
 
     @Override
@@ -35,20 +38,30 @@ public class CommandRemove extends AParamCommand{
         AnalyseResult tCmdParam=buildParam(pSender,pArgs,true,false);
         if(tCmdParam.mBuildError)
             return send(pSender,tCmdParam.mBuildErrorMsg);
-        
-        if(tCmdParam.mCurrentItem!=null&&tCmdParam.mDamage==null)
+
+        if(tCmdParam.mCurrentItem!=null&&tCmdParam.mDamage==null&&tCmdParam.mCurrentItem.getType()==tCmdParam.mItem)
             tCmdParam.mDamage=Integer.valueOf(tCmdParam.mCurrentItem.getDurability());
-        
+
         if(tCmdParam.mNBTLabel!=null&&tCmdParam.mDamage==null){
             if(tCmdParam.mCurrentItem!=null)
                 tCmdParam.mDamage=Integer.valueOf(tCmdParam.mCurrentItem.getDurability());
             else tCmdParam.mDamage=-1;
         }
-        
-        this.mPlugin.getManager(ItemManager.class).getWorldTypeItem(tCmdParam.mWorld).remove(pSender,tCmdParam);
+
+        ItemManager tItemMan=this.mPlugin.getManager(ItemManager.class);
+        if(tCmdParam.mPreferList!=null){
+            ModelItemList tPreferList=tItemMan.getPreferList(tCmdParam.mPreferList);
+            if(tPreferList==null){
+                return send(pSender,"§c自定义列表 "+tCmdParam.mPreferList+" 不存在");
+            }
+            tPreferList.remove(pSender,tCmdParam);
+        }else{
+            tItemMan.getWorldTypeItem(tCmdParam.mWorld).remove(pSender,tCmdParam);
+        }
+
         return true;
     }
-    
+
     @Override
     public ArrayList<String> getHelp(CommandSender pSender,String pLabel){
         ArrayList<String> helps=new ArrayList<>();
