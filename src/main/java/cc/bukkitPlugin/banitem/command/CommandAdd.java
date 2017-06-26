@@ -69,7 +69,7 @@ public class CommandAdd extends AParamCommand{
             else tCmdParam.mDamage=-1;
         }
 
-        if(tCmdParam.mConfiscate==null||(tCmdParam.mConfiscate&&tCmdParam.mDefNBTValue!=null)){
+        if((tCmdParam.mConfiscate==null||tCmdParam.mConfiscate)&&tCmdParam.mDefNBTValue!=null){
             send(pSender,"§c注意,如果配置没收,默认NBT值配置会无效");
         }
 
