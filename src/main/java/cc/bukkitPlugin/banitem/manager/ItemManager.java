@@ -31,21 +31,21 @@ import cc.commons.util.CollUtil;
 
 public class ItemManager extends AManager<BanItem> implements IConfigModel,INeedReload{
 
-    /**各个世界物品文件位置,末尾带{@link File#separator}*/
+    /** 各个世界物品文件位置,末尾带{@link File#separator} */
     public static final String WORLD_ITEM_DIR="WorldItem"+File.separator;
-    /**偏好物品文件位置,末尾带{@link File#separator}*/
+    /** 偏好物品文件位置,末尾带{@link File#separator} */
     public static final String PREFER_ITEM_DIR="PreferItemList"+File.separator;;
     public static final String NODE_INHERT_SETTING="InhertItemList";
-    /**禁用物品配置版本*/
+    /** 禁用物品配置版本 */
     public static final String mBanItemFileVersion="1.1";
 
-    /**默认的世界配置*/
+    /** 默认的世界配置 */
     public final WorldItemList mDefaultItemList;
-    /**NBT物品配置*/
+    /** NBT物品配置 */
     public final NBTItemList mNBTItemList;
-    /**自定义的Mod物品列表,key为去掉后缀的文件名,value为该文件的配置*/
-    private final HashMap<NoCaseKey,ModelItemList> mPreferItemList=new HashMap<>();
-    /**对应世界的禁用物品*/
+    /** 自定义的Mod物品列表,key为去掉后缀的文件名,value为该文件的配置 */
+    public final HashMap<NoCaseKey,ModelItemList> mPreferItemList=new HashMap<>();
+    /** 对应世界的禁用物品 */
     public final HashMap<NoCaseKey,WorldItemList> mWorldsItems=new HashMap<>();
 
     public ItemManager(BanItem pPlugin){
@@ -59,12 +59,12 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
         this.mNBTItemList=new NBTItemList(this);
     }
 
-    /**获取要在NBT中检索物品的物品列表*/
+    /** 获取要在NBT中检索物品的物品列表 */
     public NBTItemList getNBTItemList(){
         return this.mNBTItemList;
     }
 
-    /**是否要在该物品的NBT中检索物品*/
+    /** 是否要在该物品的NBT中检索物品 */
     public boolean shouldCheckNBT(Material pMate,int pDamage){
         ItemData tItemData=this.getNBTItemList().getItemData(pMate);
         return tItemData!=null&&tItemData.shouldCheck(pDamage);
@@ -154,7 +154,7 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
         for(WorldItemList sWorldList : this.mWorldsItems.values()){
             for(NoCaseKey sKey : sWorldList.mPreferItemList){
                 if(!this.mPreferItemList.keySet().contains(sKey))
-                    Log.warn(pSender,"世界 "+sWorldList.getNamedWorld()+" 配置的自定义物品列表 "+sKey+" 不存在");
+                    Log.warn(pSender,sWorldList.getCategoryDesc()+" 配置的自定义物品列表 "+sKey+" 不存在");
             }
         }
         if(!BanItem.mStatusStack.contains(Status.Reload_Plugin)){
@@ -167,7 +167,7 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
         boolean tUpdate=ItemManager.mBanItemFileVersion.compareTo(tVersion)!=0;
         if(!tUpdate)
             return false;
-        
+
         if(tVersion.compareTo("1.0")==0){ //1.0-->1.1
             tVersion="1.1";
             CommentedYamlConfig tConfig=pItemHander.getConfig();
@@ -192,7 +192,9 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
 
     /**
      * 重载世界物品列表
-     * @param pSender 命令发起者
+     * 
+     * @param pSender
+     *            命令发起者
      */
     public boolean reloadConfig(CommandSender pSender){
         File tWorldItemDir=new File(this.mPlugin.getDataFolder(),ItemManager.WORLD_ITEM_DIR);
@@ -221,11 +223,16 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
     protected void buildEqualItemList(CommandSender pSender){
         for(Map.Entry<NoCaseKey,WorldItemList> sEntry : this.mWorldsItems.entrySet()){
             sEntry.getValue().buildEqualItemList(pSender,false);
-            Log.info(pSender,"世界 "+sEntry.getValue().getNamedWorld()+" 最终禁用物品配置数量为 "+sEntry.getValue().mBuildItems.size()+" 个");
+            Log.info(pSender,sEntry.getValue().getCategoryDesc()+" 最终禁用物品配置数量为 "+sEntry.getValue().mBuildItems.size()+" 个");
         }
     }
 
-    /**获取自定义列表的物品*/
+    /** 获取自定义列表 */
+    public ModelItemList getPreferList(NoCaseKey pListName){
+        return this.mPreferItemList.get(pListName);
+    }
+
+    /** 获取自定义列表的物品 */
     public HashMap<Material,ItemData> getPreferListItem(NoCaseKey pListName){
         ModelItemList tModelItem=this.mPreferItemList.get(pListName);
         return tModelItem==null?null:tModelItem.mItems;
@@ -233,8 +240,11 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
 
     /**
      * 混合两个物品列表
-     * @param pMixTo        混合来源
-     * @param pMixFrom      要混合到的目标
+     * 
+     * @param pMixTo
+     *            混合来源
+     * @param pMixFrom
+     *            要混合到的目标
      */
     public static void mixItemList(HashMap<Material,ItemData> pMixTo,HashMap<Material,ItemData> pMixFrom){
         for(Map.Entry<Material,ItemData> sItemEntry : pMixFrom.entrySet()){
@@ -252,8 +262,11 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
      * <p>
      * 如果指定的世界或指定的列表不存在,返回默认列表
      * </p>
-     * @param pWorld 指定的世界名,如果null则为默认
-     * @param pListType 列表类型
+     * 
+     * @param pWorld
+     *            指定的世界名,如果null则为默认
+     * @param pListType
+     *            列表类型
      * @return 世界类型列表,非null
      */
     public WorldItemList getWorldTypeItem(NoCaseKey pWorld){
@@ -265,8 +278,11 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
 
     /**
      * 从指定的短文件名载入物品
-     * @param pConfig 要保存到的配置管理器
-     * @param pSimpleNode 是否为简单节点
+     * 
+     * @param pConfig
+     *            要保存到的配置管理器
+     * @param pSimpleNode
+     *            是否为简单节点
      * @return 载入的物品列表,如果载入失败,将返回null
      */
     public HashMap<Material,ItemData> loadItemFromConfig(CommentedYamlConfig pConfig,boolean pSimpleNode){
@@ -299,8 +315,11 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
 
     /**
      * 将items中的数据保存到文件中
-     * @param pConfig 要保存到的配置管理器
-     * @param pItems 要存入的数据
+     * 
+     * @param pConfig
+     *            要保存到的配置管理器
+     * @param pItems
+     *            要存入的数据
      * @return 是否保存成功
      */
     public void saveItemToConfig(CommentedYamlConfig pConfig,HashMap<Material,ItemData> pItems){
@@ -326,8 +345,10 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
      * 尝试将文本转换为数字并使用{@link Material#getMaterial(int)}}的方法获取Material,如果都为<br>
      * null或者{@link Material#Air},那么返回null
      * </p>
-     * @param value         要转换的字符串
-     * @return              转换后的 Material
+     * 
+     * @param value
+     *            要转换的字符串
+     * @return 转换后的 Material
      */
     public static Material getMaterial(String value){
         Material material=Material.getMaterial(value.toUpperCase());
