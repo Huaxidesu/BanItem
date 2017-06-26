@@ -21,7 +21,7 @@ import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.plugin.manager.fileManager.AFileManager;
 import cc.commons.commentedyaml.CommentedSection;
 
-public class ItemHandler extends AFileManager<BanItem>{
+public abstract class ItemHandler extends AFileManager<BanItem>{
 
     public static final NoCaseKey mDefaultWorld=NoCaseKey.create("/default/");
 
@@ -29,36 +29,17 @@ public class ItemHandler extends AFileManager<BanItem>{
     public final HashMap<Material,ItemData> mItems=new HashMap<>();
     /** 物品管理器 */
     protected ItemManager mItemMan;
-    /** 世界名字 */
-    protected final String mNamedWorld;
-    /** 世界名字 */
-    protected final NoCaseKey mWorld;
     /** 是不是简单物品 */
     protected boolean mSimpleItem=false;
-    /** 物品类型名 */
-    protected String mItemType="";
 
     public ItemHandler(ItemManager pItemMan,NoCaseKey pWorld,String pFileName,String pVersion){
         super(pItemMan.getPlugin(),pFileName,pVersion);
 
         this.mItemMan=pItemMan;
-        this.mWorld=pWorld;
-        this.mNamedWorld=pWorld.equals(ItemHandler.mDefaultWorld)?"全局":pWorld.toString();
     }
 
-    /**
-     * 获取世界名,如果为默认世界,将返回"全局"
-     */
-    public String getNamedWorld(){
-        return this.mNamedWorld;
-    }
-
-    /**
-     * 获取世界"
-     */
-    public NoCaseKey getWorld(){
-        return this.mWorld;
-    }
+    /** 获取此物品列表的名字 */
+    public abstract String getCategoryDesc();
 
     @Override
     public boolean reloadConfig(CommandSender pSender){
@@ -84,7 +65,7 @@ public class ItemHandler extends AFileManager<BanItem>{
      * @return 检查的结果,非null
      */
     public ConfigResult check(CommandSender pSender,AnalyseResult pCmdParam){
-        ConfigResult tCfgResult=new ConfigResult(this.mWorld,this.mSimpleItem);
+        ConfigResult tCfgResult=new ConfigResult(this.mSimpleItem);
 
         // Item
         ItemData tItemData=this.mItems.get(pCmdParam.mItem);
@@ -140,12 +121,14 @@ public class ItemHandler extends AFileManager<BanItem>{
     public ConfigResult add(CommandSender pSender,AnalyseResult pCmdParam){
         ConfigResult tCfgResult=this.check(pSender,pCmdParam);
         if(tCfgResult.mFind){
-            Log.send(pSender,"§c以下配置项已经存在于 "+this.mNamedWorld+"世界 的"+this.mItemType+"配置中");
+            Log.send(pSender,"§c以下配置项已经存在于 "+this.getCategoryDesc()+" 的配置中");
             tCfgResult.sendInfo(pSender,"§c  "+ResultObj.LINE);
             return null;
         }
-        tCfgResult=new ConfigResult(this.mWorld,this.mSimpleItem);
+        tCfgResult=new ConfigResult(this.mSimpleItem);
         boolean creatItemSec=false,createDamageSec=false,hasError=false;
+        String tErrorMsg=null;
+
         // 物品
         ItemData tItemData=this.mItems.get(pCmdParam.mItem);
         tCfgResult.mModifiedData=new ItemData(pCmdParam.mItem,this.mSimpleItem);
@@ -202,8 +185,10 @@ public class ItemHandler extends AFileManager<BanItem>{
                     if(pCmdParam.mNBTValue!=null){
                         tData.mNBTValue=pCmdParam.mNBTObjValue;
                         tData.mDefNBTValue=pCmdParam.mDefNBTValue;
-                        if(tData.mNBTValue==null)
+                        if(tData.mNBTValue==null){
                             hasError=true;
+                            tErrorMsg="NBT值编译不通过";
+                        }
                     }
                     if(!hasError){
                         tDamageData.add(tData);
@@ -223,9 +208,9 @@ public class ItemHandler extends AFileManager<BanItem>{
             tItemData.save(pSender,tSection);
             this.saveConfig(pSender,false);
             this.onItemListChange(pSender);
-            Log.send(pSender,"以下物品配置已经添加到 "+this.mNamedWorld+"世界 的"+this.mItemType+"中");
+            Log.send(pSender,"以下物品配置已经添加到 "+this.getCategoryDesc()+" 的配置中");
         }else{
-            Log.send(pSender,"未知原因,以下物品配置添加失败");
+            Log.send(pSender,"以下物品配置由于 \""+tErrorMsg+"\" 添加失败");
         }
         tCfgResult.sendInfo(pSender);
         return tCfgResult;
@@ -243,13 +228,12 @@ public class ItemHandler extends AFileManager<BanItem>{
     public ConfigResult remove(CommandSender pSender,AnalyseResult pCmdParam){
         ConfigResult tCfgResult=this.check(pSender,pCmdParam);
         if(!tCfgResult.mFind){
-            Log.send(pSender,"§c未在 "+this.mNamedWorld+"世界 中找到以下"+this.mItemType+"物品配置项");
+            Log.send(pSender,"§c未在 "+this.getCategoryDesc()+" 中找到以下配置项");
             tCfgResult.sendInfo(pSender,"§c  "+ResultObj.LINE);
             Log.send(pSender,tCfgResult.mUnFitReason);
             return null;
         }
-        tCfgResult=new ConfigResult(this.mWorld,this.mSimpleItem);
-        tCfgResult.mWorld=this.mWorld;
+        tCfgResult=new ConfigResult(this.mSimpleItem);
         tCfgResult.mModifiedData=null;
 
         boolean hasChange=false;
@@ -310,9 +294,9 @@ public class ItemHandler extends AFileManager<BanItem>{
         if(hasChange){
             this.saveConfig(pSender,false);
             this.onItemListChange(pSender);
-            Log.send(pSender,"已经从 "+this.mNamedWorld+"世界 中移除以下 "+this.mItemType+" 配置");
+            Log.send(pSender,"已经从 "+this.getCategoryDesc()+" 中移除以下配置");
         }else{
-            Log.send(pSender,"未知原因,世界 "+this.mNamedWorld+" 中以下 "+this.mItemType+" 配置移除失败");
+            Log.send(pSender,this.getCategoryDesc()+"的配置未发生任何变化,以下配置移除失败");
         }
         tCfgResult.sendInfo(pSender);
         return tCfgResult;

@@ -11,8 +11,7 @@ public class NBTItemList extends ItemHandler{
 
     public NBTItemList(ItemManager pItemMan){
         super(pItemMan,ItemHandler.mDefaultWorld,NBTItemList.mNBTFile,"1.0");
-        
-        this.mItemType="NBT检查物品";
+
         this.mSimpleItem=true;
     }
 
@@ -25,5 +24,10 @@ public class NBTItemList extends ItemHandler{
         Log.info(pSender,"共载入"+this.mItems.size()+"个需要检查NBT的物品");
         return true;
     }
-    
+
+    @Override
+    public String getCategoryDesc(){
+        return "NBT检索列表";
+    }
+
 }

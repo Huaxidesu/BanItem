@@ -17,30 +17,37 @@ import cc.commons.commentedyaml.CommentedSection;
 
 public class WorldItemList extends ItemHandler{
 
-    /**禁用文件名*/
+    /** 禁用文件名 */
     public static final String mBanFile="BanItems.yml";
-    /**继承设置的节点名*/
+    /** 继承设置的节点名 */
     public static final String NODE_INHERT="Inhert";
-    /**偏好设置的节点名*/
+    /** 偏好设置的节点名 */
     public static final String NODE_PREFER="Prefer";
 
-    /**自定义加载的物品列表*/
+    /** 世界名字 */
+    public final String mNamedWorld;
+    /** 世界名字 */
+    public final NoCaseKey mWorld;
+
+    /** 自定义加载的物品列表 */
     public HashSet<NoCaseKey> mPreferItemList=new HashSet<>();
-    /**等价的自定义加载的物品列表*/
+    /** 等价的自定义加载的物品列表 */
     public HashSet<NoCaseKey> mBuildPreferItemList=new HashSet<>();
-    /**配置文件中的世界物品继承*/
+    /** 配置文件中的世界物品继承 */
     public HashSet<WorldItemList> mInhert=new HashSet<>();
-    /**子节点,用于在物品列表更新时使用*/
+    /** 子节点,用于在物品列表更新时使用 */
     public HashSet<WorldItemList> mChildren=new HashSet<>();
-    /**等价的世界物品继承*/
+    /** 等价的世界物品继承 */
     public HashSet<WorldItemList> mBuildInhert=new HashSet<>();
-    /**等级的世界物品禁用列表,包括继承的和自定的物品列表*/
+    /** 等级的世界物品禁用列表,包括继承的和自定的物品列表 */
     public HashMap<Material,ItemData> mBuildItems=new HashMap<>();
 
     public WorldItemList(ItemManager pItemMan,NoCaseKey pWorld){
         super(pItemMan,pWorld,WorldItemList.getFile(pWorld),ItemManager.mBanItemFileVersion);
 
-        this.mItemType="禁用物品";
+        this.mWorld=pWorld;
+        this.mNamedWorld=pWorld.equals(ItemHandler.mDefaultWorld)?"全局":pWorld.toString();
+
         this.mSimpleItem=false;
     }
 
@@ -48,7 +55,7 @@ public class WorldItemList extends ItemHandler{
     protected boolean checkUpdate(){
         return this.mItemMan.checkUpdate(this);
     }
-    
+
     public void setConfig(CommandSender pSender,CommentedSection pSection){
         this.mInhert.clear();
         this.mBuildInhert.clear();
@@ -66,7 +73,7 @@ public class WorldItemList extends ItemHandler{
                 for(String sInhertStr : tList){
                     WorldItemList tItemList=this.mItemMan.mWorldsItems.get(NoCaseKey.create(sInhertStr));
                     if(tItemList==null){
-                        Log.warn(pSender,"世界 "+this.getNamedWorld()+" 继承了未知世界 "+sInhertStr+" 的配置");
+                        Log.warn(pSender,this.getCategoryDesc()+" 继承了未知世界 "+sInhertStr+" 的配置");
                         continue;
                     }
                     this.mInhert.add(tItemList);
@@ -107,7 +114,9 @@ public class WorldItemList extends ItemHandler{
 
     /**
      * 根据当前的继承设置,建立等价的继承设置
-     * <p>例如,B继承于A,C继承于B,那么C的等价继承就是A和B</p>
+     * <p>
+     * 例如,B继承于A,C继承于B,那么C的等价继承就是A和B
+     * </p>
      */
     public void buildEqualInhert(){
         this.mBuildInhert.clear();
@@ -130,19 +139,22 @@ public class WorldItemList extends ItemHandler{
 
     /**
      * 构建等价禁用物品列表
-     * @param pSender       请求发起者
-     * @param pbuildChild   是否同时重新构建子节点
+     * 
+     * @param pSender
+     *            请求发起者
+     * @param pbuildChild
+     *            是否同时重新构建子节点
      */
     public void buildEqualItemList(CommandSender pSender,boolean pbuildChild){
         this.buildEqualItemList(pSender,pbuildChild,new HashSet<ItemHandler>());
     }
 
-    private void buildEqualItemList(CommandSender pSender,boolean pbuildChild,Collection<ItemHandler> pAlreadyBuild){
+    public void buildEqualItemList(CommandSender pSender,boolean pbuildChild,Collection<ItemHandler> pAlreadyBuild){
         if(!pAlreadyBuild.add(this))
             return;
 
         this.mBuildItems.clear();
-        this.mBuildItems.putAll(this.mItems);
+        ItemManager.mixItemList(this.mBuildItems,this.mItems);
         for(ItemHandler sInhert : this.mBuildInhert){ // 混合继承的物品列表
             ItemManager.mixItemList(this.mBuildItems,sInhert.mItems);
         }
@@ -154,7 +166,7 @@ public class WorldItemList extends ItemHandler{
         }
         if(pbuildChild){
             for(WorldItemList sWorldItem : this.mChildren){
-                sWorldItem.buildEqualItemList(pSender,false,pAlreadyBuild);
+                sWorldItem.buildEqualItemList(pSender,pbuildChild,pAlreadyBuild);
             }
         }
     }
@@ -165,6 +177,15 @@ public class WorldItemList extends ItemHandler{
         }else{
             return ItemManager.WORLD_ITEM_DIR+pWorld+File.separator+WorldItemList.mBanFile;
         }
+    }
+
+    public NoCaseKey getWorld(){
+        return this.mWorld;
+    }
+
+    @Override
+    public String getCategoryDesc(){
+        return "世界禁用列表 "+this.mNamedWorld;
     }
 
 }
