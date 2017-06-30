@@ -2,8 +2,10 @@ package cc.bukkitPlugin.banitem.listener;
 
 import java.util.ArrayList;
 
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,6 +18,7 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.Flag;
 import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
+import cc.bukkitPlugin.banitem.check.nbtget.NBTGettorDirect;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.plugin.manager.fileManager.IConfigModel;
@@ -88,14 +91,23 @@ public class BlockListener extends APreventListener implements IConfigModel{
     @EventHandler(priority=EventPriority.HIGHEST)
     public void onPlayerPlaceBlock(BlockPlaceEvent pEvent){
         Block tBlock=pEvent.getBlock();
-        if(!BukkitUtil.isValidBlock(tBlock))
-            return;
-
         Player tPlayer=pEvent.getPlayer();
         ItemCheck tItemCheck=this.getItemChecker();
         World tWorld=tBlock.getWorld();
         WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tWorld.getName()));
 
+        // 被替换的方块
+        BlockState tState=pEvent.getBlockReplacedState();
+        if(tState!=null&&tState.getType()!=Material.AIR){
+            if((tCheckResult=tItemCheck.checkExist(tPlayer,tState.getType(),tState.getRawData(),new NBTGettorDirect(null),tWorldItems,Flag.PLACE)).mFind){
+                pEvent.setCancelled(true);
+                Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+                return;
+            }
+        }
+
+        if(!BukkitUtil.isValidBlock(tBlock))
+            return;
         // 检查放置的方块是否在黑名单
         if((tCheckResult=tItemCheck.checkExist(tPlayer,tBlock,tWorldItems,Flag.PLACE)).mFind){
             pEvent.setCancelled(true);
