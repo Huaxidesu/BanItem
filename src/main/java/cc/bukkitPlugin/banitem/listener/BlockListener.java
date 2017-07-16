@@ -99,7 +99,7 @@ public class BlockListener extends APreventListener implements IConfigModel{
         // 被替换的方块
         BlockState tState=pEvent.getBlockReplacedState();
         if(tState!=null&&tState.getType()!=Material.AIR){
-            if((tCheckResult=tItemCheck.checkExist(tPlayer,tState.getType(),tState.getRawData(),new NBTGettorDirect(null),tWorldItems,Flag.PLACE)).mFind){
+            if((tCheckResult=tItemCheck.checkExist(tPlayer,tState.getType(),tState.getRawData(),new NBTGettorDirect(null),tWorldItems,Flag.BREAK)).mFind){
                 pEvent.setCancelled(true);
                 Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
