@@ -98,7 +98,7 @@ public class BanData implements Cloneable{
      */
     public boolean load(CommandSender pSender,CommentedSection pSection){
         this.mConfiscate=pSection.getBoolean(SEC_CONFISCATE,null);
-        this.mReason=pSection.getString(SEC_REASON,null);
+        this.mReason=Log.color(pSection.getString(SEC_REASON,null));
 
         String[] rawFlags=pSection.getString(SEC_Flag,"").split(",");
         HashSet<Flag> tFlags=new HashSet<>();
