@@ -91,7 +91,7 @@ public class WorldItemList extends ItemHandler{
                         this.mInhert.add(tItemList);
                     }
                 }
-            }else if(this.mWorld.equals(ItemHandler.mDefaultWorld)){
+            }else if(!this.mWorld.equals(ItemHandler.mDefaultWorld)&&!pSection.contains(WorldItemList.NODE_INHERT)){
                 this.mInhert.add(this.mItemMan.mDefaultItemList);
             }
             this.mInhert.removeAll(this.mDeInhert);
