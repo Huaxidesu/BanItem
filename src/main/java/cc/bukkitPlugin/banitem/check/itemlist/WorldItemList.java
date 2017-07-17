@@ -31,10 +31,14 @@ public class WorldItemList extends ItemHandler{
 
     /** 自定义加载的物品列表 */
     public HashSet<NoCaseKey> mPreferItemList=new HashSet<>();
+    /** 不继承的自定义加载物品列表 */
+    public HashSet<NoCaseKey> mDePreferItemList=new HashSet<>();
     /** 等价的自定义加载的物品列表 */
     public HashSet<NoCaseKey> mBuildPreferItemList=new HashSet<>();
     /** 配置文件中的世界物品继承 */
     public HashSet<WorldItemList> mInhert=new HashSet<>();
+    /** 配置文件中的不继承的世界物品配置 */
+    public HashSet<WorldItemList> mDeInhert=new HashSet<>();
     /** 子节点,用于在物品列表更新时使用 */
     public HashSet<WorldItemList> mChildren=new HashSet<>();
     /** 等价的世界物品继承 */
@@ -58,8 +62,10 @@ public class WorldItemList extends ItemHandler{
 
     public void setConfig(CommandSender pSender,CommentedSection pSection){
         this.mInhert.clear();
+        this.mDeInhert.clear();
         this.mBuildInhert.clear();
         this.mPreferItemList.clear();
+        this.mDePreferItemList.clear();
         this.mBuildPreferItemList.clear();
         this.mChildren.clear();
 
@@ -71,21 +77,36 @@ public class WorldItemList extends ItemHandler{
             List<String> tList=pSection.getStringList(WorldItemList.NODE_INHERT);
             if(!tList.isEmpty()){
                 for(String sInhertStr : tList){
+                    boolean tDeInhert=sInhertStr.startsWith("-");
+                    if(tDeInhert) sInhertStr=sInhertStr.substring(1);
                     WorldItemList tItemList=this.mItemMan.mWorldsItems.get(NoCaseKey.create(sInhertStr));
                     if(tItemList==null){
                         Log.warn(pSender,this.getCategoryDesc()+" 继承了未知世界 "+sInhertStr+" 的配置");
                         continue;
                     }
-                    this.mInhert.add(tItemList);
+
+                    if(tDeInhert){
+                        this.mDeInhert.add(tItemList);
+                    }else{
+                        this.mInhert.add(tItemList);
+                    }
                 }
             }else if(this.mWorld.equals(ItemHandler.mDefaultWorld)){
                 this.mInhert.add(this.mItemMan.mDefaultItemList);
             }
+            this.mInhert.removeAll(this.mDeInhert);
 
             // 读入自定义物品列表配置
             for(String sKey : pSection.getStringList(WorldItemList.NODE_PREFER)){
-                this.mPreferItemList.add(NoCaseKey.create(sKey));
+                boolean tDeInhert=sKey.startsWith("-");
+                if(tDeInhert){
+                    sKey=sKey.substring(1);
+                    this.mDePreferItemList.add(NoCaseKey.create(sKey));
+                }else{
+                    this.mPreferItemList.add(NoCaseKey.create(sKey));
+                }
             }
+            this.mPreferItemList.removeAll(this.mDePreferItemList);
         }
 
     }
@@ -120,12 +141,15 @@ public class WorldItemList extends ItemHandler{
      */
     public void buildEqualInhert(){
         this.mBuildInhert.clear();
-        this.mBuildPreferItemList.clear();
         this.buildEqualInhert(this);
+        this.mBuildInhert.removeAll(this.mDeInhert);
+        
+        this.mBuildPreferItemList.clear();
         this.mBuildPreferItemList.addAll(this.mPreferItemList);
         for(WorldItemList sList : this.mBuildInhert){
             this.mBuildPreferItemList.addAll(sList.mPreferItemList);
         }
+        this.mBuildPreferItemList.removeAll(this.mDePreferItemList);
     }
 
     private void buildEqualInhert(WorldItemList pSource){
