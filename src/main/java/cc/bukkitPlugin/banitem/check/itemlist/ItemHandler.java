@@ -12,7 +12,7 @@ import cc.bukkitPlugin.banitem.check.ConfigResult;
 import cc.bukkitPlugin.banitem.check.datanode.DamageData;
 import cc.bukkitPlugin.banitem.check.datanode.ItemData;
 import cc.bukkitPlugin.banitem.check.datanode.NBTData;
-import cc.bukkitPlugin.banitem.check.nbtvalue.WarpNBTValue;
+import cc.bukkitPlugin.banitem.check.nbtvalue.WrapNBTValue;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
@@ -98,7 +98,7 @@ public abstract class ItemHandler extends AFileManager<BanItem>{
             tFoundNData.mSectionName=nbtValues.get(0).mSectionName;
             return tCfgResult.setFind(true);
         }
-        tFoundNData.mNBTValue=new WarpNBTValue(pCmdParam.mNBTValue);
+        tFoundNData.mNBTValue=new WrapNBTValue(pCmdParam.mNBTValue);
         for(NBTData sData : nbtValues){
             if(sData.mNBTValue.getRawValue().equalsIgnoreCase((pCmdParam.mNBTValue))){ // 找到对应的NBT值
                 tFoundNData.mSectionName=sData.mSectionName;
