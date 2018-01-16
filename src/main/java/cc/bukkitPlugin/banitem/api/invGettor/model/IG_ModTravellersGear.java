@@ -94,7 +94,7 @@ public class IG_ModTravellersGear implements IInvGettor{
             if(enityPlayer==null)
                 return;
 
-            MethodUtil.invokeMethod(null,this.method_TravellersGearAPI_setExtendedInventory,new Object[]{enityPlayer,pNMSItems});
+            MethodUtil.invokeStaticMethod(this.method_TravellersGearAPI_setExtendedInventory,new Object[]{enityPlayer,pNMSItems});
 
         }catch(Throwable exp){
             Log.severe("设置玩家的旅行者装备背包的内容时发生了错误",exp);
