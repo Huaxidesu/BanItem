@@ -6,10 +6,16 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
 
 import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.nmsutil.NMSUtil;
@@ -138,35 +144,6 @@ public class BINBTUtil extends NBTUtil{
         return tObj_NBTTagCompound;
     }
 
-    /**
-     * 使用指定的字符串值设置NBT Tag的内部值
-     * 
-     * @param pTagType
-     *            NBT实例
-     * @param pRawValue
-     *            NBT字符串值
-     * @return 是否成功设置
-     */
-    public static boolean setTagValue(Object pNBTTag,Object pRawValue){
-        if(pNBTTag==null)
-            return false;
-
-        Field tField=BINBTUtil.mNBTTagValueFields.get(pNBTTag.getClass());
-        if(tField==null)
-            return false;
-
-        Object tValue=BINBTUtil.convertToTagValue(pNBTTag.getClass(),pRawValue);
-        if(tValue!=null){
-            try{
-                tField.set(pNBTTag,tValue);
-                return true;
-            }catch(Throwable exp){
-                Log.severe(exp);
-            }
-        }
-        return false;
-    }
-
     public static class TagConvertG{
 
         public final Class<?> mTagType;
@@ -193,62 +170,116 @@ public class BINBTUtil extends NBTUtil{
     public static final HashMap<TagConvertG,Object> mNBTValueConvertCache=new HashMap<>();
 
     /**
-     * 使用指定的字符串构造指定类型的NBT Tag的内布值
+     * 使用指定的字符串值设置NBT Tag的内部值
      * 
      * @param pTagType
-     *            NBT类型
+     *            NBT实例
      * @param pRawValue
      *            NBT字符串值
-     * @return NBT内部值,转换失败将返回null
+     * @return 是否成功设置
      */
-    public static Object convertToTagValue(Class<?> pTagType,Object pRawValue){
-        if(pRawValue==null)
-            return null;
+    public static boolean setTagValue(Object pNBTTag,Object pRawValue){
+        if(pNBTTag==null||pRawValue==null)
+            return false;
 
-        TagConvertG tG=new TagConvertG(pTagType,pRawValue);
+        Field tField=BINBTUtil.mNBTTagValueFields.get(pNBTTag.getClass());
+        if(tField==null)
+            return false;
+
+        TagConvertG tG=new TagConvertG(pNBTTag.getClass(),pRawValue);
         Object tResult=BINBTUtil.mNBTValueConvertCache.get(tG);
-        if(tResult!=null)
-            return tResult;
+        if(tResult==null){
+            boolean tPutCached=true;
+            try{
+                if(BINBTUtil.isNBTTagByte(pNBTTag)){
+                    tResult=pRawValue instanceof Number?((Number)pRawValue).byteValue():Byte.parseByte(String.valueOf(pRawValue).trim());
+                }else if(BINBTUtil.isNBTTagShort(pNBTTag)){
+                    tResult=pRawValue instanceof Number?((Number)pRawValue).shortValue():Short.parseShort(String.valueOf(pRawValue).trim());
+                }else if(BINBTUtil.isNBTTagInt(pNBTTag)){
+                    tResult=pRawValue instanceof Number?((Number)pRawValue).intValue():Integer.parseInt(String.valueOf(pRawValue).trim());
+                }else if(BINBTUtil.isNBTTagLong(pNBTTag)){
+                    tResult=pRawValue instanceof Number?((Number)pRawValue).longValue():Long.parseLong(String.valueOf(pRawValue).trim());
+                }else if(BINBTUtil.isNBTTagFloat(pNBTTag)){
+                    tResult=pRawValue instanceof Number?((Number)pRawValue).floatValue():Float.parseFloat(String.valueOf(pRawValue).trim());
+                }else if(BINBTUtil.isNBTTagDouble(pNBTTag)){
+                    tResult=pRawValue instanceof Number?((Number)pRawValue).doubleValue():Double.parseDouble(String.valueOf(pRawValue).trim());
+                }else if(BINBTUtil.isNBTTagString(pNBTTag)){
+                    tResult=String.valueOf(pRawValue);
+                }else if(BINBTUtil.isNBTTagByteArray(pNBTTag)){
+                    tPutCached=false;
+                    ArrayList<Object> tEles=BINBTUtil.collectEle(pRawValue);
+                    byte[] tVals=new byte[tEles.size()];
+                    int tCount=0;
+                    for(Object sEle : tEles){
+                        tVals[tCount++]=sEle instanceof Number?((Number)sEle).byteValue():Byte.parseByte(String.valueOf(sEle).trim());
+                    }
+                    tResult=tVals;
+                }else if(BINBTUtil.isNBTTagIntArray(pNBTTag)){
+                    tPutCached=false;
+                    ArrayList<Object> tEles=BINBTUtil.collectEle(pRawValue);
+                    int[] tVals=new int[tEles.size()];
+                    int tCount=0;
+                    for(Object sEle : tEles){
+                        tVals[tCount++]=sEle instanceof Number?((Number)sEle).intValue():Integer.parseInt(String.valueOf(sEle).trim());
+                    }
+                    tResult=tVals;
+                }else if(BINBTUtil.isNBTTagList(pNBTTag)){
+                    Class<?> tTagType=BINBTUtil.getNBTTagListValueType(pNBTTag);
+                    if(tTagType==null) return false; // 无法获知内部的类型
 
-        try{
-            if(pTagType==clazz_NBTTagByte){
-                tResult=pRawValue instanceof Number?((Number)pRawValue).byteValue():Byte.parseByte(String.valueOf(pRawValue).trim());
-            }else if(pTagType==clazz_NBTTagShort){
-                tResult=pRawValue instanceof Number?((Number)pRawValue).shortValue():Short.parseShort(String.valueOf(pRawValue).trim());
-            }else if(pTagType==clazz_NBTTagInt){
-                tResult=pRawValue instanceof Number?((Number)pRawValue).intValue():Integer.parseInt(String.valueOf(pRawValue).trim());
-            }else if(pTagType==clazz_NBTTagLong){
-                tResult=pRawValue instanceof Number?((Number)pRawValue).longValue():Long.parseLong(String.valueOf(pRawValue).trim());
-            }else if(pTagType==clazz_NBTTagFloat){
-                tResult=pRawValue instanceof Number?((Number)pRawValue).floatValue():Float.parseFloat(String.valueOf(pRawValue).trim());
-            }else if(pTagType==clazz_NBTTagDouble){
-                tResult=pRawValue instanceof Number?((Number)pRawValue).doubleValue():Double.parseDouble(String.valueOf(pRawValue).trim());
-            }else if(pTagType==clazz_NBTTagString){
-                tResult=String.valueOf(pRawValue);
-            }else if(pTagType==clazz_NBTTagByteArray){
-                ArrayList<Object> tEles=BINBTUtil.collectEle(pRawValue);
-                byte[] tVals=new byte[tEles.size()];
-                int tCount=0;
-                for(Object sEle : tEles){
-                    tVals[tCount++]=sEle instanceof Number?((Number)sEle).byteValue():Byte.parseByte(String.valueOf(sEle).trim());
+                    List<Object> tTagListValue=BINBTUtil.getNBTTagListValue(pNBTTag);
+                    tTagListValue.clear();
+                    Object tJson=new JSONParser().parse(pRawValue+"");
+
+                    if(tJson instanceof JSONArray){
+                        for(Object sEle : (JSONArray)tJson){
+                            Object tNBTTag=ClassUtil.newInstance(tTagType);
+                            if(BINBTUtil.setTagValue(tNBTTag,sEle)){
+                                tTagListValue.add(tNBTTag);
+                            }
+                        }
+                    }
+                    return true;
+                }else if(BINBTUtil.isNBTTagCompound(pNBTTag)){
+                    Map<String,Object> tCompoundValue=BINBTUtil.getNBTTagCompoundValue(pNBTTag);
+                    HashSet<String> tAllKey=new HashSet<>(tCompoundValue.keySet());
+                    Object tJson=new JSONParser().parse(pRawValue+"");
+
+                    if(tJson instanceof JSONObject){
+                        JSONObject tJsonMap=(JSONObject)tJson;
+                        for(Object sKey : tJsonMap.keySet()){
+                            Object tTagValue=tCompoundValue.get(sKey);
+                            if(tTagValue!=null){
+                                BINBTUtil.setTagValue(tTagValue,tJsonMap.get(sKey));
+                                tAllKey.remove(sKey);
+                            }
+                        }
+                    }
+
+                    for(String sKey : tAllKey){
+                        tCompoundValue.remove(sKey);
+                    }
+
+                    return true;
                 }
-                tResult=tVals;
-            }else if(pTagType==clazz_NBTTagIntArray){
-                ArrayList<Object> tEles=BINBTUtil.collectEle(pRawValue);
-                int[] tVals=new int[tEles.size()];
-                int tCount=0;
-                for(Object sEle : tEles){
-                    tVals[tCount++]=sEle instanceof Number?((Number)sEle).intValue():Integer.parseInt(String.valueOf(sEle).trim());
-                }
-                tResult=tVals;
+            }catch(NumberFormatException|ParseException ignore){
+                Log.severe("无法将类型为 "+pNBTTag.getClass().getSimpleName()+" 的NBT设置成默认值 "+pRawValue);
+                return false;
             }
-        }catch(NumberFormatException ignore){
+            if(tResult!=null&&tPutCached){
+                BINBTUtil.mNBTValueConvertCache.put(tG,tResult);
+            }
         }
 
         if(tResult!=null){
-            BINBTUtil.mNBTValueConvertCache.put(tG,tResult);
+            try{
+                tField.set(pNBTTag,tResult);
+                return true;
+            }catch(Throwable exp){
+                Log.severe(exp);
+            }
         }
-        return tResult;
+        return false;
     }
 
     private static ArrayList<Object> collectEle(Object pRawNBTValue){
