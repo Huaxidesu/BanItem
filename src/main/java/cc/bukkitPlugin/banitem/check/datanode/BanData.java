@@ -29,7 +29,7 @@ public class BanData implements Cloneable{
     public static String mDefaultReason="该物品已经被禁用";
     public static boolean mDefaultConfiscate=true;
     public static final Set<Flag> mDefaultFlags=Collections.unmodifiableSet(new HashSet<>(Arrays.asList(Flag.values())));
-    /**默认样式*/
+    /** 默认样式 */
     private static BanData mRoot=new BanData(){
 
         @Override
@@ -59,15 +59,15 @@ public class BanData implements Cloneable{
 
     };
 
-    /**禁用原因*/
+    /** 禁用原因 */
     public String mReason=null;
-    /**是否没收*/
+    /** 是否没收 */
     public Boolean mConfiscate=null;
-    /**禁用的权限*/
+    /** 禁用的权限 */
     public Set<Flag> mFlags=null;
-    /**根据禁用的权限计算的值*/
+    /** 根据禁用的权限计算的值 */
     private int mFlagValues=0;
-    /**父值*/
+    /** 父值 */
     private BanData mParent=null;
 
     static{
@@ -93,8 +93,11 @@ public class BanData implements Cloneable{
 
     /**
      * 载入数据
-     * @param pSender       请求发起者
-     * @param pSection      此配置的节点
+     * 
+     * @param pSender
+     *            请求发起者
+     * @param pSection
+     *            此配置的节点
      */
     public boolean load(CommandSender pSender,CommentedSection pSection){
         this.mConfiscate=pSection.getBoolean(SEC_CONFISCATE,null);
@@ -126,8 +129,11 @@ public class BanData implements Cloneable{
 
     /**
      * 保存数据
-     * @param pSender       请求发起者
-     * @param pSection      此配置的节点
+     * 
+     * @param pSender
+     *            请求发起者
+     * @param pSection
+     *            此配置的节点
      */
     public boolean save(CommandSender pSender,CommentedSection pSection){
         pSection.set(SEC_CONFISCATE,this.mConfiscate);
@@ -163,7 +169,7 @@ public class BanData implements Cloneable{
         return new StringBuilder().append(this.mReason).append('|').append(this.mFlagValues).append('|').append(this.mConfiscate).toString();
     }
 
-    /**返回父设置,如果父设置不存在,则返回默认设置*/
+    /** 返回父设置,如果父设置不存在,则返回默认设置 */
     public BanData getParent(){
         return this.mParent==null?BanData.mRoot:this.mParent;
     }
@@ -188,18 +194,19 @@ public class BanData implements Cloneable{
         }
     }
 
-    /**是否没收该物品*/
+    /** 是否没收该物品 */
     public void setConfiscate(Boolean pConfiscate){
         this.mConfiscate=pConfiscate;
     }
 
-    /**是否没收该物品*/
+    /** 是否没收该物品 */
     public boolean isConfiscate(){
         return this.mConfiscate==null?this.getParent().isConfiscate():this.mConfiscate;
     }
 
     /**
      * 添加一个Flag到当前子物品中
+     * 
      * @return 如果之前未添加过,将返回true
      */
     public void addFlag(Flag pFlag){
@@ -229,7 +236,7 @@ public class BanData implements Cloneable{
         return this.mFlags==null?this.getParent().getFlags():this.mFlags;
     }
 
-    /**指定的Flag中是否存在至少一个Flag在该Damage中*/
+    /** 指定的Flag中是否存在至少一个Flag在该Damage中 */
     public boolean existAnyOneFlag(Flag...pFlags){
         if(CollUtil.isEmpty(pFlags))
             return false;
@@ -241,7 +248,7 @@ public class BanData implements Cloneable{
         return (this.getFlagValue()&tFlagValue)!=0;
     }
 
-    /**指定的Flag中是否存在至少一个Flag在该Damage中*/
+    /** 指定的Flag中是否存在至少一个Flag在该Damage中 */
     public ArrayList<Flag> matchedFlags(Flag...pFlags){
         ArrayList<Flag> tMatchedFlags=new ArrayList<>();
         if(CollUtil.isNotEmpty(pFlags)){
@@ -256,19 +263,32 @@ public class BanData implements Cloneable{
 
     /**
      * 检查玩家是否拥有所有匹配到的Flag的权限
-     * @param pFlags        进行匹配的集合
-     * @return              是否有权限
+     * 
+     * @param pPlayer
+     *            玩家
+     * @param pMate
+     *            物品
+     * @param pDamage
+     *            物品子id
+     * @param pNBTNode
+     *            禁用配置中的NBT节点名字
+     * @param pFlags
+     *            进行匹配的集合
+     * @return 是否有权限
      */
     public boolean hasMatchedFlagsPermission(Player pPlayer,Material pMate,Integer pDamage,Flag...pFlags){
         if(pPlayer==null)
             return false;
         if(CollUtil.isNotEmpty(pFlags)){
             PermissionMan tMan=BanItem.getInstance().getManager(PermissionMan.class);
-            if(tMan.hasAllLowPermission(pPlayer,pMate,pDamage))
+            String tNBTNode=this instanceof NBTData?((NBTData)this).mSectionName:null;
+
+            if(tMan.hasAllLowPermission(pPlayer,pMate,pDamage,tNBTNode))
                 return true;
+
             for(Flag sFlag : pFlags){
                 if((this.getFlagValue()&(1<<sFlag.ordinal()))!=0){
-                    if(!tMan.hasHighPermission(pPlayer,sFlag)&&!tMan.hasLowPermission(pPlayer,pMate,pDamage,sFlag))
+                    if(!tMan.hasHighPermission(pPlayer,sFlag)&&!tMan.hasLowPermission(pPlayer,pMate,pDamage,tNBTNode,sFlag))
                         return false;
                 }
             }
