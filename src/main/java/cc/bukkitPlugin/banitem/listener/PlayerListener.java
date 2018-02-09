@@ -9,6 +9,7 @@ import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType.SlotType;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
@@ -30,6 +31,7 @@ import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.plugin.manager.fileManager.IConfigModel;
 import cc.bukkitPlugin.commons.util.BukkitUtil;
 import cc.commons.commentedyaml.CommentedYamlConfig;
+import cc.commons.util.reflect.ClassUtil;
 import cc.commons.util.reflect.MethodUtil;
 
 public class PlayerListener extends APreventListener implements IConfigModel{
@@ -42,7 +44,10 @@ public class PlayerListener extends APreventListener implements IConfigModel{
     private int mCheckInvDelay=50;
 
     static{
-        mHasBothHand=MethodUtil.isMethodExist(PlayerInventory.class,"getItemInMainHand",true);
+        boolean tResult=MethodUtil.isMethodExist(PlayerInventory.class,"getItemInMainHand",true);
+        tResult&=MethodUtil.isMethodExist(PlayerInteractEvent.class,"getHand",true);
+        tResult&=ClassUtil.isClassLoaded("org.bukkit.inventory.EquipmentSlot");
+        mHasBothHand=tResult;
     }
 
     /**
@@ -115,6 +120,10 @@ public class PlayerListener extends APreventListener implements IConfigModel{
 
                 Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
+            }
+
+            if(!this.checkHoldAndHandle(tPlayer,tPlayer.getInventory().getHeldItemSlot(),true)){
+                pEvent.setUseItemInHand(Event.Result.DENY);
             }
         }
 
@@ -315,36 +324,70 @@ public class PlayerListener extends APreventListener implements IConfigModel{
         if(!this.mCheckWhenSwitchSlot)
             return;
 
-        Player tPlayer=pEvent.getPlayer();
-        ItemStack tItem=tPlayer.getInventory().getItem(pEvent.getNewSlot());
+        if(!this.checkHoldAndHandle(pEvent.getPlayer(),pEvent.getNewSlot(),false)){
+            pEvent.setCancelled(true);
+        }
+    }
+
+    public void onClosetInvAndHoldItem(InventoryCloseEvent pEvent){
+        if(!(pEvent instanceof Player)) return;
+
+        Player tPlayer=(Player)pEvent.getPlayer();
+        this.checkHoldAndHandle(tPlayer,tPlayer.getInventory().getHeldItemSlot(),true);
+    }
+
+    /**
+     * 检查玩家指定Slot的物品的Hold权限并处理
+     * 
+     * @param pPlayer
+     *            玩家
+     * @param pSlot
+     *            快捷栏
+     * @param pMoveItem
+     *            是否在无权限是移动物品
+     * @return 是否拥有权限
+     */
+    public boolean checkHoldAndHandle(Player pPlayer,int pSlot,boolean pMoveItem){
+        ItemStack tItem=pPlayer.getInventory().getItem(pSlot);
         if(!BukkitUtil.isValidItem(tItem))
-            return;
+            return true;
 
         PermissionMan tPermissionMan=this.getPermissionMan();
-        if(tPermissionMan.hasHighPermission(tPlayer,Flag.HOLD,Flag.INV))
-            return;
+        if(tPermissionMan.hasHighPermission(pPlayer,Flag.HOLD,Flag.INV))
+            return true;
 
         ItemCheck tItemCheck=this.getItemChecker();
-        WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(tPlayer.getWorld().getName()));
+        WorldItemList tWorldItems=tItemCheck.getItemManager().getWorldTypeItem(NoCaseKey.create(pPlayer.getWorld().getName()));
 
-        if((tCheckResult=tItemCheck.checkExist(tPlayer,tItem,tWorldItems,Flag.HOLD,Flag.INV)).mFind){
-            pEvent.setCancelled(true);
+        if((tCheckResult=tItemCheck.checkExist(pPlayer,tItem,tWorldItems,Flag.HOLD,Flag.INV)).mFind){
+            Log.send(pPlayer,tCheckResult.mCheckedData.getReason());
             if(tCheckResult.mCheckedData.isConfiscate()){
-                tPlayer.getInventory().setItem(pEvent.getNewSlot(),null);
+                pPlayer.getInventory().setItem(pSlot,null);
+                return false;
             }
-            Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
-        }
-        if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tItem,tWorldItems,Flag.HOLD,Flag.INV)).mFind){
-            pEvent.setCancelled(true);
+        }else if((tCheckResult=tItemCheck.checkExistInNBT(pPlayer,tItem,tWorldItems,Flag.HOLD,Flag.INV)).mFind){
+            Log.send(pPlayer,tCheckResult.mCheckedData.getReason());
             if(tCheckResult.mCheckedData.isConfiscate()){
                 if(tItemCheck.isRemoveItemFromNBT()){
-                    tPlayer.getInventory().setItem(pEvent.getNewSlot(),tCheckResult.mHandledItem);
+                    pPlayer.getInventory().setItem(pSlot,tCheckResult.mHandledItem);
                 }else{
-                    tPlayer.getInventory().setItem(pEvent.getNewSlot(),null);
+                    pPlayer.getInventory().setItem(pSlot,null);
                 }
+                return false;
             }
-            Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
+        }else return true;
+
+        if(pMoveItem){
+            int tSlot=pPlayer.getInventory().firstEmpty();
+            pPlayer.getInventory().setItem(pSlot,null);
+            if(tSlot!=-1){
+                pPlayer.getInventory().setItem(tSlot,tItem);
+            }else{
+                BukkitUtil.dropItem(pPlayer.getLocation(),tItem);
+            }
         }
+
+        return false;
     }
 
     @EventHandler(priority=EventPriority.HIGHEST)
