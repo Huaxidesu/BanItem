@@ -1,7 +1,6 @@
 package cc.bukkitPlugin.banitem.command;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -26,7 +25,7 @@ public class CommandScan extends TACommandBase<BanItem,CommandExc>{
         
         ArrayList<Player> scanPlayers=new ArrayList<>();
         if(pArgs.length==0){
-            scanPlayers.addAll(Arrays.asList(BukkitUtil.getOnlinePlayers()));
+            scanPlayers.addAll(BukkitUtil.getOnlinePlayers());
         }else if(pArgs.length==1){
             Player tPlayer=Bukkit.getPlayer(pArgs[0]);
             if(tPlayer==null)

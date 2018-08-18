@@ -11,6 +11,7 @@ import javax.script.ScriptException;
 import javax.script.SimpleBindings;
 
 import cc.commons.util.reflect.FieldUtil;
+import cc.commons.util.reflect.filter.FieldFilter;
 
 public class ScriptEngineWapper{
 
@@ -20,7 +21,7 @@ public class ScriptEngineWapper{
 
     }
 
-    private final static Field field_SimpleBindings_map=FieldUtil.getField(SimpleBindings.class,Map.class,-1,true).get(0);
+    private final static Field field_SimpleBindings_map=FieldUtil.getDeclaredField(SimpleBindings.class,FieldFilter.t(Map.class)).first();
 
     /** 当前的脚本引擎,为null是表示初始化失败 */
     private ScriptEngine mJSEngine;

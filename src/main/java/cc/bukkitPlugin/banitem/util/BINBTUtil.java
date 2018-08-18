@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
 
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
@@ -17,12 +18,15 @@ import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 
+import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.nmsutil.NMSUtil;
 import cc.bukkitPlugin.commons.nmsutil.nbt.NBTUtil;
 import cc.commons.util.StringUtil;
+import cc.commons.util.extra.CList;
 import cc.commons.util.reflect.ClassUtil;
 import cc.commons.util.reflect.MethodUtil;
+import cc.commons.util.reflect.filter.MethodFilter;
 
 public class BINBTUtil extends NBTUtil{
 
@@ -40,16 +44,16 @@ public class BINBTUtil extends NBTUtil{
         String packetPath=ClassUtil.getClassPacket(clazz_TileEntity.getName());
         Class<?> clazz_TileEntityChest=ClassUtil.getClass(packetPath+"TileEntityChest");
         Object tObj_TileEntityChest=ClassUtil.newInstance(clazz_TileEntityChest);
-        Object tObj_NBTTagCompound=ClassUtil.newInstance(clazz_NBTTagCompound);
-        ArrayList<Method> tms=MethodUtil.getUnknowMethod(clazz_TileEntity,void.class,clazz_NBTTagCompound,true);
+        Object tObj_NBTTagCompound=NBTUtil.newNBTTagCompound();
+        CList<Method> tms=MethodUtil.getDeclaredMethod(clazz_TileEntity,MethodFilter.rpt(void.class,clazz_NBTTagCompound));
         MethodUtil.invokeMethod(tms.get(0),tObj_TileEntityChest,tObj_NBTTagCompound);
         int tPos=0;
-        if(tms.size()==1){ //1.9及以上
+        if(tms.onlyOne()){ //1.9及以上
             method_NMSTileEntity_readFromNBT=tms.get(0);
-            tms=MethodUtil.getUnknowMethod(clazz_TileEntity,clazz_NBTTagCompound,clazz_NBTTagCompound,true);
+            tms=MethodUtil.getDeclaredMethod(clazz_TileEntity,MethodFilter.rpt(clazz_NBTTagCompound,clazz_NBTTagCompound));
             tPos=0;
             for(Method sMethod : tms){
-                if(MethodUtil.isMethodExist(clazz_TileEntityChest,sMethod,true)){
+                if(MethodUtil.isDeclaredMethodExist(clazz_TileEntityChest,sMethod)){
                     break;
                 }
                 tPos++;
@@ -110,16 +114,20 @@ public class BINBTUtil extends NBTUtil{
         Object craftWorld=pBlock.getWorld();
         if(BINBTUtil.method_CraftWorld_getTileEntityAt.getDeclaringClass().isInstance(craftWorld)){
             if(Bukkit.isPrimaryThread()){
-                return MethodUtil.invokeMethod(BINBTUtil.method_CraftWorld_getTileEntityAt,craftWorld,new Object[]{pBlock.getX(),pBlock.getY(),pBlock.getZ()});
+                return getTileEntity0(pBlock,craftWorld);
             }else{
                 try{
-                    BINBTUtil.method_CraftWorld_getTileEntityAt.invoke(craftWorld,pBlock.getX(),pBlock.getY(),pBlock.getZ());
-                }catch(Throwable exp){
-                    // ignore
+                    return Bukkit.getScheduler().callSyncMethod(BanItem.getInstance(),()->getTileEntity0(pBlock,craftWorld)).get();
+                }catch(ExecutionException|InterruptedException exp){
+                    throw new IllegalStateException(exp);
                 }
             }
         }
         return null;
+    }
+
+    private static Object getTileEntity0(Block pBlock,Object pCraftWorld){
+        return MethodUtil.invokeMethod(BINBTUtil.method_CraftWorld_getTileEntityAt,pCraftWorld,pBlock.getX(),pBlock.getY(),pBlock.getZ());
     }
 
     /**

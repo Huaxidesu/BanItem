@@ -42,6 +42,7 @@ import cc.commons.commentedyaml.CommentedYamlConfig;
 import cc.commons.util.CollUtil;
 import cc.commons.util.StringUtil;
 import cc.commons.util.reflect.MethodUtil;
+import cc.commons.util.tools.CacheGettor;
 
 public class ItemCheck extends AManager<BanItem> implements IConfigModel{
 
@@ -53,10 +54,9 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
 
     private boolean mCheckBanItemInBlockNBT=true;
     private boolean mRemoveItemFromNBT=true;
-    @Deprecated
-    private ItemManager mItemManager;
-    @Deprecated
-    private PermissionMan mPermissionMan;
+
+    private CacheGettor<ItemManager> mItemManager=CacheGettor.create(()->this.mPlugin.getManager(ItemManager.class));
+    private CacheGettor<PermissionMan> mPermissionMan=CacheGettor.create(()->this.mPlugin.getManager(PermissionMan.class));
 
     /**
      * 获取NBTTagCompund内部的Map的值
@@ -122,17 +122,11 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
     }
 
     private PermissionMan getPermissionMan(){
-        if(this.mPermissionMan==null){
-            this.mPermissionMan=this.mPlugin.getManager(PermissionMan.class);
-        }
-        return this.mPermissionMan;
+        return this.mPermissionMan.get();
     }
 
     public ItemManager getItemManager(){
-        if(this.mItemManager==null){
-            this.mItemManager=this.mPlugin.getManager(ItemManager.class);
-        }
-        return this.mItemManager;
+        return this.mItemManager.get();
     }
 
     private CheckResult checkItem(Player pPlayer,ItemData tItemData,Collection<Integer> pDamages,Flag[] pFlags,ANBTGettor pNBTGettor){
