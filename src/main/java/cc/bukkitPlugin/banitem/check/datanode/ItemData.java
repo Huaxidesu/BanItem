@@ -15,6 +15,7 @@ import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.local.LocalLanguage;
 import cc.commons.commentedyaml.CommentedSection;
 import cc.commons.commentedyaml.CommentedValue;
+import cc.commons.util.StringUtil;
 
 public class ItemData extends BanData{
 
@@ -165,7 +166,7 @@ public class ItemData extends BanData{
             if(!this.isSimpleNode()){
                 CommentedSection tSec=pSection.getOrCreateSection(tDamageKey);
                 if(!tSec.contains(SEC_NAME))
-                    tSec.set(SEC_NAME,tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue)));
+                    tSec.set(SEC_NAME,StringUtil.fixToPrintable(tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue))));
 
                 if(!sData.save(pSender,tSec)){
                     pSection.remove(tDamageKey); //保存失败或者错误,移除

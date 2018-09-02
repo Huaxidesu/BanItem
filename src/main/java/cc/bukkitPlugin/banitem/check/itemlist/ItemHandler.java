@@ -20,6 +20,7 @@ import cc.bukkitPlugin.banitem.util.ResultObj;
 import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.plugin.manager.fileManager.AFileManager;
 import cc.commons.commentedyaml.CommentedSection;
+import cc.commons.util.StringUtil;
 
 public abstract class ItemHandler extends AFileManager<BanItem>{
 
@@ -31,7 +32,7 @@ public abstract class ItemHandler extends AFileManager<BanItem>{
     protected ItemManager mItemMan;
     /** 是不是简单物品 */
     protected boolean mSimpleItem=false;
-
+    
     public ItemHandler(ItemManager pItemMan,NoCaseKey pWorld,String pFileName,String pVersion){
         super(pItemMan.getPlugin(),pFileName,pVersion);
 
@@ -163,7 +164,7 @@ public abstract class ItemHandler extends AFileManager<BanItem>{
                     tSection.set(ItemData.mDamageSectionPrefix+pCmdParam.mDamage,pCmdParam.mItemName);
                 }else{
                     CommentedSection tDamageSec=tSection.getOrCreateSection(ItemData.mDamageSectionPrefix+pCmdParam.mDamage);
-                    tDamageSec.set(ItemData.SEC_NAME,pCmdParam.mItemName);
+                    tDamageSec.set(ItemData.SEC_NAME,StringUtil.fixToPrintable(pCmdParam.mItemName));
                 }
             }
 
