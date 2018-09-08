@@ -2,7 +2,7 @@
 
 ---
 
-##Bukkit 1.7.2-1.12 禁用插件
+##Bukkit 1.7.2-1.13 禁用插件
 
 * [使用教程](http://www.mcbbs.net/thread-552368-1-1.html)
 * 主要功能
@@ -15,7 +15,7 @@
   + 区块加载时没收黑名单方块(默认关闭)
   + 没事无聊可以看看物品的NBT
 * 项目依赖
-  +  [Bukkit-Commons-PluginBase](https://coding.net/u/q17866380/p/Bukkit-Commons-PluginBase/git)
-  +  [Bukkit-Commons-NMSUtil](https://coding.net/u/q17866380/p/Bukkit-Commons-NMSUtil/git)
-  +  [Bukkit-Commons-Tellraw](https://coding.net/u/q17866380/p/Bukkit-Commons-Tellraw/git)
-  +  [Bukkit-Commons-Local](https://coding.net/u/q17866380/p/Bukkit-Commons-Local/git)
+  +  [Bukkit-Commons-PluginBase](https://gitee.com/Imcc//Bukkit-Commons-PluginBase)
+  +  [Bukkit-Commons-NMSUtil](https://gitee.com/Imcc//Bukkit-Commons-NMSUtil)
+  +  [Bukkit-Commons-Tellraw](https://gitee.com/Imcc//Bukkit-Commons-Tellraw)
+  +  [Bukkit-Commons-Local](https://gitee.com/Imcc//Bukkit-Commons-Local)
