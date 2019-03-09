@@ -281,6 +281,7 @@ public class BINBTUtil extends NBTUtil{
 
         if(tResult!=null){
             try{
+                tField.setAccessible(true);
                 tField.set(pNBTTag,tResult);
                 return true;
             }catch(Throwable exp){
