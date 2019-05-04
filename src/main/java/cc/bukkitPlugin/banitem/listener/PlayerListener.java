@@ -216,7 +216,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
         }
     }
 
-    @EventHandler(priority=EventPriority.HIGHEST)
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onPlayerClickInv(InventoryClickEvent pEvent){
         ItemStack tInvItem=pEvent.getCurrentItem(),tCourseItem=pEvent.getCursor();
         if(!BukkitUtil.isValidItem(tInvItem)&&!BukkitUtil.isValidItem(tCourseItem))
