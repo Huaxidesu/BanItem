@@ -87,10 +87,6 @@
         <maven.build.timestamp.format>yyyy-MM-dd_HH_mm</maven.build.timestamp.format>
     </properties>
     <repositories>
-        <repository>
-            <id>xjboss-repo</id>
-            <url>https://ci.aimc.vip/plugin/repository/everything</url>
-        </repository>
     </repositories>
     <dependencies>
         <dependency>
