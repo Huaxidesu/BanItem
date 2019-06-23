@@ -4,7 +4,7 @@
 
 ##Bukkit 1.7.2-1.13 禁用插件
 
-* [使用教程](http://www.mcbbs.net/thread-552368-1-1.html)
+* [构建站](https://ci.uraniummc.cc/job/BanItem/)
 * 主要功能
   + 根据NBT的值(支持JavaScript,正则表达式解析)来禁用物品和地上的方块
   + 在NBT上搜索,移除禁用物品
