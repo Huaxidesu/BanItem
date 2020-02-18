@@ -6,6 +6,7 @@ import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.check.itemlist.ModelItemList;
+import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
 import cc.bukkitPlugin.banitem.command.analyse.ParamDamage;
 import cc.bukkitPlugin.banitem.command.analyse.ParamItem;
@@ -52,11 +53,15 @@ public class CommandRemove extends AParamCommand{
         if(tCmdParam.mPreferList!=null){
             ModelItemList tPreferList=tItemMan.getPreferList(tCmdParam.mPreferList);
             if(tPreferList==null){
-                return send(pSender,"§c自定义列表 "+tCmdParam.mPreferList+" 不存在");
+                return send(pSender,C("MsgPreferListNotFound","%list%",tCmdParam.mPreferList));
             }
             tPreferList.remove(pSender,tCmdParam);
         }else{
-            tItemMan.getWorldTypeItem(tCmdParam.mWorld).remove(pSender,tCmdParam);
+            WorldItemList tItems = tItemMan.getWorldTypeItem(tCmdParam.mWorld);
+            if(tCmdParam.mWorld!=null&&!tItems.mWorld.equals(tCmdParam.mWorld)){
+                return send(pSender,C("MsgRemoveNoWorldFound","%world%",tCmdParam.mWorld.getRawKey()));
+            }
+            tItems.remove(pSender,tCmdParam);
         }
 
         return true;
@@ -67,7 +72,7 @@ public class CommandRemove extends AParamCommand{
         ArrayList<String> helps=new ArrayList<>();
         if(hasCmdPermission(pSender)){
             helps.add(CFG.cmd_color+this.mMainCmdLabel+" remove [参数:值]...");
-            helps.add(CFG.help_color+"可选的参数: "+this.getAllowParam());
+            helps.add(CFG.help_color+C("MsgOptionalParam")+this.getAllowParam());
             helps.add(CFG.help_color+"从指定物品列表移除命令物品配置项");
         }
         return helps;

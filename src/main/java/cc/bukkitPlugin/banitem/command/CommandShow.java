@@ -152,7 +152,7 @@ public class CommandShow extends AParamCommand{
         ArrayList<String> list=new ArrayList<>();
         if(pSender.hasPermission(this.mPluginName+".show")){
             list.add(CFG.cmd_color+this.mMainCmdLabel+" show [参数:值]...");
-            list.add(CFG.help_color+"可选的参数: "+this.getAllowParam());
+            list.add(CFG.help_color+C("MsgOptionalParam")+this.getAllowParam());
             list.add(CFG.help_color+"显示一个物品的指定或全部Damage配置");
         }
         return list;

@@ -6,6 +6,7 @@ import org.bukkit.command.CommandSender;
 
 import cc.bukkitPlugin.banitem.CFG;
 import cc.bukkitPlugin.banitem.check.itemlist.ModelItemList;
+import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.check.nbtvalue.ANBTValue;
 import cc.bukkitPlugin.banitem.check.nbtvalue.ExpressNBTValue;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
@@ -81,7 +82,11 @@ public class CommandAdd extends AParamCommand{
             }
             tPreferList.add(pSender,tCmdParam);
         }else{
-            tItemMan.getWorldTypeItem(tCmdParam.mWorld).add(pSender,tCmdParam);
+            WorldItemList tItems = tItemMan.getWorldTypeItem(tCmdParam.mWorld);
+            if(tCmdParam.mWorld!=null&&!tItems.mWorld.equals(tCmdParam.mWorld)){
+                return send(pSender,C("MsgAddNoWorldFound","%world%",tCmdParam.mWorld.getRawKey()));
+            }
+            tItems.add(pSender,tCmdParam);
         }
         return true;
     }
@@ -91,7 +96,7 @@ public class CommandAdd extends AParamCommand{
         ArrayList<String> tHelps=new ArrayList<>();
         if(hasCmdPermission(pSender,"add")){
             tHelps.add(CFG.cmd_color+this.mMainCmdLabel+" add [参数:值]...");
-            tHelps.add(CFG.help_color+"可选的参数: "+this.getAllowParam());
+            tHelps.add(CFG.help_color+C("MsgOptionalParam")+this.getAllowParam());
             tHelps.add(CFG.help_color+"添加命令物品配置项到指定物品列表");
         }
         return tHelps;
