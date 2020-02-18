@@ -18,12 +18,12 @@ import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.Flag;
 import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
-import cc.bukkitPlugin.banitem.check.nbtget.NBTGettorDirect;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.plugin.manager.fileManager.IConfigModel;
 import cc.bukkitPlugin.commons.util.BukkitUtil;
 import cc.commons.commentedyaml.CommentedYamlConfig;
+import cc.commons.util.tools.CacheGettor;
 
 public class BlockListener extends APreventListener implements IConfigModel{
 
@@ -99,7 +99,8 @@ public class BlockListener extends APreventListener implements IConfigModel{
         // 被替换的方块
         BlockState tState=pEvent.getBlockReplacedState();
         if(tState!=null&&tState.getType()!=Material.AIR){
-            if((tCheckResult=tItemCheck.checkExist(tPlayer,tState.getType(),tState.getRawData(),new NBTGettorDirect(null),tWorldItems,Flag.BREAK)).mFind){
+            if((tCheckResult=tItemCheck.checkExist(tPlayer,tState.getType(),tState.getRawData()
+                    ,CacheGettor.warp(null),tWorldItems,Flag.BREAK)).mFind){
                 pEvent.setCancelled(true);
                 Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;

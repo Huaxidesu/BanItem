@@ -24,10 +24,6 @@ import cc.bukkitPlugin.banitem.check.datanode.DamageData;
 import cc.bukkitPlugin.banitem.check.datanode.ItemData;
 import cc.bukkitPlugin.banitem.check.datanode.NBTData;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
-import cc.bukkitPlugin.banitem.check.nbtget.ANBTGettor;
-import cc.bukkitPlugin.banitem.check.nbtget.NBTGettorBlock;
-import cc.bukkitPlugin.banitem.check.nbtget.NBTGettorDirect;
-import cc.bukkitPlugin.banitem.check.nbtget.NBTGettorItem;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
 import cc.bukkitPlugin.banitem.util.BINBTUtil;
@@ -129,7 +125,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
         return this.mItemManager.get();
     }
 
-    private CheckResult checkItem(Player pPlayer,ItemData tItemData,Collection<Integer> pDamages,Flag[] pFlags,ANBTGettor pNBTGettor){
+    private CheckResult checkItem(Player pPlayer,ItemData tItemData,Collection<Integer> pDamages,Flag[] pFlags,CacheGettor pNBTGettor){
         if(tItemData==null||CollUtil.isEmpty(pDamages))
             return CheckResult.notFind();
 
@@ -149,7 +145,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                         return CheckResult.find(tDamageData);
                     }
                 }else{
-                    Map<String,Object> tNBTContents=NBTUtil.getNBTTagCompoundValue(pNBTGettor.getNBT());
+                    Map<String,Object> tNBTContents=NBTUtil.getNBTTagCompoundValue(pNBTGettor.get());
                     if(tNBTContents==null||tNBTContents.isEmpty())
                         continue;
 
@@ -193,7 +189,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
      *            检查的权限
      * @return 检查结果
      */
-    public CheckResult checkExist(Player pPlayer,Material pMate,int pDamage,ANBTGettor pNBTGettor,WorldItemList pWorldItems,Flag...pFlags){
+    public CheckResult checkExist(Player pPlayer,Material pMate,int pDamage,CacheGettor<Object> pNBTGettor,WorldItemList pWorldItems,Flag...pFlags){
         return checkItem(pPlayer,pWorldItems.getItemData(pMate),CollUtil.asList(new Integer[]{pDamage}),pFlags,pNBTGettor);
     }
 
@@ -217,7 +213,8 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
         if(!BukkitUtil.isValidItem(pItem))
             return CheckResult.notFind();
 
-        return checkExist(pPlayer,pItem.getType(),pItem.getDurability(),new NBTGettorItem(pItem),pWorldItems,pFlags);
+        return checkExist(pPlayer,pItem.getType(),pItem.getDurability()
+                ,CacheGettor.create(()->NBTUtil.getItemNBT(pItem)),pWorldItems,pFlags);
     }
 
     /**
@@ -279,7 +276,8 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
         if(!BukkitUtil.isValidBlock(pBlock)||CollUtil.isEmpty(pFlags))
             return CheckResult.notFind();
 
-        return checkExist(pPlayer,pBlock.getType(),pBlock.getData(),new NBTGettorBlock(pBlock),pWorldItems,pFlags);
+        return checkExist(pPlayer,pBlock.getType(),pBlock.getData(),
+                CacheGettor.create(()->BINBTUtil.getNBTTagCompound(pBlock)),pWorldItems,pFlags);
     }
 
     /**
@@ -535,9 +533,8 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
             }
 
             if(!tFindMates.isEmpty()&&!tFindDamages.isEmpty()){ // 本层发现物品,检查是否为禁用物品,如果不是,尝试深度搜索
-                NBTGettorDirect tNBTGettor=new NBTGettorDirect(tItemNBTTag);
                 for(ItemData sItemData : tFindMates){
-                    CheckResult tResult=checkItem(pPlayer,sItemData,tFindDamages,pFlags,tNBTGettor);
+                    CheckResult tResult=checkItem(pPlayer,sItemData,tFindDamages,pFlags,CacheGettor.warp(tItemNBTTag));
                     if(tResult.mFind){
                         tResult.mDeep=pDeep;
                         return tResult;
