@@ -14,7 +14,6 @@ import cc.bukkitPlugin.banitem.check.itemlist.ItemHandler;
 import cc.bukkitPlugin.banitem.command.analyse.AParam;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseMan;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
-import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.commons.local.LocalLanguage;
 import cc.bukkitPlugin.commons.plugin.command.TACommandBase;
 import cc.bukkitPlugin.commons.tellraw.ClickEvent;
@@ -186,9 +185,7 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
         }
         // 世界默认值
         if(tCmdParam.mWorld==null){
-            if(tCmdParam.mCurrentPlayer!=null)
-                tCmdParam.mWorld=NoCaseKey.create(((Player)pSender).getWorld().getName());
-            else tCmdParam.mWorld=ItemHandler.mDefaultWorld;
+            tCmdParam.mWorld=ItemHandler.mDefaultWorld;
         }
         // 物品NBT有效性检查
         if(tCmdParam.mNBTLabel==null&&tCmdParam.mNBTValue!=null)
