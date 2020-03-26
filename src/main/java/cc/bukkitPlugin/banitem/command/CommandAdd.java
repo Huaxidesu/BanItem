@@ -83,8 +83,13 @@ public class CommandAdd extends AParamCommand{
             tPreferList.add(pSender,tCmdParam);
         }else{
             WorldItemList tItems = tItemMan.getWorldTypeItem(tCmdParam.mWorld);
-            if(tCmdParam.mWorld!=null&&!tItems.mWorld.equals(tCmdParam.mWorld)){
-                return send(pSender,C("MsgAddNoWorldFound","%world%",tCmdParam.mWorld.getRawKey()));
+            if (tCmdParam.mWorld != null && !tItems.mWorld.equals(tCmdParam.mWorld)) {
+                WorldItemList tNewWorld = this.mPlugin.getManager(ItemManager.class).addNewWorld(tCmdParam.mWorld);
+                if (tNewWorld == null || !tNewWorld.mWorld.equals(tCmdParam.mWorld)) {
+                    return send(pSender, C("MsgAddNoWorldFound", "%world%", tCmdParam.mWorld.getRawKey()));
+                }
+                tItems = tNewWorld;
+                send(pSender, C("MsgAutoCreateWorldInhertConfig","%world%",tCmdParam.mWorld.getRawKey()));
             }
             tItems.add(pSender,tCmdParam);
         }

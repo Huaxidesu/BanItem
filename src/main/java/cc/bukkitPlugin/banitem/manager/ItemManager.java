@@ -1,6 +1,7 @@
 package cc.bukkitPlugin.banitem.manager;
 
 import java.io.File;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -336,6 +337,23 @@ public class ItemManager extends AManager<BanItem> implements IConfigModel,INeed
         for(String sOldKey : tOldKeys){
             pConfig.remove(sOldKey);
         }
+    }
+
+    public WorldItemList addNewWorld(NoCaseKey pWorld) {
+        WorldItemList tItems = this.getWorldTypeItem(pWorld);
+        if (tItems.mWorld.equals(pWorld)) return tItems;
+
+        tItems = new WorldItemList(this, pWorld);
+        tItems.setConfig((CommandSender)null, (CommentedSection)null);
+        tItems.buildEqualInhert();
+        tItems.buildEqualItemList((CommandSender)null, false);
+
+        this.mWorldsItems.put(pWorld, tItems);
+
+        this.mPlugin.getConfigManager().getConfig().set(NODE_INHERT_SETTING + "." + pWorld.getRawKey(), Collections.EMPTY_MAP);
+        this.mPlugin.getConfigManager().saveConfig(null);
+
+        return tItems;
     }
 
     /**
