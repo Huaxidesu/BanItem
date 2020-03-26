@@ -7,19 +7,16 @@ import java.util.Map;
 
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
-import org.bukkit.inventory.ItemStack;
 
-import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.api.Flag;
 import cc.bukkitPlugin.commons.Log;
-import cc.bukkitPlugin.commons.local.LocalLanguage;
 import cc.commons.commentedyaml.CommentedSection;
 import cc.commons.commentedyaml.CommentedValue;
-import cc.commons.util.StringUtil;
 
 public class ItemData extends BanData{
 
     public static final String SEC_ID="CurrentId";
+    @Deprecated
     public static final String SEC_NAME="CurrentName";
     public static final String mDamageSectionPrefix="damage@";
 
@@ -155,7 +152,6 @@ public class ItemData extends BanData{
             }
         }
 
-        LocalLanguage<?> tLanMan=LocalLanguage.getInstance(BanItem.getInstance());
         pSection.set(SEC_ID,this.mMaterial.getId());
         Map<String,CommentedValue> tSecValues=pSection.values();
         HashSet<String> tOldKeys=new HashSet<>(tSecValues.keySet());
@@ -165,8 +161,8 @@ public class ItemData extends BanData{
 
             if(!this.isSimpleNode()){
                 CommentedSection tSec=pSection.getOrCreateSection(tDamageKey);
-                if(!tSec.contains(SEC_NAME))
-                    tSec.set(SEC_NAME,StringUtil.fixToPrintable(tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue))));
+                // if(!tSec.contains(SEC_NAME))
+                //     tSec.set(SEC_NAME,StringUtil.fixToPrintable(tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue))));
 
                 if(!sData.save(pSender,tSec)){
                     pSection.remove(tDamageKey); //保存失败或者错误,移除
@@ -175,7 +171,7 @@ public class ItemData extends BanData{
             }else{
                 CommentedValue tValue=pSection.removeCommentedValue(tDamageKey);
                 if(tValue==null){
-                    pSection.set(tDamageKey,tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue)));
+                    // pSection.set(tDamageKey,tLanMan.getName(new ItemStack(this.mMaterial,1,(short)sData.mValue)));
                 }else{
                     pSection.set(tDamageKey,tValue);
                     if(tValue.hasComments())

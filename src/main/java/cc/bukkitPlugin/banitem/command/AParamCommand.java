@@ -6,7 +6,6 @@ import java.util.HashSet;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 import cc.bukkitPlugin.banitem.BanItem;
 import cc.bukkitPlugin.banitem.CFG;
@@ -14,7 +13,6 @@ import cc.bukkitPlugin.banitem.check.itemlist.ItemHandler;
 import cc.bukkitPlugin.banitem.command.analyse.AParam;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseMan;
 import cc.bukkitPlugin.banitem.command.analyse.AnalyseResult;
-import cc.bukkitPlugin.commons.local.LocalLanguage;
 import cc.bukkitPlugin.commons.plugin.command.TACommandBase;
 import cc.bukkitPlugin.commons.tellraw.ClickEvent;
 import cc.bukkitPlugin.commons.tellraw.Format;
@@ -191,12 +189,12 @@ public abstract class AParamCommand extends TACommandBase<BanItem,CommandExc>{
         if(tCmdParam.mNBTLabel==null&&tCmdParam.mNBTValue!=null)
             return tCmdParam.buildError("§c由于未设置NBT标签参数[nl,nbtlabel],NBT值参数[nv,nbtvalue]设置无效");
         // 物品名字填充
-        LocalLanguage<?> tLanMan=LocalLanguage.getInstance(BanItem.getInstance());
-        if(tCmdParam.mCurrentItem!=null&&isSameItem(tCmdParam)){
-            tCmdParam.mItemName=tLanMan.getName(tCmdParam.mCurrentItem);
-        }else if(tCmdParam.mItem!=null){
-            tCmdParam.mItemName=tLanMan.getName(new ItemStack(tCmdParam.mItem,1,(short)(tCmdParam.mDamage==null?0:Math.max(0,tCmdParam.mDamage))));
-        }
+        // LocalLanguage<?> tLanMan=LocalLanguage.getInstance(BanItem.getInstance());
+        // if(tCmdParam.mCurrentItem!=null&&isSameItem(tCmdParam)){
+        //     tCmdParam.mItemName=tLanMan.getName(tCmdParam.mCurrentItem);
+        // }else if(tCmdParam.mItem!=null){
+        //     tCmdParam.mItemName=tLanMan.getName(new ItemStack(tCmdParam.mItem,1,(short)(tCmdParam.mDamage==null?0:Math.max(0,tCmdParam.mDamage))));
+        // }
 
         return tCmdParam;
     }

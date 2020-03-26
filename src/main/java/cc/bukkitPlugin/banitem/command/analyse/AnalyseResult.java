@@ -14,6 +14,7 @@ public class AnalyseResult extends ResultObj{
     /** 当前手上的物品 */
     public ItemStack mCurrentItem=null;
     /** 物品名字,默认为空 */
+    @Deprecated
     public String mItemName="";
     /** NBT Object节点的值 */
     public ANBTValue mNBTObjValue=null;
