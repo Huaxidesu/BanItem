@@ -1,5 +1,8 @@
 #BanItem
 
+本仓库是 Huaxidesu/BanItem，fork 自上游 Imcc/BanItem（https://gitee.com/Imcc/BanItem），
+在其基础上增加了「没收违禁物品时向全服播报，并附带可点击的围观传送按钮」。上游版权与许可沿用原仓库。
+
 ---
 
 ##Bukkit 1.7.2-1.13 禁用插件
