@@ -10,6 +10,7 @@ import cc.bukkitPlugin.banitem.manager.ConfigManager;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.manager.LangManager;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
+import cc.bukkitPlugin.banitem.manager.SeizureMan;
 import cc.bukkitPlugin.commons.plugin.ABukkitPlugin;
 
 public class BanItem extends ABukkitPlugin<BanItem>{
@@ -31,6 +32,8 @@ public class BanItem extends ABukkitPlugin<BanItem>{
         this.registerManager(new PermissionMan(this));
         this.registerManager(new ItemCheck(this));
         this.registerManager(new ItemManager(this));
+        //没收播报管理器,需在ItemCheck之后注册,ItemCheck在检查背包时会调用该管理器
+        this.registerManager(new SeizureMan(this));
         //初始化API
         this.registerManager(InvGettorManager.getInstance());
         //注册监听器
@@ -49,6 +52,10 @@ public class BanItem extends ABukkitPlugin<BanItem>{
 
     public ConfigManager getConfigManager(){
         return (ConfigManager)super.getConfigManager();
+    }
+
+    public SeizureMan getSeizureMan(){
+        return this.getManager(SeizureMan.class);
     }
 
     public static BanItem getInstance(){

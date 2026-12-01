@@ -38,6 +38,7 @@ public class CommandExc extends TCommandExc<BanItem> implements CommandExecutor,
         this.register(new CommandReload(this));
         this.register(new CommandRemove(this));
         this.register(new CommandScan(this));
+        this.register(new CommandTp(this));
         this.register(new CommandShow(this));
     }
 

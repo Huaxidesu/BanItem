@@ -26,6 +26,7 @@ import cc.bukkitPlugin.banitem.api.Flag;
 import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
+import cc.bukkitPlugin.banitem.manager.SeizureMan;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.plugin.manager.fileManager.IConfigModel;
@@ -98,6 +99,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
 
                 if(tCheckResult.mCheckedData.isConfiscate()){
                     this.setCurrentItem(tPlayer,null,pEvent);
+                    this.notifySeizure(tPlayer,tItem,tCheckResult.mCheckedData.getReason());
                 }else{
                     this.switchSlot(tPlayer);
                 }
@@ -113,6 +115,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
                         this.setCurrentItem(tPlayer,tCheckResult.mHandledItem,pEvent);
                     }else{
                         this.setCurrentItem(tPlayer,null,pEvent);
+                        this.notifySeizure(tPlayer,tItem,tCheckResult.mCheckedData.getReason());
                     }
                 }else{
                     this.switchSlot(tPlayer);
@@ -198,6 +201,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
             pEvent.setCancelled(true);
             if(tCheckResult.mCheckedData.isConfiscate()){
                 pEvent.getItemDrop().setItemStack(null);
+                this.notifySeizure(tPlayer,tItem,tCheckResult.mCheckedData.getReason());
             }
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
             return;
@@ -209,6 +213,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
                     pEvent.getItemDrop().setItemStack(tCheckResult.mHandledItem);
                 }else{
                     pEvent.getItemDrop().setItemStack(null);
+                    this.notifySeizure(tPlayer,tItem,tCheckResult.mCheckedData.getReason());
                 }
             }
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
@@ -241,6 +246,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
                 pEvent.setCancelled(true);
                 if(tCheckResult.mCheckedData.isConfiscate()){
                     pEvent.setCurrentItem(null);
+                    this.notifySeizure(tPlayer,tInvItem,tCheckResult.mCheckedData.getReason());
                 }
                 Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
@@ -252,6 +258,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
                         pEvent.setCurrentItem(tCheckResult.mHandledItem);
                     }else{
                         pEvent.setCurrentItem(null);
+                        this.notifySeizure(tPlayer,tInvItem,tCheckResult.mCheckedData.getReason());
                     }
                 }
                 Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
@@ -264,6 +271,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
                 pEvent.setCancelled(true);
                 if(tCheckResult.mCheckedData.isConfiscate()){
                     pEvent.setCursor(null);
+                    this.notifySeizure(tPlayer,tCourseItem,tCheckResult.mCheckedData.getReason());
                 }
                 Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
@@ -275,6 +283,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
                         pEvent.setCursor(tCheckResult.mHandledItem);
                     }else{
                         pEvent.setCursor(null);
+                        this.notifySeizure(tPlayer,tCourseItem,tCheckResult.mCheckedData.getReason());
                     }
                 }
                 Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
@@ -299,8 +308,10 @@ public class PlayerListener extends APreventListener implements IConfigModel{
         if((tCheckResult=tItemCheck.checkExist(tPlayer,tItem,tWorldItems,Flag.INV,Flag.PICKUP)).mFind){
             pEvent.setCancelled(true);
             pEvent.getItem().setPickupDelay(20);
-            if(tCheckResult.mCheckedData.isConfiscate())
+            if(tCheckResult.mCheckedData.isConfiscate()){
                 pEvent.getItem().remove();
+                this.notifySeizure(tPlayer,tItem,tCheckResult.mCheckedData.getReason());
+            }
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
             return;
         }
@@ -312,6 +323,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
                     pEvent.getItem().setItemStack(tCheckResult.mHandledItem);
                 }else{
                     pEvent.getItem().remove();
+                    this.notifySeizure(tPlayer,tItem,tCheckResult.mCheckedData.getReason());
                 }
             }
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
@@ -334,6 +346,23 @@ public class PlayerListener extends APreventListener implements IConfigModel{
 
         Player tPlayer=(Player)pEvent.getPlayer();
         this.checkHoldAndHandle(tPlayer,tPlayer.getInventory().getHeldItemSlot(),true);
+    }
+
+    /**
+     * 把一次逐件没收交给播报管理器
+     *
+     * @param pPlayer
+     *            被没收的玩家
+     * @param pItem
+     *            被没收的物品
+     * @param pReason
+     *            禁用理由
+     */
+    private void notifySeizure(Player pPlayer,ItemStack pItem,String pReason){
+        SeizureMan tSeizureMan=this.mPlugin.getSeizureMan();
+        if(tSeizureMan==null)
+            return;
+        tSeizureMan.notifySeizure(pPlayer,pItem,pReason);
     }
 
     /**
@@ -363,6 +392,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
             Log.send(pPlayer,tCheckResult.mCheckedData.getReason());
             if(tCheckResult.mCheckedData.isConfiscate()){
                 pPlayer.getInventory().setItem(pSlot,null);
+                this.notifySeizure(pPlayer,tItem,tCheckResult.mCheckedData.getReason());
                 return false;
             }
         }else if((tCheckResult=tItemCheck.checkExistInNBT(pPlayer,tItem,tWorldItems,Flag.HOLD,Flag.INV)).mFind){
@@ -372,6 +402,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
                     pPlayer.getInventory().setItem(pSlot,tCheckResult.mHandledItem);
                 }else{
                     pPlayer.getInventory().setItem(pSlot,null);
+                    this.notifySeizure(pPlayer,tItem,tCheckResult.mCheckedData.getReason());
                 }
                 return false;
             }

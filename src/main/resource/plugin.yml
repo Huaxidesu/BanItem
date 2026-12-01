@@ -51,6 +51,7 @@ permissions:
       ${project.name}.cmd.reload: true
       ${project.name}.cmd.scan: true
       ${project.name}.cmd.show: true
+      ${project.name}.cmd.tp: true
       ${project.name}.cmd.param: true
   ${project.name}.cmd.help:
     description: 获取插件帮助的权限
@@ -112,5 +113,8 @@ permissions:
     default: op
   ${project.name}.cmd.show:
     description: 显示禁用物品列表配置的权限
+    default: op
+  ${project.name}.cmd.tp:
+    description: 传送到指定玩家所在位置的权限,用于没收播报的围观按钮
     default: op
   

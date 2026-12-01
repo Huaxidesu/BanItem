@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -26,6 +27,7 @@ import cc.bukkitPlugin.banitem.check.datanode.NBTData;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
+import cc.bukkitPlugin.banitem.manager.SeizureMan;
 import cc.bukkitPlugin.banitem.util.BINBTUtil;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.commons.Log;
@@ -389,6 +391,8 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
         Collection<Inventory> tCheckInvs=InvGettorManager.getAllInv(pPlayer);
         tCheckInvs.add(pPlayer.getInventory()); // 玩家背包
         int checkedCount=0,confiscateCount=0;
+        Map<String,Integer> tSeizedItems=new LinkedHashMap<>();
+        Map<String,String> tSeizedReasons=new LinkedHashMap<>();
         WorldItemList tWorldItems=this.getItemManager().getWorldTypeItem(NoCaseKey.create(pPlayer.getWorld().getName()));
         CheckResult tCheckResult;
         for(Inventory sInv : tCheckInvs){
@@ -404,6 +408,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                 boolean tThisItemChanged=false;
                 if((tCheckResult=this.checkExist(pPlayer,sItem,tWorldItems,Flag.INV)).mFind){
                     if(tCheckResult.mCheckedData.isConfiscate()){
+                        ItemCheck.collectSeized(tSeizedItems,tSeizedReasons,sItem,tCheckResult.mCheckedData.getReason());
                         sInv.setItem(i,null);
                         confiscateCount++;
                         tThisItemChanged=true;
@@ -414,6 +419,7 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                         if(this.isRemoveItemFromNBT()){
                             sInv.setItem(i,tCheckResult.mHandledItem);
                         }else{
+                            ItemCheck.collectSeized(tSeizedItems,tSeizedReasons,sItem,tCheckResult.mCheckedData.getReason());
                             sInv.setItem(i,null);
                         }
                         confiscateCount++;
@@ -432,6 +438,13 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
             }
         }
 
+        if(!tSeizedItems.isEmpty()){
+            SeizureMan tSeizureMan=this.mPlugin.getSeizureMan();
+            if(tSeizureMan!=null){
+                tSeizureMan.notifyInventory(pPlayer,tSeizedItems,tSeizedReasons);
+            }
+        }
+
         if(pNotify){
             Log.info(pSender,"检查了玩家 "+pPlayer.getName()+" 的 "+tCheckInvs.size()+" 个背包");
             if(checkedCount!=0||confiscateCount!=0){
@@ -440,6 +453,28 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
                 Log.send(pSender,"未发现任何禁用物品");
             }
         }
+    }
+
+    /**
+     * 把一件被没收的物品累加到统计表
+     *
+     * @param pItems
+     *            物品名到件数的映射
+     * @param pReasons
+     *            物品名到禁用理由的映射
+     * @param pItem
+     *            被没收的物品
+     * @param pReason
+     *            本次判定的禁用理由
+     */
+    private static void collectSeized(Map<String,Integer> pItems,Map<String,String> pReasons,ItemStack pItem,String pReason){
+        if(pItem==null)
+            return;
+        String tName=SeizureMan.getItemName(pItem);
+        Integer tOld=pItems.get(tName);
+        pItems.put(tName,Integer.valueOf(tOld==null?pItem.getAmount():tOld.intValue()+pItem.getAmount()));
+        if(!pReasons.containsKey(tName))
+            pReasons.put(tName,pReason==null?"":pReason);
     }
 
     /** 是不是物品Id的NBT key */

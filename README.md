@@ -14,6 +14,7 @@
   + 使用命令检查指定玩家背包
   + 区块加载时没收黑名单方块(默认关闭)
   + 没事无聊可以看看物品的NBT
+  + 没收物品时向全服播报,并附带可点击的围观传送按钮(本分支新增)
 * 项目依赖
   +  [Bukkit-Commons-PluginBase](https://gitee.com/Imcc//Bukkit-Commons-PluginBase)
   +  [Bukkit-Commons-NMSUtil](https://gitee.com/Imcc//Bukkit-Commons-NMSUtil)
