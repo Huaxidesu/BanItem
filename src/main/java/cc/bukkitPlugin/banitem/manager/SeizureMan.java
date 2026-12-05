@@ -192,6 +192,9 @@ public class SeizureMan extends AManager<BanItem> implements IConfigModel{
         }catch(Throwable t){
             Log.warn("没收播报发送失败: "+t.getMessage());
         }
+        // 同步到其它子服：接收端会去掉颜色码、统一灰化并加来源服前缀，
+        // 围观按钮不跨服 —— 那个命令指向本服玩家，在别的服执行没有意义。
+        cc.bukkitPlugin.banitem.util.CrossServerBroadcast.publish(tPlain);
         try{
             Bukkit.getConsoleSender().sendMessage(tPlain);
         }catch(Throwable ignore){}
