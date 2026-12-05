@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>cc.bukkitPlugin</groupId>
     <artifactId>banitem</artifactId>
-    <version>3.2.5</version>
+    <version>3.2.6</version>
     <name>BanItem</name>
     <description>一个禁用物品的插件</description>
     <build>
