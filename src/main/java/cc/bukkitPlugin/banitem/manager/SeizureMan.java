@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -48,6 +49,8 @@ public class SeizureMan extends AManager<BanItem> implements IConfigModel{
     private String mPrefix="§8[§c没收§8] ";
     private String mTemplate="";
     private String mInventoryTemplate="";
+    private String mProtectPrefix="§8[§c保护§8] ";
+    private String mProtectTemplate="§f%player% §7试图破坏受保护的方块 §f%block% §8(%world% %x%,%y%,%z%, %reason%)";
     private String mButton="";
     private boolean mButtonNewLine=true;
     private String mButtonHover="";
@@ -77,6 +80,8 @@ public class SeizureMan extends AManager<BanItem> implements IConfigModel{
         pConfig.addDefault(SEC_ROOT+".TeleportCommand","banitem tp %player%","点击按钮时执行的命令,以点击者身份执行");
         pConfig.addDefault(SEC_ROOT+".CooldownMillis",3000L,"同一玩家同一物品的播报最短间隔(毫秒)","拾取事件在物品未消失时会反复触发,需要该间隔避免刷屏");
         pConfig.addDefault(SEC_ROOT+".MaxInventoryMessages",8,"一次整包扫描最多播报几种物品");
+        pConfig.addDefault(SEC_ROOT+".ProtectPrefix","§8[§c保护§8] ","试图破坏受保护方块时的全服播报前缀,可用 & 颜色码");
+        pConfig.addDefault(SEC_ROOT+".ProtectTemplate","§f%player% §7试图破坏受保护的方块 §f%block% §8(%world% %x%,%y%,%z%, %reason%)","试图破坏受保护方块时的全服播报内容,可用变量: %player% %block% %world% %x% %y% %z% %reason% %id%");
     }
 
     @Override
@@ -91,6 +96,8 @@ public class SeizureMan extends AManager<BanItem> implements IConfigModel{
         this.mTeleportCommand=pConfig.getString(SEC_ROOT+".TeleportCommand","banitem tp %player%");
         this.mCooldownMillis=pConfig.getLong(SEC_ROOT+".CooldownMillis",Long.valueOf(3000L)).longValue();
         this.mMaxInventoryMessages=pConfig.getInt(SEC_ROOT+".MaxInventoryMessages",Integer.valueOf(8)).intValue();
+        this.mProtectPrefix=Log.color(pConfig.getString(SEC_ROOT+".ProtectPrefix","§8[§c保护§8] "));
+        this.mProtectTemplate=pConfig.getString(SEC_ROOT+".ProtectTemplate","§f%player% §7试图破坏受保护的方块 §f%block% §8(%world% %x%,%y%,%z%, %reason%)");
         if(this.mCooldownMillis<0L)
             this.mCooldownMillis=0L;
         if(this.mMaxInventoryMessages<1)
@@ -154,10 +161,36 @@ public class SeizureMan extends AManager<BanItem> implements IConfigModel{
         }
     }
 
+    /**
+     * 非管理员试图破坏受保护方块时向全服播报；同一玩家同一方块受 CooldownMillis 节流。
+     * @return 本次是否实际发出播报（总开关关闭或冷却中返回 false）
+     */
+    public boolean notifyProtectBlockAttempt(Player pPlayer,Block pBlock,String pBlockName,String pMarkId){
+        if(!this.mEnabled||pPlayer==null||pBlock==null)
+            return false;
+        String tKey=pPlayer.getName()+"|protect|"+pBlock.getWorld().getName()+"|"+pBlock.getX()+"|"+pBlock.getY()+"|"+pBlock.getZ();
+        if(!this.canNotify(tKey))
+            return false;
+        Map<String,String> tPlaceholders=this.newPlaceholders(pPlayer);
+        tPlaceholders.put("world",pBlock.getWorld().getName());
+        tPlaceholders.put("x",String.valueOf(pBlock.getX()));
+        tPlaceholders.put("y",String.valueOf(pBlock.getY()));
+        tPlaceholders.put("z",String.valueOf(pBlock.getZ()));
+        tPlaceholders.put("block",pBlockName==null?pBlock.getType().name():pBlockName);
+        tPlaceholders.put("reason","该方块受公共设施保护");
+        tPlaceholders.put("id",pMarkId==null?"":pMarkId);
+        this.broadcastWithPrefix(this.mProtectPrefix,this.mProtectTemplate,tPlaceholders);
+        return true;
+    }
+
     /** 构造一条播报并广播给全服 */
     private void broadcast(String pTemplate,Map<String,String> pPlaceholders){
+        this.broadcastWithPrefix(this.mPrefix,pTemplate,pPlaceholders);
+    }
+
+    private void broadcastWithPrefix(String pPrefix,String pTemplate,Map<String,String> pPlaceholders){
         String tBody=apply(pTemplate,pPlaceholders);
-        Tellraw tLine=new Tellraw(this.mPrefix+tBody);
+        Tellraw tLine=new Tellraw((pPrefix==null?"":pPrefix)+tBody);
         Tellraw tButton=this.newButton(pPlaceholders);
         if(tButton!=null&&!this.mButtonNewLine)
             tLine.addExtra(tButton);

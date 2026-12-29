@@ -11,12 +11,15 @@ import cc.bukkitPlugin.banitem.manager.ItemManager;
 import cc.bukkitPlugin.banitem.manager.LangManager;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
 import cc.bukkitPlugin.banitem.manager.SeizureMan;
+import cc.bukkitPlugin.banitem.protect.MarkListener;
+import cc.bukkitPlugin.banitem.protect.ProtectMarkManager;
 import cc.bukkitPlugin.commons.plugin.ABukkitPlugin;
 
 public class BanItem extends ABukkitPlugin<BanItem>{
 
     private PlayerListener mPL;
     private BlockListener mBL;
+    private MarkListener mMarkListener;
     private CommandExc mCmdExc;
 
     /**
@@ -34,11 +37,14 @@ public class BanItem extends ABukkitPlugin<BanItem>{
         this.registerManager(new ItemManager(this));
         //没收播报管理器,需在ItemCheck之后注册,ItemCheck在检查背包时会调用该管理器
         this.registerManager(new SeizureMan(this));
+        //设施保护标记管理器：在配置重载阶段载入 ProtectMarks.yml，命令与监听器通过它访问注册表
+        this.registerManager(new ProtectMarkManager(this));
         //初始化API
         this.registerManager(InvGettorManager.getInstance());
         //注册监听器
         this.mPL=new PlayerListener(this);
         this.mBL=new BlockListener(this);
+        this.mMarkListener=new MarkListener(this);
         new ChunkListener(this);
         //绑定命令管理器
         this.mCmdExc=new CommandExc(this);
@@ -56,6 +62,10 @@ public class BanItem extends ABukkitPlugin<BanItem>{
 
     public SeizureMan getSeizureMan(){
         return this.getManager(SeizureMan.class);
+    }
+
+    public ProtectMarkManager getProtectMarkManager(){
+        return this.getManager(ProtectMarkManager.class);
     }
 
     public static BanItem getInstance(){

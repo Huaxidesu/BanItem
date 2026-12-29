@@ -60,7 +60,7 @@ public class BlockListener extends APreventListener implements IConfigModel{
         Log.info(pSender,">放置方块时检查周围方块: "+this.mCheckBlockAroundWhenPlace);
     }
 
-    @EventHandler(priority=EventPriority.HIGHEST)
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onBlockBreak(BlockBreakEvent pEvent){
         Block tBlock=pEvent.getBlock();
         if(!BukkitUtil.isValidBlock(tBlock))

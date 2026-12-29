@@ -82,7 +82,7 @@ public class PlayerListener extends APreventListener implements IConfigModel{
         Log.info(pSender,">玩家切换物品时检查黑名单: "+this.mCheckWhenSwitchSlot);
     }
 
-    @EventHandler(priority=EventPriority.HIGHEST)
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void onPlayerInteract(PlayerInteractEvent pEvent){
         Player tPlayer=pEvent.getPlayer();
         if(tPlayer.hasPermission(this.mPlugin.getName()+".bypass"))
@@ -339,13 +339,6 @@ public class PlayerListener extends APreventListener implements IConfigModel{
         if(!this.checkHoldAndHandle(pEvent.getPlayer(),pEvent.getNewSlot(),false)){
             pEvent.setCancelled(true);
         }
-    }
-
-    public void onClosetInvAndHoldItem(InventoryCloseEvent pEvent){
-        if(!(pEvent instanceof Player)) return;
-
-        Player tPlayer=(Player)pEvent.getPlayer();
-        this.checkHoldAndHandle(tPlayer,tPlayer.getInventory().getHeldItemSlot(),true);
     }
 
     /**

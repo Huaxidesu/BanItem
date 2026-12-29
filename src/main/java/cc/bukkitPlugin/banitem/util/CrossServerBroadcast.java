@@ -15,7 +15,11 @@ import org.bukkit.Bukkit;
  */
 public final class CrossServerBroadcast {
 
-    private static final String TARGET = "com.huaxidesu.gtnchat.bridge.BroadcastBridge";
+    /** 新包名优先；旧包名仅用于旧版 HorizonChat 回退。 */
+    private static final String[] TARGETS = new String[] {
+            "dev.dsmnh.horizon.chat.bridge.BroadcastBridge",
+            "com.huaxidesu.gtnchat.bridge.BroadcastBridge"
+    };
     private static final String METHOD = "publish";
 
     private static Method method;
@@ -46,12 +50,15 @@ public final class CrossServerBroadcast {
     private static synchronized Method resolve() {
         if (resolved) return method;
         resolved = true;
-        try {
-            Class<?> bridge = Class.forName(TARGET);
-            method = bridge.getMethod(METHOD, String.class);
-        } catch (Throwable t) {
-            // 模组没装或版本过旧：静默降级，本地播报不受影响
-            method = null;
+        for (String sTarget : TARGETS) {
+            try {
+                Class<?> bridge = Class.forName(sTarget);
+                method = bridge.getMethod(METHOD, String.class);
+                if (method != null) break;
+            } catch (Throwable t) {
+                // 尝试下一个类名；都不可用时静默降级，本地播报不受影响
+                method = null;
+            }
         }
         return method;
     }

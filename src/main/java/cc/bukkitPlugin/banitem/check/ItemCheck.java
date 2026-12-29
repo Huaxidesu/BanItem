@@ -215,6 +215,14 @@ public class ItemCheck extends AManager<BanItem> implements IConfigModel{
         if(!BukkitUtil.isValidItem(pItem))
             return CheckResult.notFind();
 
+        // 设施保护标记先于普通禁用规则判定：命中后沿现有没收路径移除物品并按“受保护的公共物品”播报一次。
+        cc.bukkitPlugin.banitem.protect.ProtectMarkManager tMarkMan=this.mPlugin.getProtectMarkManager();
+        if(tMarkMan!=null){
+            CheckResult tMarkResult=tMarkMan.checkMarkedItem(pPlayer,pItem,pFlags);
+            if(tMarkResult!=null)
+                return tMarkResult;
+        }
+
         return checkExist(pPlayer,pItem.getType(),pItem.getDurability()
                 ,CacheGettor.create(()->NBTUtil.getItemNBT(pItem)),pWorldItems,pFlags);
     }

@@ -53,6 +53,7 @@ permissions:
       ${project.name}.cmd.show: true
       ${project.name}.cmd.tp: true
       ${project.name}.cmd.param: true
+      ${project.name}.cmd.mark: true
   ${project.name}.cmd.help:
     description: 获取插件帮助的权限
     default: op
@@ -117,4 +118,35 @@ permissions:
   ${project.name}.cmd.tp:
     description: 传送到指定玩家所在位置的权限,用于没收播报的围观按钮
     default: op
-  
+  ${project.name}.cmd.mark:
+    description: 设施保护标记管理的总权限
+    default: op
+    children:
+      ${project.name}.cmd.mark.use: true
+      ${project.name}.cmd.mark.gui: true
+      ${project.name}.cmd.mark.list: true
+      ${project.name}.cmd.mark.undo: true
+      ${project.name}.cmd.mark.remove: true
+      ${project.name}.cmd.mark.clear: true
+      ${project.name}.cmd.mark.clearall: true
+  ${project.name}.cmd.mark.use:
+    description: 单次/连续/手持方块或物品标记与退出模式的权限
+    default: op
+  ${project.name}.cmd.mark.gui:
+    description: 打开设施保护批量标记与管理界面的权限
+    default: op
+  ${project.name}.cmd.mark.list:
+    description: 查看设施保护标记列表的权限
+    default: op
+  ${project.name}.cmd.mark.undo:
+    description: 撤回自己最近一次标记操作的权限
+    default: op
+  ${project.name}.cmd.mark.remove:
+    description: 按 ID 删除任意保护标记的权限
+    default: op
+  ${project.name}.cmd.mark.clear:
+    description: 清空自己名下全部保护标记的权限
+    default: op
+  ${project.name}.cmd.mark.clearall:
+    description: 清空服务器全部保护标记的权限
+    default: op

@@ -330,6 +330,24 @@ public abstract class ItemHandler extends AFileManager<BanItem>{
         return super.saveConfig(pSender);
     }
 
+    /**
+     * 从内存缓存及原始配置树中移除一个物品材料的全部禁用规则。
+     * <p>
+     * 只修改内存，不写入磁盘；调用方应在成功后保存配置，保存失败时重新载入配置以回滚。
+     * </p>
+     *
+     * @param pMaterial 要解除禁用的材料
+     * @return 原先的规则；材料不在本列表中时为 null
+     */
+    public ItemData removeItemEntry(Material pMaterial){
+        if(pMaterial==null)
+            return null;
+        ItemData tRemoved=this.mItems.remove(pMaterial);
+        if(tRemoved!=null)
+            this.mConfig.remove(pMaterial.name());
+        return tRemoved;
+    }
+
     public void onItemListChange(CommandSender pSender){}
 
 }
