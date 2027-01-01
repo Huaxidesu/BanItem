@@ -17,11 +17,21 @@
   + 使用命令检查指定玩家背包
   + 区块加载时没收黑名单方块(默认关闭)
   + 没事无聊可以看看物品的NBT
-  + 没收物品时向全服播报,并附带可点击的围观传送按钮(本分支新增)
+  + 没收物品或移除禁用方块时向全服播报,并附带可点击的围观传送按钮(本分支新增)
 * 项目依赖
   +  [Bukkit-Commons-PluginBase](https://gitee.com/Imcc//Bukkit-Commons-PluginBase)
   +  [Bukkit-Commons-NMSUtil](https://gitee.com/Imcc//Bukkit-Commons-NMSUtil)
   +  [Bukkit-Commons-Local](https://gitee.com/Imcc//Bukkit-Commons-Local)
+
+---
+
+## 方块没收播报
+
+非管理员直接点击或挖掘命中禁用规则、规则允许没收且方块确实被移除后，插件向全服播报一次，并沿用 `[围观]` 按钮。是否移除仍由原规则与 `BlocksNotSetToAir` 决定；只拒绝交互、管理员豁免或保护标记拦截时不会播报方块没收。
+
+方块正文使用 `SeizureBroadcast.BlockTemplate`，默认内容为“被没收了禁用方块”，支持 `%player%`、`%world%`、`%x%`、`%y%`、`%z%`、`%block%`、`%reason%`。坐标和名称来自被移除的方块，不是玩家位置。原有逐件 `Template`、整包 `InventoryTemplate`、物品名冷却和单次汇总上限继续只用于物品路径；方块每次实际移除单独播报。
+
+受保护标记的方块优先按保护逻辑处理，不因同时命中禁用规则而被没收。
 
 ---
 

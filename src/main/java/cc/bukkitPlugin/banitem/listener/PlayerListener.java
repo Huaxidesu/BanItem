@@ -27,6 +27,7 @@ import cc.bukkitPlugin.banitem.check.ItemCheck;
 import cc.bukkitPlugin.banitem.check.itemlist.WorldItemList;
 import cc.bukkitPlugin.banitem.manager.PermissionMan;
 import cc.bukkitPlugin.banitem.manager.SeizureMan;
+import cc.bukkitPlugin.banitem.protect.ProtectMarkManager;
 import cc.bukkitPlugin.banitem.util.NoCaseKey;
 import cc.bukkitPlugin.commons.Log;
 import cc.bukkitPlugin.commons.plugin.manager.fileManager.IConfigModel;
@@ -131,12 +132,13 @@ public class PlayerListener extends APreventListener implements IConfigModel{
         }
 
         Block tBlock=pEvent.getClickedBlock();
-        if(BukkitUtil.isValidBlock(tBlock)){
+        // 受保护方块由 MarkListener 处理；不能在保护事件生效前因同时命中禁用规则而没收。
+        if(BukkitUtil.isValidBlock(tBlock)&&!this.isProtectedBlock(tPlayer,tBlock)){
             // 检查事件方块
             if((tCheckResult=tItemCheck.checkExist(tPlayer,tBlock,tWorldItems,Flag.INTERACT)).mFind){
                 pEvent.setUseInteractedBlock(Event.Result.DENY);
                 if(tCheckResult.mCheckedData.isConfiscate()){
-                    setBlockToAir(tBlock);
+                    this.confiscateBlock(tPlayer,tBlock,tCheckResult.mCheckedData.getReason());
                 }
                 Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
@@ -144,12 +146,20 @@ public class PlayerListener extends APreventListener implements IConfigModel{
             if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tBlock,tWorldItems,Flag.INV)).mFind){
                 pEvent.setUseInteractedBlock(Event.Result.DENY);
                 if(!tItemCheck.isRemoveItemFromNBT()&&tCheckResult.mCheckedData.isConfiscate()){
-                    setBlockToAir(tBlock);
+                    this.trySetBlockToAir(tBlock);
                 }
                 Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
                 return;
             }
         }
+    }
+
+    /** 非豁免玩家面对的已启用保护标记方块，优先级高于禁用规则。 */
+    private boolean isProtectedBlock(Player pPlayer,Block pBlock){
+        ProtectMarkManager tProtect=this.mPlugin.getProtectMarkManager();
+        return tProtect!=null&&tProtect.isEnabled()
+                &&!pPlayer.hasPermission(ProtectMarkManager.PERM_BYPASS)
+                &&tProtect.isBlockProtected(pBlock);
     }
 
     /**

@@ -453,11 +453,7 @@ public class ProtectMarkManager extends AManager<BanItem> implements INeedReload
 
     public String blockDisplayName(Block pBlock) {
         if (pBlock == null || pBlock.getType() == null) return "未知方块";
-        try {
-            return SeizureMan.getItemName(new ItemStack(pBlock.getType(), 1, pBlock.getData()));
-        } catch (Throwable ignore) {
-            return pBlock.getType().name();
-        }
+        return SeizureMan.getBlockName(pBlock.getType(), pBlock.getData());
     }
 
     /** 非管理员开始挖掘或尝试破坏有效保护方块：节流后提示本人、全服播报并写日志。 */

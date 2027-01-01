@@ -73,7 +73,7 @@ public class BlockListener extends APreventListener implements IConfigModel{
         if((tCheckResult=this.getItemChecker().checkExist(tPlayer,tBlock,tWorldItems,Flag.BREAK,Flag.INTERACT)).mFind){
             pEvent.setCancelled(true);
             if(tCheckResult.mCheckedData.isConfiscate()){
-                setBlockToAir(tBlock);
+                this.confiscateBlock(tPlayer,tBlock,tCheckResult.mCheckedData.getReason());
             }
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
             return;
@@ -81,7 +81,7 @@ public class BlockListener extends APreventListener implements IConfigModel{
         if((tCheckResult=this.getItemChecker().checkExistInNBT(tPlayer,tBlock,tWorldItems,Flag.BREAK,Flag.INTERACT)).mFind){
             pEvent.setCancelled(true);
             if(!tItemCheck.isRemoveItemFromNBT()&&tCheckResult.mCheckedData.isConfiscate()){
-                setBlockToAir(tBlock);
+                this.trySetBlockToAir(tBlock);
             }
             Log.send(tPlayer,tCheckResult.mCheckedData.getReason());
             return;
@@ -124,7 +124,7 @@ public class BlockListener extends APreventListener implements IConfigModel{
                 if((tCheckResult=tItemCheck.checkExist(tPlayer,tAroundBlock,tWorldItems,Flag.INV)).mFind){
                     pEvent.setCancelled(true);
                     if(tCheckResult.mCheckedData.isConfiscate()){
-                        setBlockToAir(tAroundBlock);
+                        this.trySetBlockToAir(tAroundBlock);
                     }
                     Log.send(tPlayer,tCheckResult.mCheckedData.mReason);
                     return;
@@ -132,7 +132,7 @@ public class BlockListener extends APreventListener implements IConfigModel{
                 if((tCheckResult=tItemCheck.checkExistInNBT(tPlayer,tAroundBlock,tWorldItems,Flag.INV)).mFind){
                     pEvent.setCancelled(true);
                     if(!tItemCheck.isRemoveItemFromNBT()&&tCheckResult.mCheckedData.isConfiscate()){
-                        setBlockToAir(tAroundBlock);
+                        this.trySetBlockToAir(tAroundBlock);
                     }
                     Log.send(tPlayer,"你不能放置这个方块,因为周围的方块包含禁用物品");
                     return;

@@ -4,9 +4,12 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -49,6 +52,8 @@ public class SeizureMan extends AManager<BanItem> implements IConfigModel{
     private String mPrefix="§8[§c没收§8] ";
     private String mTemplate="";
     private String mInventoryTemplate="";
+    private static final String DEFAULT_BLOCK_TEMPLATE="§f%player% §7在 §b%world% §7被没收了禁用方块 §f%block% §8(%reason%§8)";
+    private String mBlockTemplate=DEFAULT_BLOCK_TEMPLATE;
     private String mProtectPrefix="§8[§c保护§8] ";
     private String mProtectTemplate="§f%player% §7试图破坏受保护的方块 §f%block% §8(%world% %x%,%y%,%z%, %reason%)";
     private String mButton="";
@@ -69,11 +74,12 @@ public class SeizureMan extends AManager<BanItem> implements IConfigModel{
 
     @Override
     public void addDefaults(CommentedYamlConfig pConfig){
-        pConfig.addDefaultComments(SEC_ROOT,"违禁物品没收播报设置","在玩家因禁用物品被没收时向全服播报,并附带一个可点击的围观按钮","可用变量: %player% 玩家名, %world% 世界名, %x% %y% %z% 坐标, %item% 物品名, %amount% 数量, %reason% 禁用理由");
+        pConfig.addDefaultComments(SEC_ROOT,"违禁物品没收播报设置","在玩家因禁用物品被没收时向全服播报,并附带一个可点击的围观按钮","物品模板变量: %player% 玩家名, %world% 世界名, %x% %y% %z% 坐标, %item% 物品名, %amount% 数量, %reason% 禁用理由; BlockTemplate 另支持 %block% 方块名");
         pConfig.addDefault(SEC_ROOT+".Enable",true,"是否启用没收播报");
         pConfig.addDefault(SEC_ROOT+".Prefix","§8[§c没收§8] ","播报前缀,可用 & 颜色码");
         pConfig.addDefault(SEC_ROOT+".Template","§f%player% §7在 §b%world% §7被没收了 §f%item% §7×§e%amount% §8(%reason%§8)","逐件没收时使用的播报内容");
         pConfig.addDefault(SEC_ROOT+".InventoryTemplate","§f%player% §7在 §b%world% §7被没收了 §f%item% §7共 §e%amount% §7件 §8(%reason%§8)","登录或换世界整包扫描时使用的播报内容");
+        pConfig.addDefault(SEC_ROOT+".BlockTemplate",DEFAULT_BLOCK_TEMPLATE,"禁用方块被移除后使用的播报内容,可用变量: %player% %world% %x% %y% %z% %block% %reason%");
         pConfig.addDefault(SEC_ROOT+".Button","  §8[§b围观§8]","播报末尾的按钮文字,留空则不生成按钮");
         pConfig.addDefault(SEC_ROOT+".ButtonNewLine",true,"按钮是否另起一行","1.7.10 的聊天行宽度有限,长句与按钮放在同一行会被拆行并截断按钮");
         pConfig.addDefault(SEC_ROOT+".ButtonHover","§7点击传送到 §f%player% §7所在位置","按钮的悬浮提示");
@@ -90,6 +96,7 @@ public class SeizureMan extends AManager<BanItem> implements IConfigModel{
         this.mPrefix=Log.color(pConfig.getString(SEC_ROOT+".Prefix","§8[§c没收§8] "));
         this.mTemplate=pConfig.getString(SEC_ROOT+".Template","§f%player% §7在 §b%world% §7被没收了 §f%item% §7×§e%amount% §8(%reason%§8)");
         this.mInventoryTemplate=pConfig.getString(SEC_ROOT+".InventoryTemplate","§f%player% §7在 §b%world% §7被没收了 §f%item% §7共 §e%amount% §7件 §8(%reason%§8)");
+        this.mBlockTemplate=pConfig.getString(SEC_ROOT+".BlockTemplate",DEFAULT_BLOCK_TEMPLATE);
         this.mButton=pConfig.getString(SEC_ROOT+".Button","  §8[§b围观§8]");
         this.mButtonNewLine=pConfig.getBoolean(SEC_ROOT+".ButtonNewLine",Boolean.TRUE).booleanValue();
         this.mButtonHover=pConfig.getString(SEC_ROOT+".ButtonHover","§7点击传送到 §f%player% §7所在位置");
@@ -162,6 +169,25 @@ public class SeizureMan extends AManager<BanItem> implements IConfigModel{
     }
 
     /**
+     * 播报一次已实际移除的禁用方块。
+     * <p>
+     * 方块没收是一次性状态变化，不走物品拾取所用的名称冷却；每次成功移除各播报一次。
+     * 调用方必须先确认方块已经移除，并在移除前生成 {@link BlockSeizure} 快照。
+     * </p>
+     *
+     * @param pTarget
+     *            方块没收快照
+     * @return 本次是否实际发出播报（总开关关闭或快照为空返回 false）
+     */
+    public boolean notifyBlockSeizure(BlockSeizure pTarget){
+        if(!this.mEnabled||pTarget==null)
+            return false;
+        Map<String,String> tPlaceholders=pTarget.newPlaceholders();
+        this.broadcastRendered(this.mPrefix,renderOnce(this.mBlockTemplate,tPlaceholders),tPlaceholders);
+        return true;
+    }
+
+    /**
      * 非管理员试图破坏受保护方块时向全服播报；同一玩家同一方块受 CooldownMillis 节流。
      * @return 本次是否实际发出播报（总开关关闭或冷却中返回 false）
      */
@@ -189,8 +215,11 @@ public class SeizureMan extends AManager<BanItem> implements IConfigModel{
     }
 
     private void broadcastWithPrefix(String pPrefix,String pTemplate,Map<String,String> pPlaceholders){
-        String tBody=apply(pTemplate,pPlaceholders);
-        Tellraw tLine=new Tellraw((pPrefix==null?"":pPrefix)+tBody);
+        this.broadcastRendered(pPrefix,apply(pTemplate,pPlaceholders),pPlaceholders);
+    }
+
+    private void broadcastRendered(String pPrefix,String pBody,Map<String,String> pPlaceholders){
+        Tellraw tLine=new Tellraw((pPrefix==null?"":pPrefix)+(pBody==null?"":pBody));
         Tellraw tButton=this.newButton(pPlaceholders);
         if(tButton!=null&&!this.mButtonNewLine)
             tLine.addExtra(tButton);
@@ -267,6 +296,52 @@ public class SeizureMan extends AManager<BanItem> implements IConfigModel{
             tResult=tResult.replace("%"+sEntry.getKey()+"%",tValue==null?"":tValue);
         }
         return tResult;
+    }
+
+    /** 方块显示名：优先复用物品的本地化名，解析失败时退回材料名。 */
+    public static String getBlockName(Material pType,byte pData){
+        if(pType==null)
+            return "未知方块";
+        try{
+            String tName=getItemName(new ItemStack(pType,1,pData));
+            if(tName!=null&&!tName.isEmpty())
+                return tName;
+        }catch(Throwable ignore){}
+        return pType.name();
+    }
+
+    /**
+     * 按方块没收快照渲染播报模板。
+     * <p>
+     * 与旧模板的逐项替换不同，这里只扫描原始模板一次；玩家名、方块名或理由中即使含有
+     * 形如 %player% 的文本，也只作为普通文字保留，不会被其它字段二次替换。
+     * </p>
+     */
+    public static String formatBlockTemplate(String pTemplate,BlockSeizure pTarget){
+        if(pTemplate==null)
+            return "";
+        if(pTarget==null)
+            return pTemplate;
+        return renderOnce(pTemplate,pTarget.newPlaceholders());
+    }
+
+    private static final Pattern PLACEHOLDER=Pattern.compile("%([a-zA-Z0-9_]+)%");
+
+    /** 单次扫描替换；未知占位符原样保留，插入值不参与后续匹配。 */
+    private static String renderOnce(String pTemplate,Map<String,String> pPlaceholders){
+        if(pTemplate==null||pTemplate.isEmpty()||pPlaceholders==null||pPlaceholders.isEmpty())
+            return pTemplate==null?"":pTemplate;
+        Matcher tMatcher=PLACEHOLDER.matcher(pTemplate);
+        StringBuffer tResult=new StringBuffer(pTemplate.length()+32);
+        while(tMatcher.find()){
+            String tKey=tMatcher.group(1);
+            String tValue=pPlaceholders.get(tKey);
+            if(tValue==null&&!pPlaceholders.containsKey(tKey))
+                tValue=tMatcher.group(0);
+            tMatcher.appendReplacement(tResult,Matcher.quoteReplacement(tValue==null?"":tValue));
+        }
+        tMatcher.appendTail(tResult);
+        return tResult.toString();
     }
 
     /**
